@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoBoss</title>
+<script src="/js/pilot-config.js"></script>
+<meta name="description" content="Mapová evidence inženýrských sítí. Vyhledejte adresu a zakreslete nebo upravte trasu.">
+<link rel="canonical" href="https://geoboss-elpe-preview.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="GeoBoss">
+<meta property="og:title" content="GeoBoss">
+<meta property="og:description" content="Mapová evidence inženýrských sítí.">
+<meta property="og:url" content="https://geoboss-elpe-preview.vercel.app/">
+<meta property="og:image" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Červená mapová značka GeoBoss na tmavě modrém pozadí">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GeoBoss">
+<meta name="twitter:description" content="Mapová evidence inženýrských sítí.">
+<meta name="twitter:image" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v1.png">
+<meta name="twitter:image:alt" content="Červená mapová značka GeoBoss na tmavě modrém pozadí">
+<link rel="icon" href="/img/geoboss-icon.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/img/geoboss-icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/img/geoboss-icon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/img/geoboss-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/css/mapa.css">
+<link rel="stylesheet" href="/css/dev-tools.css">
+</head>
+<body>
+<main id="mapa">
+<section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
+<header><a class="home-brand" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a><div class="header-actions"><a class="mapy-link evidence-button" href="#route-evidence" data-account="evidence" data-ui="NAV-02">Evidence tras</a><button type="button" class="account-button" data-account="open" aria-haspopup="dialog" data-ui="NAV-03">Přihlásit se</button></div></header>
+<p class="profile-status" role="status"></p>
+
+<div class="pilot-panel" hidden><span class="pilot-current" hidden></span></div>
+<div class="pilot-panel demo-address-panel" hidden>
+<strong data-ui="EVI-07"></strong>
+<small>Fiktivní zákres na skutečné adrese. Poloha vedení je ukázková.</small>
+<a href="/evidence.html" data-ui="EVI-08">Zpět do testovací evidence</a>
+</div>
+<div class="layout">
+<div class="map-tools">
+<div class="address-search">
+<input id="address" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results" aria-label="Vyhledat adresu, obec, firmu nebo IČO" placeholder="Adresa, obec, firma nebo IČO" autocomplete="off" maxlength="100" disabled data-ui="MAP-01">
+<div id="address-results" role="listbox" aria-label="Nalezené adresy, obce a firmy" hidden></div>
+</div>
+<button type="button" class="tools-toggle" disabled aria-controls="map-toolbar" aria-expanded="false" data-ui="MAP-02">Možnosti mapy <span aria-hidden="true">▾</span></button>
+<small id="address-status" class="status" role="status"></small>
+<div class="company-filter" hidden><output id="company-filter-label" aria-live="polite"></output><button type="button" id="clear-company" data-ui="MAP-10">Zobrazit všechny</button></div>
+<div class="toolbar" id="map-toolbar">
+<div class="tool-group">
+<button type="button" class="tool-wide" data-action="locate" disabled data-ui="MAP-03">Moje poloha</button>
+<button type="button" data-action="measure" aria-pressed="false" disabled data-ui="MAP-23">Měřit vzdálenost</button>
+<button type="button" data-action="print-map" disabled data-ui="MAP-24">Výřez do PDF</button>
+</div>
+<div class="layer-panel">
+<fieldset class="layer-group"><legend>Podklad mapy</legend>
+<div class="basemap-choice">
+<label><input type="radio" name="basemap" value="aerial" checked data-ui="MAP-04"><span class="basemap-thumb thumb-aerial" aria-hidden="true"></span>Letecká</label>
+<label><input type="radio" name="basemap" value="topo"><span class="basemap-thumb thumb-topo" aria-hidden="true"></span>Mapa</label>
+<label><input type="radio" name="basemap" value="cadastral"><span class="basemap-thumb thumb-cadastral" aria-hidden="true"></span>Katastr</label>
+</div>
+<select data-action="basemap" hidden disabled tabindex="-1" aria-hidden="true"><option value="aerial" selected>Ortofoto</option><option value="topo">Topografická mapa</option><option value="cadastral">Katastrální mapa</option></select>
+</fieldset>
+<fieldset class="layer-group" id="boundary-options"><legend>Zobrazit v mapě</legend>
+<label class="layer-checkbox"><input type="checkbox" data-action="networks" checked disabled data-ui="MAP-06"> Trasy sítí</label>
+<label class="layer-checkbox"><input id="boundary-municipalities" type="checkbox" data-ui="MAP-21"> Hranice obcí</label>
+<label class="layer-checkbox"><input id="boundary-parcels" type="checkbox" data-ui="MAP-22"> Hranice parcel <small>(při přiblížení)</small></label>
+<button type="button" data-action="boundaries" hidden disabled tabindex="-1">Hranice</button>
+</fieldset>
+<details class="network-filters layer-group"><summary data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></summary>
+<div class="row type-bulk"><button type="button" data-types="all">Vybrat vše</button><button type="button" data-types="none">Zrušit vše</button></div>
+<div class="layer-types"></div>
+</details>
+</div>
+</div>
+</div>
+<div class="map-column">
+<div class="print-map-heading"><h2>GeoBoss · výřez mapy</h2><p></p></div>
+<div class="map-surface">
+<div id="live-map" aria-label="Mapa České republiky"></div>
+<button type="button" id="map-gestures" aria-pressed="false" aria-controls="live-map" hidden data-ui="MAP-09">Ovládat mapu</button>
+<div class="pick-instruction" hidden><span role="status">Klepněte na místo v mapě.</span><button type="button" data-action="cancel-pick">Zrušit výběr</button></div>
+</div>
+<div class="measurement-panel" hidden><output id="measurement-result" role="status"></output><button type="button" data-action="clear-measure" data-ui="MAP-25">Zrušit měření</button><button type="button" data-action="finish-measure" disabled>Dokončit měření</button></div>
+<ul class="network-legend print-map-legend" aria-label="Legenda výřezu mapy"></ul>
+<small id="map-status" class="status" role="status"></small>
+<small id="boundary-status" class="status" role="status" hidden></small>
+</div>
+<aside id="trasy">
+<h2 data-ui="TRA-01">Trasy sítí</h2>
+<template id="jihlava-history"><details class="historical-record" data-ui="TRA-35">
+<summary>Historický projekt · archiv 2014</summary>
+<p>DSP 13-126 ze srpna 2013, areál ELPE v Jihlavě. Koordinační situace C2 zahrnuje projektované a tehdy evidované sítě.</p>
+<ul><li>Vodovodní přípojka IO-02 · přibližně 18 m</li><li>Areálová kanalizace IO-03 · přibližně 18 m</li><li>Kabelový rozvod NN IO-04 · přibližně 75 m</li></ul>
+<p>Délky jsou podle průvodní zprávy projektu. Čáry v mapě vycházejí ze zaměření DSPS 51/2026.</p>
+</details></template>
+<ul class="network-legend" aria-label="Legenda barev sítí"></ul>
+<p class="empty">Zatím tu nejsou žádné uložené trasy.</p>
+<div class="row start-actions" data-surveyor-only>
+<button type="button" class="action" data-action="start" disabled data-ui="TRA-02">+ Přidat trasu</button>
+<button type="button" data-action="start-import" disabled data-ui="TRA-03">Importovat CSV</button>
+</div>
+<div class="edit" hidden>
+<h3 class="edit-title" tabindex="-1" data-ui="TRA-04">Nová trasa</h3>
+<details class="point-import">
+<summary data-ui="CSV-01">Importovat CSV se souřadnicemi</summary>
+<form class="import-form" aria-label="Import bodů trasy">
+<small>CSV v UTF-8 se sloupci <strong>sirka;delka;hloubka_cm</strong>. Souřadnice ve WGS 84 v desetinných stupních, řádky v pořadí po trase.</small>
+<a href="data:text/csv;charset=utf-8,sirka%3Bdelka%3Bhloubka_cm%0A49%2C43125%3B15%2C22318%3B125%0A49%2C43128%3B15%2C22314%3B142%0A" download="geoboss-vzor-bodu.csv" data-ui="CSV-02">Stáhnout vzor CSV</a>
+<label>Soubor CSV<input id="route-import-file" type="file" accept=".csv,text/csv" required data-ui="CSV-03"></label>
+<button type="submit" data-action="load-points" data-ui="CSV-04">Načíst body</button>
+<small class="import-status status" role="status"></small>
+</form>
+</details>
+<label class="pilot-project" hidden>Zakázka v pilotu <select id="pilot-project" data-ui="PIL-05"><option value="obec">Obec · školní areál</option><option value="firma">Firma · výrobní areál</option></select></label>
+<label>Typ sítě<select id="network-type" data-ui="TRA-05"></select></label>
+<div class="route-metadata">
+<label>Adresa nebo lokalita <input id="route-street" maxlength="120" placeholder="Např. Masarykova 125" data-ui="TRA-06"></label>
+<label>Obec <input id="route-city" maxlength="120" placeholder="Např. Pelhřimov" data-ui="TRA-07"></label>
+<label>Firma <input id="route-company" maxlength="120" data-ui="TRA-08"></label>
+<label>ID parcel v RÚIAN (oddělte čárkou) <input id="route-parcel-ids" maxlength="400" data-ui="TRA-26"></label>
+<label>Poznámka k trase <textarea id="route-note" rows="3" maxlength="2000" data-ui="TRA-24"></textarea></label>
+<label>Přidat fotky nebo PDF <input id="route-attachment-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf" multiple data-ui="TRA-27"></label>
+<small>Nejvýše 10 příloh, každá do 15 MB.</small>
+<ul class="route-files draft-files" aria-label="Přílohy k úpravě"></ul>
+<small class="attachment-status status" role="status"></small>
+</div>
+<form class="point-form" aria-label="Souřadnice a hloubka bodu">
+<small>Zadejte alespoň dva body v pořadí po trase. Souřadnice jsou ve WGS 84 v desetinných stupních.</small>
+<label>Zeměpisná šířka<input name="latitude" type="text" inputmode="decimal" placeholder="49,43125" maxlength="32" required data-ui="TRA-09"></label>
+<label>Zeměpisná délka<input name="longitude" type="text" inputmode="decimal" placeholder="15,22318" maxlength="32" required data-ui="TRA-10"></label>
+<label>Hloubka pod povrchem (cm)<input name="depth" type="text" inputmode="decimal" placeholder="125" maxlength="24" aria-describedby="depth-reference" required data-ui="TRA-11"></label>
+<small id="depth-reference">Vzdálenost od povrchu ke svrchní hraně vedení v daném bodě.</small>
+<button type="submit" data-action="apply-point" data-ui="TRA-12">Přidat bod</button>
+<button type="button" data-action="cancel-point-edit" hidden data-ui="TRA-13">Zrušit úpravu bodu</button>
+<small class="point-error status" role="alert"></small>
+</form>
+<p class="count" aria-live="polite"></p>
+<ol class="point-list draft-points"></ol>
+<button type="button" class="action" data-action="save" disabled data-ui="TRA-14">Uložit trasu</button>
+<div class="row"><button type="button" data-action="undo" disabled data-ui="TRA-15">Zpět bod</button><button type="button" data-action="cancel" data-ui="TRA-16">Zrušit</button></div>
+</div>
+<div class="items" aria-label="Trasy v zakázce"></div>
+<small class="save-status status" role="status"></small>
+<small>Trasy se zobrazují nad oběma podklady a ukládají se v tomto prohlížeči.</small>
+</aside>
+</div>
+
+<dialog id="route-popup" aria-labelledby="route-popup-title">
+<div class="account-panel route-details">
+<div class="account-head"><strong class="selected-route-title" id="route-popup-title" tabindex="-1"></strong><button type="button" data-route-popup="close" data-ui="TRA-34">Zavřít</button></div>
+<dl class="route-facts" data-ui="TRA-35"></dl>
+<section class="drawing-info" data-ui="TRA-33" hidden>
+<strong>Informace z výkresu</strong>
+<p class="drawing-source"></p>
+<p class="drawing-caption"></p>
+<ul class="drawing-labels"></ul>
+</section>
+<div class="route-note" hidden><strong data-ui="TRA-25">Poznámka k trase</strong><p></p></div>
+<div class="route-attachments" hidden><strong data-ui="TRA-28">Fotky a PDF</strong><ul class="route-files saved-files"></ul></div>
+<div class="row" data-surveyor-only>
+<button type="button" data-action="edit-route" data-ui="TRA-17">Upravit trasu</button>
+<button type="button" class="route-delete" data-action="delete-route" data-ui="TRA-18">Smazat trasu</button>
+</div>
+</div>
+</dialog>
+
+<dialog id="route-evidence" aria-labelledby="route-evidence-title">
+<div class="account-panel">
+<div class="account-head">
+<a class="evidence-home" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a>
+<button type="button" data-evidence="close" data-ui="EVI-03">Zavřít</button>
+</div>
+<h2 id="route-evidence-title" tabindex="-1" data-ui="EVI-01">Evidence tras</h2>
+<label class="evidence-filter">Hledat podle adresy, obce nebo firmy
+<input type="search" id="evidence-query" maxlength="120" autocomplete="off" data-ui="EVI-02">
+</label>
+<small>Nejnovější trasy nahoře</small>
+<p class="evidence-results" role="status"></p>
+<ul class="evidence-list"></ul>
+</div>
+</dialog>
+
+<dialog id="geoboss-account" aria-labelledby="geoboss-account-title" aria-describedby="geoboss-account-note">
+<div class="account-panel">
+<div class="account-head">
+<h2 id="geoboss-account-title" data-ui="UCT-01">Přihlášení do Geobossu</h2>
+<button type="button" data-account="close" data-ui="UCT-02">Zavřít</button>
+</div>
+<p class="account-note" id="geoboss-account-note"></p>
+<form class="account-form" data-account="sign-in">
+<label>E-mail<input type="email" name="email" autocomplete="email" maxlength="254" placeholder="geodet@example.com" required data-ui="UCT-03"></label>
+<label>Ukázkový účet<select name="demoAccount" data-ui="UCT-11"><option value="">Zákazník · prohlíží své zakázky</option><option value="geodet">Geodet · přidává a upravuje trasy</option></select></label>
+<button type="submit" class="action" data-ui="UCT-05">Vyzkoušet přihlášení</button>
+</form>
+<form class="account-form" data-account="profile" hidden>
+<p class="profile-role"></p>
+<label>Jméno a příjmení<input name="fullName" autocomplete="name" maxlength="100" required data-ui="UCT-06"></label>
+<label>Pozice<input name="jobTitle" autocomplete="organization-title" maxlength="100" placeholder="Geodet" data-ui="UCT-07"></label>
+<label>E-mail<input type="email" name="email" readonly data-ui="UCT-08"></label>
+<button type="submit" class="action" data-ui="UCT-09">Uložit profil</button>
+<button type="button" data-account="sign-out" data-ui="UCT-10">Odhlásit se</button>
+</form>
+<p class="account-message" role="status"></p>
+</div>
+</dialog>
+
+<dialog id="map-legend" aria-labelledby="map-legend-title">
+<form method="dialog" style="padding:16px">
+<h2 id="map-legend-title">Legenda mapy</h2>
+<ul class="network-legend layer-legend" aria-label="Barvy sítí"></ul>
+<button type="submit">Zavřít</button>
+</form>
+</dialog>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.75</strong></span><button type="button" id="open-map-legend" data-ui="MAP-14" aria-haspopup="dialog" aria-controls="map-legend">Legenda</button><a href="https://drive.google.com/file/d/1EPkbkOWNQiPfuRjmsTzVZFhNGF9LahNf/view" target="_blank" rel="noopener noreferrer" data-ui="NAV-07" data-dev-only hidden>Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<script src="/data/elpe-routes.js"></script>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/js/mapa-app.js"></script>
+
+<script src="/js/mapa-account.js"></script>
+
+<script src="/js/dev-tools.js"></script>
+</section>
+</main>
+</body>
+</html>

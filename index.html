@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoBoss | Evidence inženýrských sítí</title>
+<meta name="description" content="GeoBoss spojuje zaměření geodeta a mapový přehled pro obce a firmy.">
+<meta property="og:title" content="GeoBoss | Evidence inženýrských sítí">
+<meta property="og:description" content="Od geodetického zaměření k přehledné mapě zakázky.">
+<meta property="og:image" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v1.png">
+<link rel="icon" href="/img/geoboss-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/geoboss-touch-icon.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/landing.css">
+<link rel="stylesheet" href="/css/dev-tools.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="/" data-ui="LND-01">GeoBoss</a>
+<nav aria-label="Hlavní navigace"><a href="#postup" data-ui="LND-02">Jak funguje</a><a class="button primary" href="/mapa.html" data-ui="LND-04">Otevřít aplikaci</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-copy">
+<p class="kicker">Mapová evidence inženýrských sítí</p>
+<h1 data-ui="LND-05">Máte své sítě <strong>pod kontrolou?</strong></h1>
+<p class="lead">Od geodetického zaměření k mapě zakázky. GeoBoss dává geodetům, obcím a firmám společný přehled o trasách a jejich hloubce.</p>
+<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-06">Vyzkoušet pilot</a><a class="button secondary" href="#postup" data-ui="LND-07">Jak to funguje</a></div>
+</div>
+<picture class="hero-picture"><source media="(max-width: 615px)" srcset="/img/landing-vesnice-mobil.webp"><img class="hero-photo" src="/img/landing-vesnice.webp" width="1774" height="887" alt="Ilustrační pohled na českou vesnici s kostelem a venkovskými domy" fetchpriority="high"></picture>
+</section>
+<section class="section" id="postup"><div class="wrap">
+<p class="kicker">Práce se zakázkou</p>
+<h2 data-ui="LND-08">Od zaměření k přehledu pro zákazníka</h2>
+<ol class="steps">
+<li><p class="step-label">Geodet</p><h3>Vloží zaměřené body</h3><p>Načte CSV nebo zadá naměřené souřadnice ve WGS 84 a hloubku v centimetrech.</p></li>
+<li><p class="step-label">Evidence</p><h3>Zkontroluje trasu</h3><p>Stejnou trasu si zobrazí na topografické mapě i ortofotu a ověří údaje v detailu.</p></li>
+<li><p class="step-label">Zákazník</p><h3>Prohlédne si svou zakázku</h3><p>V pilotu má obec nebo firma náhled na přiřazenou zakázku. Geodet má přehled o obou.</p></li>
+</ol>
+</div></section>
+<section class="section pilot" id="pilot"><div class="wrap">
+<p class="kicker">Veřejný pilot</p>
+<h2 data-ui="LND-09">Podívejte se na GeoBoss v praxi.</h2>
+<p>Prohlédněte si zakázky jako zákazník, nebo se přihlaste ukázkovým účtem geodeta a zkuste přidat trasu. Pilot simuluje přístup podle zakázky.</p>
+<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-10">Otevřít pilot</a></div>
+</div></section>
+<section class="section inquiry" id="poptavka" aria-labelledby="inquiry-title"><div class="wrap">
+<div><h2 id="inquiry-title" data-ui="LND-13">Poptávka</h2><p>Napište nám, jaké sítě nebo území potřebujete evidovat.</p></div>
+<form class="inquiry-form" id="inquiry-form" method="post" action="mailto:info@geoboss.cz" enctype="text/plain" aria-describedby="inquiry-help">
+<label data-ui="LND-14">Jméno a příjmení <input name="name" autocomplete="name" placeholder="Jan Novák" maxlength="100" required></label>
+<label data-ui="LND-20">Telefon <input type="tel" name="phone" autocomplete="tel" placeholder="+420" maxlength="40"></label>
+<label class="full" data-ui="LND-15">E-mail <input type="email" name="email" autocomplete="email" placeholder="vas@email.cz" maxlength="160" required></label>
+<label class="full" data-ui="LND-17">Zpráva <textarea name="message" rows="3" placeholder="Jaké sítě a v jaké lokalitě potřebujete evidovat?" maxlength="1200" required></textarea></label>
+<label class="full inquiry-privacy" data-ui="LND-21"><input type="checkbox" name="acknowledgement" value="1" required><span>Beru na vědomí, že GeoBoss použije uvedené údaje k vyřízení poptávky a související komunikaci.</span></label>
+<button class="button primary full" type="submit" data-ui="LND-18">Nezávazná poptávka <span aria-hidden="true">&nbsp;→</span></button>
+<small class="full" id="inquiry-help">Zpráva se otevře v e-mailové aplikaci k odeslání na <a href="mailto:info@geoboss.cz" data-ui="LND-19">info@geoboss.cz</a>.</small>
+</form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>GeoBoss · verze <strong data-app-version>0.1.75</strong></span><button type="button" class="button secondary ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></div></footer>
+<script src="/js/landing.js"></script>
+<script src="/js/dev-tools.js"></script>
+
+</body></html>

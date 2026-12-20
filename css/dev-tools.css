@@ -1,0 +1,7 @@
+/* Výrobní čísla prvků a vývojářské odkazy. Zobrazí se jen po otevření stránky s ?dev=1 (vypnutí ?dev=0). */
+[data-dev-only][hidden]{display:none !important}
+[data-ui]::after,.ui-field-code{display:none}
+[data-ui]::after{content:attr(data-ui)}
+.ui-numbers [data-ui]:not(input):not(select):not(textarea)::after,.ui-numbers .ui-field-code{display:inline-block;margin-inline-start:5px;border:1px solid currentColor;border-radius:4px;padding:1px 4px;line-height:1.35;font:650 10px/1.35 system-ui;color:light-dark(#244c76,#b2d8ff);white-space:nowrap;vertical-align:middle}
+.ui-numbers header [data-ui]::after{color:#b2d8ff}
+.ui-numbers .ui-field-code{max-width:max-content}

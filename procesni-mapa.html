@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Procesní mapa | GeoBoss</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/geoboss-icon.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#181818;color:#a6d3fc;font:16px system-ui}main{max-width:1120px;padding:12px 20px;margin:auto}header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:inherit}h1{font-size:clamp(20px,4vw,30px);margin:0}.viewport{overflow-x:auto}svg{display:block;width:100%;min-width:800px}text{fill:#abd6ff;text-anchor:middle;font:600 16px system-ui}.edge-label{font-size:14px}.edge{fill:none;stroke:#9b9ba0;stroke-width:1.6;marker-end:url(#arrow)}.node{fill:#05284b;stroke:#30506b}.decision{fill:#051621;stroke:#4776a0;stroke-dasharray:4 3}footer{font-size:14px}
+
+.component-index{margin-top:24px;border-top:1px solid #4776a0;padding-top:12px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.catalog-grid h3{margin:0 0 8px}.catalog-grid ul{list-style:none;padding:0;margin:0;font-size:13px}.catalog-grid li{display:flex;gap:8px;margin-bottom:4px}.catalog-grid code{white-space:nowrap;color:#c5e1fc}.node-id{font-size:10px;text-anchor:end;fill:#9ac8fc}
+@media(max-width:700px){.catalog-grid{grid-template-columns:1fr}}
+</style></head>
+<body><main><header><h1>Procesní mapa GeoBossu</h1><p>Verze <strong data-app-version>0.1.75</strong> · <a href="/">GeoBoss</a></p><p>Soukromé demo → Profil ELPE → Rozbalit zakázku ELPE – Myslotínská 1978 → Vybrat úsek v seznamu nebo kliknutím na čáru v mapě → Zobrazit poznámky a popisky výkresu (TRA-33). Ověřené typy sítí mají barvu podle legendy GeoBossu. Elektřina zahrnuje označené rezervní chráničky a potvrzený úsek 66. Úseky bez přiřazeného typu jsou šedé. Rozbalení v panelu TRA-32 a v Evidenci tras EVI-08. Legenda (MAP-14) se otevírá ze spodní lišty u verze a historie verzí. Stálý veřejný odkaz geoboss-elpe-preview.vercel.app otevře úvodní stránku. Demo otevře zakázku ELPE bez přihlášení. Rozbalovací zakázky (TRA-32) jsou pod sebou: ELPE – Myslotínská 1978 a ELPE – Jihlava, Na Bělidle. V Jihlavě se zobrazí DSPS 51/2026 a samostatný historický záznam DSP 13-126 (TRA-35). Přihlásit se (NAV-03) otevře formulář demo profilu.</p><p>Měření vzdálenosti (MAP-23): klikněte na body trasy, zkontrolujte součet úseků a měření dokončete.</p><p>Všechny zakázky včetně Bácovic se otevírají nad ortofotem. Katastrální mapa je v nabídce Podklady. JVF DTM obsahuje kabely, chráničky, sloupy, rozvaděč a ochranná pásma.</p><p>Hranice parcel (MAP-22) zůstávají viditelné při aktualizaci po posunu mapy. Parcelní čísla ČÚZK se zobrazují od úrovně přiblížení 19.</p><p>Souřadnice ze S-JTSK se pro vykreslení převádějí pomocí transformační mřížky ČÚZK 1710.</p><p>Trasy mají tenčí čáry. Přerušení a značky z výkresů se zobrazují podle podkladů; značky jsou vidět při detailním přiblížení.</p><p>Červené vedení elektro v areálech ELPE používá přerušovanou čáru podle PDF výkresů.</p><p>Šipkové bloky z DWG mají při detailním přiblížení zvýrazněnou kresbu na původní pozici.</p></header>
+<div class="viewport"><svg viewBox="0 62 1100 813" role="img" aria-labelledby="process-title process-desc">
+<title id="process-title">Procesní mapa GeoBossu, verze 0.1.75</title><desc id="process-desc">Místní demo se otevře v profilu ELPE s importovaným polohopisem z DWG. Koncový zákazník prohlíží mapu a trasy. Geodet navíc přidává, upravuje a maže trasy a zadává body ze zaměření přes CSV nebo ručně.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#9b9ba0"/></marker></defs>
+<path class="edge" d="M550 135V175"/>
+<path class="edge" d="M437 205H165V280"/>
+<text class="edge-label" x="288" y="195">Ne</text>
+<path class="edge" d="M663 205H715V280"/>
+<text class="edge-label" x="717" y="241">Ano</text>
+<path class="edge" d="M612 310H495V392"/>
+<text class="edge-label" x="501" y="352">Zákazník</text>
+<path class="edge" d="M818 310H913V392"/>
+<text class="edge-label" x="913" y="344">Geodet</text>
+<path class="edge" d="M495 452V494"/>
+<path class="edge" d="M913 452V494"/>
+<path class="edge" d="M913 554V596"/>
+<path class="edge" d="M913 656V698"/>
+<path class="edge" d="M780 728H632"/>
+<text class="edge-label" x="706" y="719">Ne</text>
+<path class="edge" d="M517 698V626H763"/>
+<path class="edge" d="M913 758V800"/>
+<text class="edge-label" x="946" y="786">Ano</text>
+<rect class="node" x="420.0" y="75" width="260" height="60" rx="14"/><text class="node-id" x="670.0" y="88.0">NAV-01</text>
+<text x="550" y="111.0">Otevřít GeoBoss → hlavní mapa</text>
+<rect class="decision" x="437.5" y="175" width="225" height="60" rx="14"/><text class="node-id" x="652.5" y="188.0">NAV-03</text>
+<text x="550" y="211.0">Je uživatel přihlášený?</text>
+<rect class="node" x="40.0" y="280" width="250" height="60" rx="14"/><text class="node-id" x="280.0" y="293.0">NAV-02</text>
+<text x="165" y="305.5">Testovací evidence</text>
+<text x="165" y="326.5">Fiktivní záznamy</text>
+<rect class="decision" x="612.5" y="280" width="205" height="60" rx="14"/><text class="node-id" x="807.5" y="293.0">UCT-04</text>
+<text x="715" y="316.0">Jakou má roli?</text>
+<rect class="node" x="375.0" y="392" width="240" height="60" rx="14"/>
+<text x="495" y="417.5">Koncový zákazník</text>
+<text x="495" y="438.5">Jen přiřazená zakázka</text>
+<rect class="node" x="793.0" y="392" width="240" height="60" rx="14"/>
+<text x="913" y="417.5">Geodet</text>
+<text x="913" y="438.5">Správa obou pilotních zakázek</text>
+<rect class="node" x="345.0" y="494" width="300" height="60" rx="14"/><text class="node-id" x="635.0" y="507.0">MAP-01 · EVI-04</text>
+<text x="495" y="519.5">Hledat adresu, obec nebo firmu</text>
+<text x="495" y="540.5">Otevřít evidenci a detail trasy</text>
+<rect class="node" x="763.0" y="494" width="300" height="60" rx="14"/><text class="node-id" x="1053.0" y="507.0">TRA-02 · TRA-17 · TRA-18</text>
+<text x="913" y="519.5">Přidat, upravit nebo smazat trasu</text>
+<text x="913" y="540.5">Smazání se potvrzuje</text>
+<rect class="node" x="763.0" y="596" width="300" height="60" rx="14"/><text class="node-id" x="1053.0" y="609.0">TRA-03 · TRA-09–11</text>
+<text x="913" y="621.5">CSV nebo souřadnice z měření</text>
+<text x="913" y="642.5">WGS 84, hloubka v cm</text>
+<rect class="decision" x="780.5" y="698" width="265" height="60" rx="14"/><text class="node-id" x="1035.5" y="711.0">TRA-12</text>
+<text x="913" y="734.0">Alespoň dva platné body?</text>
+<rect class="node" x="402.0" y="698" width="230" height="60" rx="14"/><text class="node-id" x="622.0" y="711.0">TRA-22</text>
+<text x="517" y="734.0">Opravit nebo doplnit body</text>
+<rect class="node" x="768.0" y="800" width="290" height="60" rx="14"/><text class="node-id" x="1048.0" y="813.0">TRA-14</text>
+<text x="913" y="836.0">Uložit a zobrazit na obou podkladech</text>
+</svg></div>
+<section class="component-index"><h2>Rejstřík výrobních čísel</h2><p>Kódy platí pro ovládací prvky. Opakované položky mají kód podle typu prvku.</p><div class="catalog-grid"><div><h3>Navigace a mapa</h3><ul><li><code>NAV-01</code><span>GeoBoss · návrat na úvodní stránku</span></li><li><code>NAV-02</code><span>Evidence tras</span></li><li><code>NAV-03</code><span>Přihlásit se / Můj profil</span></li><li><code>NAV-04</code><span>Výrobní čísla</span></li><li><code>NAV-05</code><span>Procesní mapa</span></li><li><code>MAP-01</code><span>Adresa, obec, firma nebo IČO</span></li><li><code>MAP-02</code><span>Možnosti mapy</span></li><li><code>MAP-03</code><span>Moje poloha</span></li><li><code>MAP-04</code><span>Mapový podklad</span></li><li><code>MAP-06</code><span>Trasy · zaškrtávátko</span></li><li><code>MAP-09</code><span>Ovládat mapu</span></li><li><code>MAP-10</code><span>Zobrazit všechny trasy</span></li><li><code>MAP-11</code><span>Výsledek našeptávače</span></li></ul></div><div><h3>Trasy a import</h3><ul><li><code>TRA-01</code><span>Trasy sítí</span></li><li><code>TRA-02</code><span>Přidat trasu</span></li><li><code>TRA-03</code><span>Importovat CSV</span></li><li><code>TRA-04</code><span>Nová trasa / Úprava trasy</span></li><li><code>TRA-05</code><span>Typ sítě</span></li><li><code>TRA-06</code><span>Adresa nebo lokalita</span></li><li><code>TRA-07</code><span>Obec</span></li><li><code>TRA-08</code><span>Firma</span></li><li><code>TRA-09</code><span>Zeměpisná šířka</span></li><li><code>TRA-10</code><span>Zeměpisná délka</span></li><li><code>TRA-11</code><span>Hloubka v cm</span></li><li><code>TRA-12</code><span>Přidat bod / Potvrdit změnu</span></li><li><code>TRA-13</code><span>Zrušit úpravu bodu</span></li><li><code>TRA-14</code><span>Uložit trasu</span></li><li><code>TRA-15</code><span>Zpět bod</span></li><li><code>TRA-16</code><span>Zrušit rozpracovanou trasu</span></li><li><code>TRA-17</code><span>Upravit trasu</span></li><li><code>TRA-18</code><span>Smazat trasu</span></li><li><code>TRA-19</code><span>Body trasy</span></li><li><code>TRA-20</code><span>Trasa v seznamu</span></li><li><code>TRA-21</code><span>Bod trasy v seznamu</span></li><li><code>TRA-22</code><span>Upravit bod</span></li><li><code>TRA-23</code><span>Odebrat bod</span></li><li><code>CSV-01</code><span>Rozbalit import CSV</span></li><li><code>CSV-02</code><span>Stáhnout vzor CSV</span></li><li><code>CSV-03</code><span>Soubor CSV</span></li><li><code>CSV-04</code><span>Načíst body</span></li></ul></div><div><h3>Evidence a účet</h3><ul><li><code>EVI-01</code><span>Nadpis Evidence tras</span></li><li><code>EVI-02</code><span>Hledat adresu, obec nebo firmu v evidenci</span></li><li><code>EVI-03</code><span>Zavřít evidenci</span></li><li><code>EVI-04</code><span>Zobrazit na mapě</span></li><li><code>EVI-05</code><span>Výsledek v Evidenci tras</span></li><li><code>UCT-01</code><span>Nadpis okna účtu</span></li><li><code>UCT-02</code><span>Zavřít účet</span></li><li><code>UCT-03</code><span>E-mail při přihlášení</span></li><li><code>UCT-04</code><span>Role v náhledu</span></li><li><code>UCT-05</code><span>Vyzkoušet přihlášení</span></li><li><code>UCT-06</code><span>Jméno a příjmení</span></li><li><code>UCT-07</code><span>Pozice</span></li><li><code>UCT-08</code><span>E-mail v profilu</span></li><li><code>UCT-09</code><span>Uložit profil a zavřít dialog</span></li><li><code>UCT-10</code><span>Odhlásit se</span></li></ul></div></div></section><section class="component-index"><h2>Pilot přístupu podle zakázky</h2><p><code>PIL-02</code> Obec → školní areál · <code>PIL-03</code> Firma → výrobní areál · <code>PIL-04</code> Geodet → obě zakázky</p><p><code>PIL-01</code> Panel testovacích účtů · <code>PIL-05</code> Výběr zakázky při založení či úpravě trasy</p></section><section class="component-index"><h2>Landing page GeoBossu</h2><p><code>LND-01–02</code> Značka a navigace · <code>LND-04</code> Otevřít aplikaci · <code>LND-05</code> Hlavní nadpis „Máte své sítě pod kontrolou?“ a celoplošná fotografie v pozadí · <code>LND-06</code> Vyzkoušet pilot · <code>LND-07</code> Jak to funguje · <code>LND-08–09</code> Nadpisy postupu a pilotu · <code>LND-10</code> Otevřít pilot v ukázce průmyslového areálu</p><p><code>LND-13</code> Poptávka s fotografickým podkresem · <code>LND-14/15/17</code> Jméno, e-mail, zpráva · <code>LND-20</code> Telefon · <code>LND-21</code> Zpracování údajů · <code>LND-18</code> Nezávazná poptávka · <code>LND-19</code> Kontaktní e-mail</p><p><code>NAV-06</code> O GeoBossu v patičce aplikace → landing page → aplikace nebo pilot · <code>NAV-07</code> Historie verzí → Excel na Google Disku</p></section><section class="component-index"><h2>Veřejná testovací evidence</h2><p><code>EVI-06</code> Vybrat ukázkovou trasu → otevřít mapu na ověřené adrese → <code>EVI-07</code> zobrazit fiktivní zákres → <code>EVI-08</code> návrat do evidence</p></section><section class="component-index"><h2>Obsah mapy</h2><p>Na počítači má aplikace plnou šířku i výšku okna prohlížeče a ovládání mapy je vpravo nad trasami. Na mobilu zůstává nahoře.</p><p><code>TRA-24/25</code> Úprava a čtení poznámky · <code>TRA-27</code> Přidat fotky nebo PDF · <code>TRA-28/30</code> Zobrazit a stáhnout přílohy · <code>TRA-29</code> Odebrat přílohu</p><p>Přiblížení a oddálení mapy kolečkem myši.</p><p><code>MAP-23</code> Měřit mezi dvěma body · <code>MAP-25</code> Zrušit nebo smazat měření · <code>MAP-24</code> Výřez do PDF přes tisk</p><p><code>MAP-20</code> Nabídka Hranice · <code>MAP-21</code> Obce · <code>MAP-22</code> Jednotlivé parcely v zobrazené oblasti · <code>TRA-26</code> ID parcel RÚIAN u trasy</p><p><code>MAP-12</code> Podklady: výchozí ortofoto ČÚZK s názvy obcí / volitelná topografická mapa · <code>MAP-13</code> Vrstvy: trasy a hranice · <code>MAP-14</code> Legenda: barvy sítí</p><p>Zaškrtávátka typů sítí mají barevné vzorky. Na počítači jsou ve Vrstvách a na mobilu pod mapou.</p><p><code>MAP-15</code> Elektřina · <code>MAP-16</code> Plyn · <code>MAP-17</code> Vodovod · <code>MAP-18</code> Optika · <code>MAP-19</code> Kanalizace</p></section><section class="component-index"><h2>Poznámky k trasám</h2><p><code>TRA-24</code> Geodet zadá nebo upraví poznámku ve formuláři trasy → uloží trasu → <code>TRA-25</code> zákazník poznámku přečte v detailu své trasy.</p></section><footer>Veřejný náhled simuluje role. Uložené trasy zůstávají v aktuálním prohlížeči.</footer>
+</main></body></html>

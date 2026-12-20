@@ -1,0 +1,12 @@
+{
+  "name": "geoboss",
+  "version": "0.1.75",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "leaflet": "1.9.4",
+    "@fontsource/dm-sans": "5.3.1",
+    "@fontsource/dm-mono": "5.3.1"
+  }
+}

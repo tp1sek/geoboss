@@ -1,0 +1,33 @@
+# Změny
+
+## 0.1.75 · 20. 12. 2026
+
+- Panel Podklady a Vrstvy je jeden přehledný panel bez přepínání záložek.
+- Podklad mapy se vybírá třemi náhledy: Letecká, Mapa, Katastr.
+- „Zobrazit v mapě“ má tři zaškrtávací pole: Trasy sítí, Hranice obcí, Hranice parcel. Mezikrok s tlačítkem Hranice zmizel.
+- Typy sítí jsou ve sbalitelném seznamu s počtem vybraných a tlačítky Vybrat vše a Zrušit vše.
+
+## 0.1.74 · 20. 12. 2026
+
+- Informace o trase a poznámky se ukazují ve vyskakovacím okně po kliknutí na trasu v mapě nebo v seznamu. Panel vpravo vedle mapy je zrušený.
+- Okno ukazuje síť, místo, firmu, délku, rozsah hloubky, informace z výkresu, poznámku a přílohy. GPS souřadnice bodů se nezobrazují.
+- Geodet má v okně tlačítka Upravit trasu a Smazat trasu.
+
+## 0.1.73 · 17. 12. 2026 · úklid
+
+Funkce se nemění, kromě oprav níže.
+
+Opravy
+- Role geodeta jde zapnout. Volba „Geodet“ v přihlášení nebo `?ucet=geodet` zpřístupní přidávání, úpravy a mazání tras a import CSV. Dřív byla aplikace vždy jen v roli zákazníka.
+- Aktualizace dat se projeví i v prohlížečích, které demo už otevřely. Dřív zůstávala navždy stará kopie uložená v localStorage.
+- Zakázka se při otevření celá vejde do mapy. Mapa se dřív přibližovala ještě před vykreslením spodní lišty.
+
+Úklid
+- `mapa.html` rozdělena: styly v `css/`, skripty v `js/` (ze 107 kB na 16 kB HTML).
+- Obrázky v `img/`, data v `data/`.
+- `landing.html` byla kopie `index.html`, teď jen přesměrovává na `/`.
+- Fonty DM Sans a DM Mono hostované lokálně místo Google Fonts (GDPR), Leaflet lokálně místo CDN. Stránky teď volají jen služby ČÚZK a ARES.
+- Výrobní čísla, procesní mapa a historie verzí jsou jen ve vývojářském režimu (`?dev=1`). Kód výrobních čísel byl ve třech kopiích, teď je jeden společný.
+- Z konfigurace odstraněn nepoužívaný účet „obec“ (neměl žádná data).
+- Procesní mapa má `noindex`.
+- Upravený text na úvodní stránce, který sliboval výběr účtu obce.

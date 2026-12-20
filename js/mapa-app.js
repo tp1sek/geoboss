@@ -1,0 +1,1481 @@
+// Mapa, vyhledávání, trasy, přílohy a evidence tras.
+(() => {
+  const root = document.getElementById('geoboss-app');
+  const select = selector => root.querySelector(selector);
+  // Informace o trase se ukazují ve vyskakovacím okně po kliknutí na trasu v mapě nebo v seznamu.
+  const routePopup = root.querySelector('#route-popup');
+  routePopup.querySelector('[data-route-popup="close"]').onclick = () => routePopup.close();
+  routePopup.addEventListener('click',event => { if (event.target === routePopup) routePopup.close(); });
+  const input = select('#address');
+  const results = select('#address-results');
+  const addressStatus = select('#address-status');
+  const mapStatus = select('#map-status');
+  const locate = select('[data-action="locate"]');
+  const toolsPanel = select('.map-tools');
+  const toolsToggle = select('.tools-toggle');
+  const mapToolbar = select('#map-toolbar');
+  const toolsOpen = () => toolsToggle.getAttribute('aria-expanded') === 'true';
+  const setToolsOpen = open => {
+    toolsToggle.setAttribute('aria-expanded',String(open));
+    toolsPanel.dataset.toolsOpen = String(open);
+  };
+  toolsToggle.onclick = () => {
+    const open = !toolsOpen();
+    if (open) {
+      stopSearch();
+      addressStatus.textContent = '';
+    }
+    setToolsOpen(open);
+  };
+  document.addEventListener('pointerdown', event => {
+    if (toolsOpen() && !toolsToggle.contains(event.target) && !mapToolbar.contains(event.target)) setToolsOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toolsOpen()) {
+      setToolsOpen(false);
+      toolsToggle.focus();
+    }
+  });
+  mapToolbar.addEventListener('click', event => {
+    if (toolsOpen() && event.target.closest('[data-action="locate"]')) {
+      setToolsOpen(false);
+      toolsToggle.focus();
+    }
+  });
+  window.addEventListener('hashchange', () => setToolsOpen(false));
+  if (!window.L) {
+    mapStatus.textContent = 'Mapu se nepodařilo načíst. Obnovte stránku.';
+    return;
+  }
+  input.disabled = locate.disabled = toolsToggle.disabled = false;
+  const initialCenter = [49.431,15.223];
+  const initialZoom = 16;
+  const map = L.map('live-map', {zoomControl:false,scrollWheelZoom:true,maxZoom:21}).setView(initialCenter,initialZoom);
+  new ResizeObserver(() => map.invalidateSize({pan:false,debounceMoveend:true})).observe(map.getContainer());
+  const gestureButton = select('#map-gestures');
+  const touch = window.matchMedia('(pointer: coarse)');
+  let gesturesEnabled = false;
+  const setGestures = enabled => {
+    gesturesEnabled = enabled;
+    const canPan = !touch.matches || enabled;
+    gestureButton.hidden = !touch.matches;
+    gestureButton.setAttribute('aria-pressed',String(enabled));
+    gestureButton.textContent = enabled ? 'Ukončit ovládání mapy' : 'Ovládat mapu';
+    map.getContainer().classList.toggle('map-page-scroll',!canPan);
+    for (const handler of [map.dragging,map.touchZoom,map.doubleClickZoom]) {
+      if (canPan) handler.enable();
+      else handler.disable();
+    }
+  };
+  gestureButton.onclick = () => setGestures(!gesturesEnabled);
+  touch.addEventListener('change',() => setGestures(false));
+  setGestures(false);
+  L.control.zoom({position:'bottomright',zoomInTitle:'Přiblížit',zoomOutTitle:'Oddálit'}).addTo(map);
+  L.control.scale({imperial:false}).addTo(map);
+  const credits = '<a href="https://ags.cuzk.cz/opendata/">© ČÚZK</a>';
+  const tiles = (service, maxNativeZoom) => L.tileLayer(
+    'https://ags.cuzk.gov.cz/arcgis1/rest/services/' + service + '/MapServer/tile/{z}/{y}/{x}',
+    {attribution:credits,maxNativeZoom,maxZoom:21,noWrap:true}
+  );
+  const topo = tiles('ZTM_WM',19);
+  const aerial = tiles('ORTOFOTO_WM',20);
+  const cadastral = L.tileLayer.wms('https://services.cuzk.gov.cz/wms/local-km-wms.asp',{
+    layers:'hranice_parcel,obrazy_parcel,dalsi_p_mapy',version:'1.1.1',format:'image/png',transparent:false,attribution:credits,maxZoom:21
+  });
+  const baseMaps = {aerial,topo,cadastral};
+  const cadastralNumbers = L.tileLayer.wms('https://services.cuzk.gov.cz/wms/local-km-wms.asp',{
+    layers:'parcelni_cisla',version:'1.1.1',format:'image/png',transparent:true,minZoom:19,maxZoom:21,zIndex:2
+  });
+  let base = aerial.addTo(map);
+  const refreshParcelNumbers = () => {
+    const detailed = map.getZoom() >= 19;
+    map.getContainer().classList.toggle('show-parcel-numbers',detailed);
+    if (detailed && base === cadastral) cadastralNumbers.addTo(map);
+    else cadastralNumbers.remove();
+  };
+  map.on('zoomend',refreshParcelNumbers);
+  refreshParcelNumbers();
+  const settlementPane = map.createPane('settlements');
+  settlementPane.style.zIndex = '385';
+  settlementPane.style.pointerEvents = 'none';
+  settlementPane.setAttribute('aria-hidden','true');
+  const settlementLayer = L.layerGroup().addTo(map);
+  const geonames = 'https://ags.cuzk.gov.cz/arcgis/rest/services/GEONAMES/Geonames/MapServer/0/query';
+  const settlementPriority = new Map(['Hlavní město','Krajské město','Město','Městys','Obec'].map((type,index) => [type,index]));
+  let settlementTimer, settlementRequest;
+  const refreshSettlements = () => {
+    clearTimeout(settlementTimer);
+    settlementRequest?.abort();
+    if (base !== aerial) {
+      settlementLayer.clearLayers();
+      return;
+    }
+    settlementTimer = setTimeout(async () => {
+      const controller = settlementRequest = new AbortController();
+      const bounds = map.getBounds();
+      const zoom = map.getZoom();
+      const types = [...settlementPriority.keys()].slice(0,zoom <= 8 ? 2 : zoom <= 10 ? 3 : 5);
+      const params = new URLSearchParams({
+        where:'druh IN (' + types.map(type => "'" + type + "'").join(',') + ')',
+        geometry:bounds.toBBoxString(),geometryType:'esriGeometryEnvelope',inSR:'4326',
+        spatialRel:'esriSpatialRelIntersects',outSR:'4326',outFields:'jmeno,druh',
+        resultRecordCount:'2000',f:'geojson'
+      });
+      try {
+        const response = await fetch(geonames + '?' + params,{signal:controller.signal});
+        if (!response.ok) return;
+        const data = await response.json();
+        if (controller.signal.aborted || data.type !== 'FeatureCollection') return;
+        const features = data.features.sort((a,b) => settlementPriority.get(a.properties.druh) - settlementPriority.get(b.properties.druh));
+        const placed = [];
+        settlementLayer.clearLayers();
+        for (const feature of features) {
+          const {jmeno:name,druh:type} = feature.properties;
+          const coordinates = feature.geometry?.coordinates;
+          if (!name || feature.geometry?.type !== 'Point' || !coordinates?.slice(0,2).every(Number.isFinite)) continue;
+          const point = [coordinates[1],coordinates[0]];
+          const {x,y} = map.latLngToContainerPoint(point);
+          const city = settlementPriority.get(type) < 3;
+          const halfWidth = name.length * (city ? 4.5 : 4) + 5;
+          if (placed.some(label => Math.abs(label.x-x) < label.halfWidth+halfWidth && Math.abs(label.y-y) < 22)) continue;
+          placed.push({x,y,halfWidth});
+          const label = document.createElement('span');
+          label.textContent = name;
+          label.className = city ? 'settlement-label city' : 'settlement-label';
+          L.marker(point,{pane:'settlements',interactive:false,keyboard:false,
+            icon:L.divIcon({html:label,className:'settlement-icon',iconSize:[0,0]})}).addTo(settlementLayer);
+        }
+      } catch {
+        // The orthophoto remains usable if the place-name service is unavailable.
+      }
+    },160);
+  };
+  map.on('moveend',refreshSettlements);
+  refreshSettlements();
+  const basemapSelect = select('[data-action="basemap"]');
+  const setBasemap = key => {
+    basemapSelect.value = key;
+    root.querySelectorAll('input[name="basemap"]').forEach(radio => { radio.checked = radio.value === key; });
+    map.getContainer().classList.toggle('cadastral-basemap',key === 'cadastral');
+    const next = baseMaps[key];
+    if (next === base) return;
+    map.removeLayer(base);
+    base = next.addTo(map);
+    refreshParcelNumbers();
+    refreshSettlements();
+  };
+  basemapSelect.onchange = event => setBasemap(event.target.value);
+  root.querySelectorAll('input[name="basemap"]').forEach(radio => { radio.onchange = () => setBasemap(radio.value); });
+
+  const searchable = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('cs');
+  const companyKey = value => searchable(value).trim().replace(/\s+/g,' ');
+  const ruian = 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer';
+  const endpoint = ruian + '/exts/GeocodeSOE';
+  const aresEndpoint = 'https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty';
+  const query = async (operation, parameters, signal) => {
+    const url = endpoint + '/' + operation + '?' + new URLSearchParams({...parameters,f:'json'});
+    const response = await fetch(url,{signal});
+    if (!response.ok) throw Error('Request failed');
+    const data = await response.json();
+    if (data.error) throw Error('Search service error');
+    return data;
+  };
+  let timer, request, addressMarker, active = -1, suggestions = [], lookingUp = false;
+  const closeResults = () => {
+    suggestions = [];
+    active = -1;
+    results.replaceChildren();
+    results.hidden = true;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  };
+  const stopSearch = () => {
+    clearTimeout(timer);
+    request?.abort();
+    closeResults();
+    lookingUp = false;
+  };
+  const showSearchMarker = (point,text,zoom) => {
+    addressMarker?.remove();
+    addressMarker = L.circleMarker([point.y,point.x],{radius:7,color:'#fff',weight:2,fillColor:'#bf2026',fillOpacity:1}).addTo(map);
+    const label = document.createElement('span');
+    label.textContent = text;
+    addressMarker.bindPopup(label);
+    map.setView([point.y,point.x],zoom);
+    addressMarker.openPopup();
+  };
+  const findCompanyAddress = async (item,signal) => {
+    if (Number.isSafeInteger(item.addressCode) && item.addressCode > 0) {
+      const params = new URLSearchParams({where:'kod = ' + item.addressCode,outFields:'kod',returnGeometry:'true',outSR:'4326',f:'json'});
+      const response = await fetch(ruian + '/1/query?' + params,{signal});
+      if (response.ok) {
+        const data = await response.json();
+        const point = data.features?.[0]?.geometry;
+        if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) return point;
+      }
+    }
+    if (!item.address) return null;
+    const data = await query('findAddressCandidates',{SingleLine:item.address,outSR:'4326',maxLocations:'1'},signal);
+    const match = data.candidates?.[0];
+    return match?.score === 100 ? match.location : null;
+  };
+  const choose = async item => {
+    stopSearch();
+    input.value = item.text;
+    if (item.company) {
+      addressMarker?.remove();
+      addressStatus.textContent = '';
+      const count = selectCompany(item.company,item.text);
+      if (count || !item.ico) return;
+      const controller = request = new AbortController();
+      addressStatus.textContent = 'Hledám sídlo firmy…';
+      try {
+        const point = await findCompanyAddress(item,controller.signal);
+        if (controller.signal.aborted) return;
+        if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) {
+          showSearchMarker(point,item.text + ' · sídlo dle ARES' + (item.address ? ' · ' + item.address : ''),18);
+          addressStatus.textContent = 'Zobrazené sídlo firmy z ARES. K této firmě zatím nejsou přiřazené žádné trasy.';
+        } else addressStatus.textContent = 'Firma nalezena v ARES. Polohu sídla se nepodařilo určit.';
+      } catch (error) {
+        if (error.name !== 'AbortError') addressStatus.textContent = 'Firma nalezena v ARES. Sídlo se nepodařilo zobrazit.';
+      }
+      return;
+    }
+    if (companyFilter) clearCompany(false);
+    const controller = request = new AbortController();
+    addressStatus.textContent = 'Hledám polohu…';
+    try {
+      const data = await query('findAddressCandidates', {
+        SingleLine:item.text,magicKey:item.magicKey,outSR:'4326',maxLocations:'1'
+      }, controller.signal);
+      if (controller.signal.aborted) return;
+      const point = data.candidates?.[0]?.location;
+      if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) {
+        addressStatus.textContent = 'Pro tuto položku se nepodařilo najít polohu.';
+        return;
+      }
+      showSearchMarker(point,item.text,{Obec:14,Ulice:17,AdresniMisto:19}[item.type] ?? 17);
+      addressStatus.textContent = '';
+    } catch (error) {
+      if (error.name !== 'AbortError') addressStatus.textContent = 'Místo se nepodařilo zobrazit. Zkuste to znovu.';
+    }
+  };
+  const showSuggestions = entries => {
+    closeResults();
+    suggestions = entries;
+    suggestions.forEach((item,index) => {
+      const option = document.createElement('div');
+      option.id = 'address-option-' + index;
+      option.dataset.ui = 'MAP-11';
+      option.setAttribute('role','option');
+      option.setAttribute('aria-selected','false');
+      const typeLabel = {Obec:'obec',Ulice:'ulice',AdresniMisto:'adresa'}[item.type];
+      option.textContent = item.ico
+        ? [item.text,item.city,'IČO ' + item.ico,'ARES'].filter(Boolean).join(' · ')
+        : item.text + ' · ' + (item.company ? 'uložené trasy firmy' : typeLabel);
+      option.onclick = () => choose(item);
+      results.append(option);
+    });
+    results.hidden = suggestions.length === 0;
+    input.setAttribute('aria-expanded',String(suggestions.length > 0));
+  };
+  const localCompanySuggestions = text => {
+    const terms = companyKey(text).split(' ');
+    const matches = new Map();
+    for (const route of visibleRoutes()) {
+      const name = String(route.company ?? '').trim();
+      const key = companyKey(name);
+      if (key && terms.every(term => key.includes(term)) && !matches.has(key)) matches.set(key,name);
+    }
+    return [...matches].slice(0,5).map(([company,text]) => ({company,text}));
+  };
+  const toCompanySuggestion = row => ({
+    company:companyKey(row.obchodniJmeno),text:row.obchodniJmeno,ico:row.ico,
+    city:row.sidlo?.nazevObce,address:row.sidlo?.textovaAdresa,addressCode:row.sidlo?.kodAdresnihoMista
+  });
+  const companyByIco = async (ico,signal) => {
+    const response = await fetch(aresEndpoint + '/' + ico,{signal});
+    if (response.status === 404) return [];
+    if (!response.ok) throw Error('ARES');
+    const row = await response.json();
+    return row.obchodniJmeno && row.ico ? [toCompanySuggestion(row)] : [];
+  };
+  const registeredCompanySuggestions = async (text,signal) => {
+    const response = await fetch(aresEndpoint + '/vyhledat',{
+      method:'POST',headers:{'Content-Type':'application/json'},signal,
+      body:JSON.stringify({obchodniJmeno:text,start:0,pocet:12})
+    });
+    if (!response.ok) throw Error('ARES');
+    const data = await response.json();
+    const exactName = name => companyKey(name).replace(/[.,]/g,'').replace(/\s+(s\s*r\s*o|a\s*s)$/,'');
+    return (data.ekonomickeSubjekty || []).filter(row => row.obchodniJmeno && row.ico)
+      .map(toCompanySuggestion).sort((a,b) => Number(exactName(b.text) === exactName(text)) - Number(exactName(a.text) === exactName(text)));
+  };
+  const placeSuggestions = async (text,table,type,limit,signal) => {
+    const data = await query('tables/' + table + '/suggest',{text,maxSuggestions:String(limit)},signal);
+    return (data.suggestions || []).filter(item => item.text && item.magicKey).map(item => ({
+      ...item,type,
+      magicKey:item.magicKey.includes('_') ? item.magicKey : table + '_' + item.magicKey
+    }));
+  };
+  input.addEventListener('input', () => {
+    stopSearch();
+    addressStatus.textContent = '';
+    const text = input.value.trim();
+    if (text.length < 2) return;
+    const ico = text.replace(/^(?:IČO?|ICO?)[:\s]*/iu,'').replace(/\s/g,'');
+    const byIco = /^\d{8}$/.test(ico);
+    const local = byIco ? [] : localCompanySuggestions(text);
+    lookingUp = true;
+    showSuggestions(local);
+    timer = setTimeout(async () => {
+      const controller = request = new AbortController();
+      if (!local.length) addressStatus.textContent = byIco ? 'Hledám IČO v ARES…' : 'Hledám adresy, obce a firmy…';
+      const numbered = /\d/.test(text);
+      const [addresses,municipalities,companies] = await Promise.allSettled([
+        byIco ? [] : placeSuggestions(text,numbered ? 1 : 4,numbered ? 'AdresniMisto' : 'Ulice',5,controller.signal),
+        numbered ? [] : placeSuggestions(text,12,'Obec',4,controller.signal),
+        byIco ? companyByIco(ico,controller.signal) : text.length >= 3 ? registeredCompanySuggestions(text,controller.signal) : []
+      ]);
+      if (controller.signal.aborted) return;
+      lookingUp = false;
+      const selectedSuggestion = suggestions[active];
+      const registered = (companies.value ?? []).filter(row => !local.some(item => item.company === row.company));
+      showSuggestions([...local,...(municipalities.value ?? []),...(addresses.value ?? []),...registered.slice(0,6)]);
+      if (selectedSuggestion) {
+        active = suggestions.indexOf(selectedSuggestion);
+        if (active >= 0) {
+          const option = results.children[active];
+          option.setAttribute('aria-selected','true');
+          input.setAttribute('aria-activedescendant',option.id);
+        }
+      }
+      if (suggestions.length) addressStatus.textContent = '';
+      else if ([addresses,municipalities,companies].some(result => result.status === 'rejected')) {
+        addressStatus.textContent = 'Část vyhledávání je dočasně nedostupná. Zkuste to znovu.';
+      } else addressStatus.textContent = byIco ? 'V ARES nebyla nalezena firma s tímto IČO.' : 'Žádná adresa, obec ani firma nebyla nalezena.';
+    },450);
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { stopSearch(); addressStatus.textContent = ''; return; }
+    if (!suggestions.length) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(suggestions[Math.max(0,active)]);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      active = active < 0 && event.key === 'ArrowUp' ? suggestions.length - 1 :
+        (active + (event.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length;
+      [...results.children].forEach((option,index) => option.setAttribute('aria-selected',String(index === active)));
+      input.setAttribute('aria-activedescendant',results.children[active].id);
+      results.children[active].scrollIntoView({block:'nearest'});
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!select('.address-search').contains(event.target) && (lookingUp || !results.hidden)) {
+      stopSearch();
+      addressStatus.textContent = '';
+    }
+  });
+
+  const currentPosition = L.layerGroup().addTo(map);
+  locate.onclick = () => {
+    if (!navigator.geolocation) {
+      mapStatus.textContent = 'Tento prohlížeč nepodporuje zjištění polohy.';
+      return;
+    }
+    locate.disabled = true;
+    mapStatus.textContent = 'Zjišťuji polohu…';
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      const point = [coords.latitude,coords.longitude];
+      const accuracy = Math.max(1,Math.round(coords.accuracy));
+      currentPosition.clearLayers();
+      const area = L.circle(point,{radius:accuracy,color:'#116dc1',weight:1,fillOpacity:.12}).addTo(currentPosition);
+      L.circleMarker(point,{radius:8,color:'#fff',weight:2,fillColor:'#116dc1',fillOpacity:1}).addTo(currentPosition);
+      map.fitBounds(area.getBounds(),{padding:[25,25],maxZoom:19});
+      mapStatus.textContent = 'Poloha zařízení · odhad přesnosti ± ' + accuracy + ' m';
+      locate.disabled = false;
+    }, error => {
+      mapStatus.textContent = error.code === 1
+        ? 'Povolte přístup k poloze v nastavení prohlížeče.'
+        : 'Polohu se nepodařilo zjistit. Zkuste to znovu venku.';
+      locate.disabled = false;
+    }, {enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  };
+
+  const networks = [
+    {type:'Chranicka',label:'Chráničky',color:'#006c68'},
+    {type:'Sloup',label:'Sloupy VO',color:'#721993'},
+    {type:'Pasmo',label:'Ochranná pásma',color:'#a64b00'},
+    {type:'Elektro',label:'Elektřina',color:'#b41d28'},
+    {type:'Plyn',label:'Plyn',color:'#e6b300'},
+    {type:'Vodovod',label:'Vodovod',color:'#1468c7'},
+    {type:'Optika',label:'Optika',color:'#823fa1'},
+    {type:'Kanalizace',label:'Kanalizace',color:'#805331'}
+  ];
+  const networkByType = new Map(networks.map(network => [network.type,network]));
+  const unassignedStyle = {label:'Bez přiřazeného typu',color:'#a7bacb'};
+  const styleFor = type => networkByType.get(type) ?? unassignedStyle;
+  const swatch = network => {
+    const mark = document.createElement('span');
+    mark.className = 'swatch';
+    mark.style.setProperty('--route',network.color);
+    mark.setAttribute('aria-hidden','true');
+    return mark;
+  };
+  const selectedTypes = new Set(networks.map(network => network.type));
+  const typeCheckboxes = new Map();
+  const typeIsVisible = type => type == null || selectedTypes.has(type);
+  const networkFilters = select('.network-filters');
+  const narrowLayout = matchMedia('(max-width:615px)');
+  const placeNetworkFilters = () => {
+    if (narrowLayout.matches) select('#trasy h2').after(networkFilters);
+    else select('.layer-panel').append(networkFilters);
+  };
+  narrowLayout.addEventListener('change',placeNetworkFilters);
+  placeNetworkFilters();
+  const legend = select('.network-legend:not(.layer-legend)');
+  const networkType = select('#network-type');
+  const legendList = select('.layer-legend');
+  const unassignedItem = document.createElement('li');
+  unassignedItem.append(swatch(unassignedStyle),unassignedStyle.label);
+  networks.forEach((network,index) => {
+    const item = document.createElement('li');
+    item.append(swatch(network),network.label);
+    legend.append(item);
+    const copy = document.createElement('li');
+    copy.append(swatch(network),network.label);
+    legendList.append(copy);
+    const label = document.createElement('label');
+    label.className = 'layer-checkbox';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = true;
+    checkbox.dataset.ui = 'MAP-' + (15 + index);
+    checkbox.onchange = () => {
+      if (checkbox.checked) selectedTypes.add(network.type);
+      else {
+        selectedTypes.delete(network.type);
+        if (routes[selected]?.type === network.type) selected = -1;
+      }
+      renderRoutes();
+      drawDraft();
+    };
+    label.append(checkbox,swatch(network),network.label);
+    networkFilters.querySelector('.layer-types').append(label);
+    typeCheckboxes.set(network.type,checkbox);
+    networkType.add(new Option(network.label,network.type));
+  });
+  // Souhrn vybraných typů sítí v nadpisu a hromadné zapnutí/vypnutí.
+  const typeSummary = select('.type-summary');
+  const updateTypeSummary = () => {
+    const count = [...typeCheckboxes.values()].filter(box => box.checked).length;
+    typeSummary.textContent = count === typeCheckboxes.size ? 'všechny' : count ? count + ' z ' + typeCheckboxes.size : 'žádné';
+  };
+  networkFilters.addEventListener('change',updateTypeSummary);
+  networkFilters.querySelectorAll('[data-types]').forEach(button => button.onclick = () => {
+    const show = button.dataset.types === 'all';
+    typeCheckboxes.forEach(box => { if (box.checked !== show) { box.checked = show; box.onchange(); } });
+    updateTypeSummary();
+  });
+  legendList.append(unassignedItem);
+  const pilot = Boolean(window.geoBossPilot);
+  const routes = [];
+  const storage = pilot ? 'geoboss-elpe-private-demo-grid-1710-v1' : 'geoboss-map-drafts-v1';
+  const projects = new Map([
+    ['firma','ELPE – Myslotínská 1978'],
+    ['jihlava','ELPE – Jihlava, Na Bělidle'],
+    ['bacovice','Bácovice – veřejné osvětlení']
+  ]);
+  const isProjectRoute = route => projects.has(route.project) && (route.project === 'bacovice' || route.company === 'ELPE');
+  const canView = route => Boolean(route) && (!pilot || root.dataset.role === 'surveyor' ||
+    root.dataset.role === 'customer' && isProjectRoute(route));
+  const visibleRoutes = () => routes.filter(canView);
+  const importId = route => route?.project === 'firma' && route.company === 'ELPE' &&
+    typeof route.note === 'string' ? route.note.match(/DSPS 52\/2026 · .* · CAD ([0-9A-F]+) ·/)?.[1] : undefined;
+  const importedById = new Map(window.geoBossElpeRoutes.map(route => [importId(route),route]));
+  // Otisk dodaných dat. Když se data/elpe-routes.js změní, prohlížeč nahradí svou starou kopii
+  // dodaných tras novou verzí a ponechá jen trasy, které uživatel sám vytvořil (mají createdAt).
+  const dataVersionKey = storage + ':data-version';
+  const dataVersion = (() => {
+    const text = JSON.stringify(window.geoBossElpeRoutes);
+    let hash = 0;
+    for (let index = 0; index < text.length; index++) hash = Math.imul(hash,31) + text.charCodeAt(index) | 0;
+    return String(hash >>> 0);
+  })();
+  let storedRoutesSnapshot = null;
+  try {
+    storedRoutesSnapshot = localStorage.getItem(storage);
+    let saved = JSON.parse(storedRoutesSnapshot) ?? window.geoBossElpeRoutes;
+    if (Array.isArray(saved) && storedRoutesSnapshot !== null && localStorage.getItem(dataVersionKey) !== dataVersion) {
+      saved = [...window.geoBossElpeRoutes,...saved.filter(route => Number.isFinite(route?.createdAt))];
+      storedRoutesSnapshot = JSON.stringify(saved);
+      localStorage.setItem(storage,storedRoutesSnapshot);
+      localStorage.setItem(dataVersionKey,dataVersion);
+    } else if (Array.isArray(saved)) {
+      const knownProjects = new Set(saved.map(route => route?.project));
+      saved.push(...window.geoBossElpeRoutes.filter(route => !knownProjects.has(route.project)));
+    }
+    if (Array.isArray(saved)) routes.push(...saved.map(route => {
+      if (!route) return route;
+      const imported = importedById.get(importId(route));
+      const type = route.type === 'CAD' || route.type == null ? imported?.type ?? null : route.type;
+      return {...route,type,drawingInfo:route.drawingInfo ?? imported?.drawingInfo};
+    }).filter(route =>
+      route && (route.type == null || networkByType.has(route.type)) && Array.isArray(route.points) && route.points.length >= (route.shape === 'Point' ? 1 : 2) &&
+      route.points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))));
+  } catch {}
+  const layer = L.layerGroup().addTo(map);
+  const drawingSymbolsLayer = L.layerGroup();
+  const draftLayer = L.layerGroup().addTo(map);
+  const buttons = Object.fromEntries([...root.querySelectorAll('[data-action]')].map(node => [node.dataset.action,node]));
+  ['start','start-import','networks','boundaries','basemap','measure','print-map'].forEach(name => {buttons[name].disabled = false;});
+  const measurementLayer = L.layerGroup().addTo(map);
+  const measurementPanel = select('.measurement-panel');
+  const measurementResult = select('#measurement-result');
+  const distanceFormat = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:1});
+  const measurementPoints = [];
+  const finishMeasurement = buttons['finish-measure'];
+  const measurementOutline = L.polyline([],{color:'#25272d',weight:6,interactive:false});
+  const measurementLine = L.polyline([],{color:'#63efed',weight:3,interactive:false});
+  let measurementDistance = 0;
+  let measuring = false;
+  const setMeasuring = active => {
+    measuring = active;
+    buttons.measure.setAttribute('aria-pressed',String(active));
+    map.getContainer().classList.toggle('measuring',active);
+  };
+  const clearMeasurement = () => {
+    setMeasuring(false);
+    measurementPoints.length = 0;
+    measurementDistance = 0;
+    finishMeasurement.disabled = true;
+    finishMeasurement.hidden = false;
+    measurementLayer.clearLayers();
+    measurementPanel.hidden = true;
+  };
+  finishMeasurement.onclick = () => {
+    setMeasuring(false);
+    finishMeasurement.hidden = true;
+    buttons['clear-measure'].textContent = 'Smazat měření';
+  };
+  buttons.measure.onclick = () => {
+    if (measuring) {
+      if (measurementPoints.length > 1) finishMeasurement.click();
+      else clearMeasurement();
+      return;
+    }
+    clearMeasurement();
+    setMeasuring(true);
+    measurementPanel.hidden = false;
+    measurementResult.textContent = 'Klepněte na první bod v mapě.';
+    buttons['clear-measure'].textContent = 'Zrušit měření';
+    measurementLayer.addLayer(measurementOutline).addLayer(measurementLine);
+    measurementOutline.setLatLngs([]);
+    measurementLine.setLatLngs([]);
+    setToolsOpen(false);
+  };
+  buttons['clear-measure'].onclick = clearMeasurement;
+  map.on('click',event => {
+    if (!measuring) return;
+    const previous = measurementPoints.at(-1);
+    if (previous?.equals(event.latlng)) return;
+    measurementPoints.push(event.latlng);
+    L.circleMarker(event.latlng,{radius:5,color:'#25272d',fillColor:'#63efed',
+      weight:2,fillOpacity:1,interactive:false}).addTo(measurementLayer);
+    if (!previous) {
+      measurementResult.textContent = 'Klepněte na další bod v mapě.';
+      return;
+    }
+    measurementDistance += map.distance(previous,event.latlng);
+    measurementOutline.setLatLngs(measurementPoints);
+    measurementLine.setLatLngs(measurementPoints);
+    measurementResult.textContent = 'Celková vzdálenost: ' + distanceFormat.format(measurementDistance) + ' m';
+    finishMeasurement.disabled = false;
+  });
+  const printHeading = select('.print-map-heading p');
+  const printLegend = select('.print-map-legend');
+  const prepareMapPrint = () => {
+    const {x:width,y:height} = map.getSize();
+    root.style.setProperty('--print-map-width',width + 'px');
+    root.style.setProperty('--print-map-height',height + 'px');
+    root.style.setProperty('--print-map-scale',String(Math.min(695 / width,800 / height)));
+    const basemapName = basemapSelect.selectedOptions[0].textContent;
+    printHeading.textContent = [basemapName,new Intl.DateTimeFormat('cs-CZ').format(new Date()),
+      ...(window.geoBossPilot ? ['ELPE · soukromé demo'] : [])].join(' · ');
+    printLegend.replaceChildren();
+    if (map.hasLayer(layer)) {
+      for (const network of networks.filter(network => selectedTypes.has(network.type))) {
+        const item = document.createElement('li');
+        item.append(swatch(network),network.label);
+        printLegend.append(item);
+      }
+    }
+  };
+  window.addEventListener('beforeprint',prepareMapPrint);
+  buttons['print-map'].onclick = () => {
+    setToolsOpen(false);
+    prepareMapPrint();
+    window.print();
+  };
+  let draft = null, selected = -1, editingRoute = -1, editingPoint = -1;
+  const streetField = select('#route-street');
+  const cityField = select('#route-city');
+  const companyField = select('#route-company');
+  const noteField = select('#route-note');
+  const parcelIdsField = select('#route-parcel-ids');
+  const parcelIdPattern = /^\d{1,15}$/;
+  const attachmentInput = select('#route-attachment-input');
+  const attachmentStatus = select('.attachment-status');
+  const attachmentTypes = new Set(attachmentInput.accept.split(','));
+  let savingRoute = false;
+  let attachmentDatabase;
+  const openAttachmentDatabase = () => {
+    attachmentDatabase ??= new Promise((resolve,reject) => {
+      const request = indexedDB.open('geoboss-route-attachments',1);
+      request.onupgradeneeded = () => request.result.createObjectStore('files');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).catch(error => {
+      attachmentDatabase = undefined;
+      throw error;
+    });
+    return attachmentDatabase;
+  };
+  const writeAttachmentFiles = async (added, removed) => {
+    if (!added.length && !removed.length) return;
+    const db = await openAttachmentDatabase();
+    await new Promise((resolve,reject) => {
+      const transaction = db.transaction('files','readwrite');
+      const files = transaction.objectStore('files');
+      for (const {id,file} of added) files.put(file,id);
+      for (const {id} of removed) files.delete(id);
+      transaction.oncomplete = resolve;
+      transaction.onabort = () => reject(transaction.error);
+    });
+  };
+  const discardAttachmentFiles = files => {
+    writeAttachmentFiles([],files).catch(() => {});
+  };
+  const readAttachmentFile = async id => {
+    const db = await openAttachmentDatabase();
+    return new Promise((resolve,reject) => {
+      const request = db.transaction('files').objectStore('files').get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  };
+  const storedAttachments = route => Array.isArray(route?.attachments) ? route.attachments : [];
+  const renderDraftFiles = () => {
+    const list = select('.draft-files');
+    list.replaceChildren();
+    draft.attachments.forEach(({name},index) => {
+      const row = document.createElement('li');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.dataset.ui = 'TRA-29';
+      remove.textContent = 'Odebrat';
+      remove.setAttribute('aria-label','Odebrat přílohu ' + name);
+      remove.onclick = () => {
+        if (savingRoute) return;
+        draft.attachments.splice(index,1);
+        attachmentStatus.textContent = '';
+        renderDraftFiles();
+        (list.children[index]?.querySelector('button') ?? attachmentInput).focus();
+      };
+      row.append(name,remove);
+      list.append(row);
+    });
+  };
+  attachmentInput.onchange = () => {
+    const files = [...attachmentInput.files];
+    attachmentInput.value = '';
+    if (!draft || !canEdit() || savingRoute || !files.length) return;
+    if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
+      attachmentStatus.textContent = 'Vyberte podporované fotky nebo PDF do 15 MB.';
+      return;
+    }
+    if (draft.attachments.length + files.length > 10) {
+      attachmentStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
+      return;
+    }
+    draft.attachments.push(...files.map(file => ({id:crypto.randomUUID(),name:file.name,file})));
+    attachmentStatus.textContent = '';
+    renderDraftFiles();
+  };
+  const savedFileUrls = [];
+  const renderSavedFiles = route => {
+    for (const url of savedFileUrls.splice(0)) URL.revokeObjectURL(url);
+    const list = select('.saved-files');
+    list.replaceChildren();
+    const files = storedAttachments(route);
+    select('.route-attachments').hidden = !files.length;
+    for (const {id,name} of files) {
+      const row = document.createElement('li');
+      row.textContent = name;
+      list.append(row);
+      readAttachmentFile(id).then(file => {
+        if (!row.isConnected) return;
+        if (!(file instanceof Blob) || !attachmentTypes.has(file.type)) throw Error('Příloha');
+        const url = URL.createObjectURL(file);
+        savedFileUrls.push(url);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        link.dataset.ui = 'TRA-30';
+        link.textContent = name;
+        row.replaceChildren(link);
+      }).catch(() => {
+        if (row.isConnected) row.textContent = name + ' · soubor je nedostupný';
+      });
+    }
+  };
+  const canEdit = () => root.dataset.role === 'surveyor';
+  const pointForm = select('.point-form');
+  const pointError = select('.point-error');
+  const importPanel = select('.point-import');
+  const importForm = select('.import-form');
+  const importFile = select('#route-import-file');
+  const importStatus = select('.import-status');
+  let pendingImport = null;
+  const pointFields = Object.fromEntries(['latitude','longitude','depth'].map(name => [name,pointForm.elements.namedItem(name)]));
+  const numberText = number => String(number).replace('.',',');
+  const depthInCm = metres => numberText(Number((metres * 100).toPrecision(15)));
+  const showPoints = (list, points, depths, sources, editable = false, heights = []) => {
+    list.replaceChildren();
+    points.forEach(([latitude,longitude],index) => {
+      const item = document.createElement('li');
+      item.dataset.ui = 'TRA-21';
+      const depth = document.createElement('span');
+      const metres = depths?.[index];
+      depth.textContent = Number.isFinite(heights[index]) ? 'Výška ' + numberText(heights[index]) + ' m Bpv' : Number.isFinite(metres) ? 'Hloubka ' + depthInCm(metres) + ' cm' : 'Hloubka nezadaná';
+      const source = {map:' · vybráno v mapě',import:' · import CSV'}[sources?.[index]] || '';
+      item.append(numberText(latitude) + ' / ' + numberText(longitude) + source, depth);
+      if (editable) {
+        const actions = document.createElement('div');
+        actions.className = 'point-actions';
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = 'Upravit bod';
+      edit.dataset.ui = 'TRA-22';
+        edit.setAttribute('aria-label','Upravit bod ' + (index + 1));
+        edit.onclick = () => editPoint(index);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Odebrat';
+      remove.dataset.ui = 'TRA-23';
+        remove.setAttribute('aria-label','Odebrat bod ' + (index + 1));
+        remove.onclick = () => removePoint(index);
+        actions.append(edit,remove);
+        item.append(actions);
+      }
+      list.append(item);
+    });
+  };
+  const parseDecimal = value => {
+    const text = value.trim().replace(',','.');
+    return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text) ? Number(text) : NaN;
+  };
+  const pointIssue = (latitude,longitude,depth) => {
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 85.05112878) {
+      return ['latitude','Zadejte zeměpisnou šířku v rozsahu zobrazení mapy (−85,05112878° až 85,05112878°).'];
+    }
+    if (!Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+      return ['longitude','Zadejte zeměpisnou délku od −180° do 180°.'];
+    }
+    if (depth !== null && (!Number.isFinite(depth) || depth < 0)) {
+      return ['depth','Zadejte hloubku v centimetrech jako nezáporné číslo.'];
+    }
+    return null;
+  };
+  const drawDraft = () => {
+    draftLayer.clearLayers();
+    select('.edit').hidden = !draft;
+    select('.start-actions').hidden = Boolean(draft);
+    select('.items').hidden = Boolean(draft);
+    if (draft && routePopup.open) routePopup.close();
+    if (!draft) return;
+    importPanel.hidden = editingRoute >= 0;
+    buttons['load-points'].disabled = editingPoint >= 0 || pendingImport === draft;
+    const {points,depths,sources} = draft;
+    select('.count').textContent = 'Počet bodů: ' + points.length;
+    buttons.save.disabled = savingRoute || points.length < 2 || editingPoint >= 0;
+    buttons['apply-point'].textContent = editingPoint < 0 ? 'Přidat bod' : 'Potvrdit změnu bodu';
+    buttons['cancel-point-edit'].hidden = editingPoint < 0;
+    buttons.undo.disabled = points.length === 0;
+    showPoints(select('.draft-points'),points,depths,sources,true);
+    const color = styleFor(networkType.value).color;
+    if (points.length >= 2) drawLine(draftLayer,points,color,5);
+    points.forEach(point => L.circleMarker(point,{radius:5,color,fillOpacity:1,interactive:false}).addTo(draftLayer));
+  };
+  const drawLine = (target,points,color,weight,onClick,dashArray) => {
+    L.polyline(points,{color:'#25272d',opacity:.75,weight:weight+1.25,dashArray,interactive:false}).addTo(target);
+    L.polyline(points,{color,weight,dashArray,interactive:false}).addTo(target);
+    if (!onClick) return;
+    const hit = L.polyline(points,{
+      className:'route-hit',weight:16,opacity:0,interactive:true,bubblingMouseEvents:false
+    }).addTo(target);
+    hit.on('click',() => {
+      if (!draft && !measuring) onClick();
+    });
+  };
+  let companyFilter = null;
+  const matchesCompany = route => !companyFilter || companyKey(route.company) === companyFilter.key;
+  const clearCompany = (resetInput = true) => {
+    if (companyFilter) addressMarker?.remove();
+    companyFilter = null;
+    if (resetInput) {
+      stopSearch();
+      input.value = '';
+      addressStatus.textContent = '';
+    }
+    renderRoutes();
+    drawDraft();
+  };
+  select('#clear-company').onclick = () => clearCompany();
+  const selectCompany = (key,name) => {
+    companyFilter = {key,name};
+    selected = -1;
+    if (!map.hasLayer(layer)) buttons.networks.click();
+    const matching = visibleRoutes().filter(matchesCompany);
+    renderRoutes();
+    drawDraft();
+    if (matching.length) {
+      const bounds = L.latLngBounds(matching.flatMap(route => route.points));
+      map.stop().fitBounds(bounds,{padding:[40,40],maxZoom:19});
+    }
+    return matching.length;
+  };
+  map.createPane('boundaries');
+  const boundaryPane = map.getPane('boundaries');
+  boundaryPane.style.zIndex = '375';
+  boundaryPane.style.pointerEvents = 'none';
+  const parcelLabels = map.createPane('parcelLabels');
+  parcelLabels.style.zIndex = '390';
+  parcelLabels.style.pointerEvents = 'none';
+  const boundaryLayer = data => L.geoJSON(data,{
+    pane:'boundaries', interactive:false, attribution:'Hranice © ČÚZK / RÚIAN',
+    style:feature => ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
+      dashArray:feature.properties?.nazev ? '10 7' : '5 5',fill:false}),
+    onEachFeature: (feature,layer) => {
+      const number = feature.properties?.cisloparcely;
+      if (!number) return;
+      const label = document.createElement('span');
+      label.textContent = number;
+      layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',className:'parcel-number'});
+    }
+  });
+  const boundaryStatus = select('#boundary-status');
+  const boundaryOptions = select('#boundary-options');
+  const municipalityBoundaries = select('#boundary-municipalities');
+  const parcelBoundaries = select('#boundary-parcels');
+  const boundaryTypes = [
+    {id:12,fields:'nazev',checkbox:municipalityBoundaries,minZoom:11,name:'obcí'},
+    {id:5,fields:'id,cisloparcely',checkbox:parcelBoundaries,minZoom:17,name:'parcel'}
+  ];
+  let boundaryTimer, boundaryRequest;
+  const fetchBoundaries = async (id, fields, filters, signal) => {
+    const params = new URLSearchParams({where:'1=1',outFields:fields,outSR:'4326',
+      f:'geojson',resultRecordCount:'1500',...filters});
+    const response = await fetch(ruian + '/' + id + '/query?' + params,{signal});
+    if (!response.ok) throw Error('RÚIAN');
+    const data = await response.json();
+    if (data.type !== 'FeatureCollection') throw Error('RÚIAN');
+    return data;
+  };
+  const loadBoundaries = async () => {
+    const zoom = map.getZoom();
+    const controller = new AbortController();
+    boundaryRequest = controller;
+    const viewport = {geometry:map.getBounds().toBBoxString(),geometryType:'esriGeometryEnvelope',
+      inSR:'4326',spatialRel:'esriSpatialRelIntersects'};
+    const messages = [];
+    const active = boundaryTypes.filter(type => type.checkbox.checked && zoom >= type.minZoom);
+    for (const type of boundaryTypes) {
+      if (type.checkbox.checked && zoom < type.minZoom) messages.push('Pro hranice ' + type.name + ' přibližte mapu.');
+    }
+    const results = await Promise.allSettled(active.map(type => {
+      const filters = type.id === 12 ? {
+        ...viewport,maxAllowableOffset:zoom >= 17 ? '0.000002' : '0.00002'
+      } : viewport;
+      return fetchBoundaries(type.id,type.fields,filters,controller.signal);
+    }));
+    if (controller.signal.aborted) return;
+    results.forEach((result,index) => {
+      const type = active[index];
+      if (result.status === 'rejected') {
+        messages.push('Hranice ' + type.name + ' se nepodařilo aktualizovat.');
+        return;
+      }
+      const updated = boundaryLayer(result.value).addTo(map);
+      type.layer?.remove();
+      type.layer = updated;
+      if (type.id === 5 && result.value.features.length >= 1500) {
+        messages.push('Pro zobrazení všech parcel v oblasti mapu více přibližte.');
+      }
+    });
+    boundaryStatus.textContent = messages.join(' ');
+    boundaryStatus.hidden = !boundaryStatus.textContent;
+  };
+  const refreshBoundaries = () => {
+    clearTimeout(boundaryTimer);
+    boundaryRequest?.abort();
+    for (const type of boundaryTypes) {
+      if (!type.checkbox.checked || map.getZoom() < type.minZoom) {
+        type.layer?.remove();
+        type.layer = undefined;
+      }
+    }
+    if (boundaryTypes.some(type => type.checkbox.checked)) boundaryTimer = setTimeout(loadBoundaries,180);
+  };
+  map.on('moveend',refreshBoundaries);
+  buttons.boundaries.onclick = () => {
+    boundaryOptions.hidden = !boundaryOptions.hidden;
+    buttons.boundaries.setAttribute('aria-expanded',String(!boundaryOptions.hidden));
+  };
+  boundaryOptions.onchange = () => {
+    const enabled = municipalityBoundaries.checked || parcelBoundaries.checked;
+    buttons.boundaries.textContent = enabled ? 'Hranice ✓' : 'Hranice';
+    boundaryStatus.hidden = !enabled;
+    refreshBoundaries();
+  };
+  const routeNumber = index => routes.slice(0,index+1).filter(route => route.project === routes[index].project).length;
+  const focusProject = project => {
+    setBasemap('aerial');
+    const points = visibleRoutes().filter(route => route.project === project).flatMap(route => route.points);
+    if (points.length) map.fitBounds(points,{padding:[28,28],maxZoom:19});
+  };
+  const routeProject = (container, project, evidence = false) => {
+    const details = document.createElement('details');
+    details.className = 'route-project';
+    const previous = container.querySelector('.route-project[data-project="' + project + '"]');
+    details.dataset.project = project;
+    details.open = Boolean(previous?.open);
+    details.dataset.ui = evidence ? 'EVI-08' : 'TRA-32';
+    const summary = document.createElement('summary');
+    summary.textContent = projects.get(project);
+    if (!evidence) summary.onclick = () => { if (!details.open) focusProject(project); };
+    const list = document.createElement(evidence ? 'ol' : 'div');
+    list.className = 'project-routes';
+    details.append(summary);
+    if (project === 'jihlava') {
+      const history = select('#jihlava-history').content.cloneNode(true);
+      history.firstElementChild.open = Boolean(previous?.querySelector('.historical-record[open]'));
+      details.append(history);
+    }
+    if (project === 'bacovice') {
+      const report = document.createElement('p');
+      report.textContent = 'Zaměřená trasa CYKY 4×10 · 1 203,07 m podle technické zprávy DSPS.';
+      details.append(report);
+    }
+    details.append(list);
+    return {details,list};
+  };
+  const routeButton = index => select('.items').querySelector('[data-route-index="' + index + '"]');
+  const refreshDrawingSymbols = () => {
+    drawingSymbolsLayer.clearLayers();
+    if (map.getZoom() < 18) return;
+    const projectIds = new Set(visibleRoutes().filter(route => matchesCompany(route) && typeIsVisible(route.type)).map(route => route.project));
+    for (const symbol of window.geoBossDrawingSymbols ?? []) {
+      if (!projectIds.has(symbol.project)) continue;
+      const arrow = symbol.block === 'PE';
+      let lines = symbol.lines;
+      if (arrow) {
+        const tip = map.project(lines[2][1]);
+        const end = map.project(lines[0][0]);
+        const span = tip.distanceTo(end);
+        if (span > 0 && span < 11) {
+          const scale = 11 / span;
+          lines = lines.map(line => line.map(point =>
+            map.unproject(tip.add(map.project(point).subtract(tip).multiplyBy(scale)))
+          ));
+        }
+        L.polyline(lines,{color:'#fff',weight:3.5,interactive:false}).addTo(drawingSymbolsLayer);
+      }
+      L.polyline(lines,{color:symbol.color,weight:1.55,interactive:false,
+        className:arrow ? 'drawing-symbol drawing-arrow' : 'drawing-symbol'}).addTo(drawingSymbolsLayer);
+    }
+  };
+  map.on('zoomend',refreshDrawingSymbols);
+  const renderRoutes = () => {
+    layer.clearLayers();
+    if (example && selectedTypes.has(example.type)) drawLine(layer,examplePoints,networkByType.get(example.type).color,6);
+    const items = select('.items');
+    const groups = new Map([...projects.keys()].map(key => [key,routeProject(items,key)]));
+    items.replaceChildren();
+    select('.empty').hidden = visibleRoutes().length > 0;
+    select('.company-filter').hidden = !companyFilter;
+    if (companyFilter) {
+      select('#company-filter-label').textContent = companyFilter.name + ' · počet tras: ' + visibleRoutes().filter(matchesCompany).length;
+    }
+    const activeRoute = canView(routes[selected]) ? routes[selected] : null;
+    if (!activeRoute && routePopup.open) routePopup.close();
+    const notePanel = select('.route-note');
+    const note = typeof activeRoute?.note === 'string' ? activeRoute.note : '';
+    notePanel.hidden = !note;
+    select('.route-note p').textContent = note;
+    const drawingInfo = activeRoute?.drawingInfo;
+    select('.drawing-info').hidden = !drawingInfo;
+    if (drawingInfo) {
+      select('.drawing-source').textContent = drawingInfo.source;
+      const labels = drawingInfo.nearbyLabels;
+      select('.drawing-caption').textContent = activeRoute.label ? '' : labels.length
+        ? 'Popisky v okolí úseku. Jejich přiřazení k úseku vyžaduje ověření.'
+        : 'V bezprostředním okolí úseku nebyl nalezen popisek.';
+      select('.drawing-labels').replaceChildren(...labels.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
+    }
+    renderSavedFiles(activeRoute);
+    const facts = select('.route-facts');
+    facts.replaceChildren();
+    if (activeRoute) {
+      const depthValues = (activeRoute.depths ?? []).filter(Number.isFinite);
+      let length = 0;
+      if (activeRoute.shape !== 'Point' && activeRoute.shape !== 'Polygon') {
+        activeRoute.points.forEach((point,index) => { if (index) length += map.distance(activeRoute.points[index - 1],point); });
+      }
+      const depthText = !depthValues.length ? 'nezadaná'
+        : Math.min(...depthValues) === Math.max(...depthValues) ? depthInCm(depthValues[0]) + ' cm'
+        : depthInCm(Math.min(...depthValues)) + '–' + depthInCm(Math.max(...depthValues)) + ' cm';
+      [['Síť',styleFor(activeRoute.type).label],
+       ['Místo',[activeRoute.street,activeRoute.city].filter(Boolean).join(', ')],
+       ['Firma',activeRoute.company],
+       ['Délka',length ? distanceFormat.format(length) + ' m' : ''],
+       ['Hloubka',activeRoute.shape === 'Polygon' ? '' : depthText]].forEach(([term,value]) => {
+        if (!value) return;
+        const dt = document.createElement('dt'); dt.textContent = term;
+        const dd = document.createElement('dd'); dd.textContent = value;
+        facts.append(dt,dd);
+      });
+    }
+    if (activeRoute) {
+      select('.selected-route-title').textContent = activeRoute.label ?? ('Úsek ' + routeNumber(selected) + ' · ' + styleFor(activeRoute.type).label);
+    }
+    routes.forEach((route,index) => {
+      if (!canView(route)) return;
+      const network = styleFor(route.type);
+      if (index !== editingRoute && matchesCompany(route) && typeIsVisible(route.type)) {
+        const openRoute = () => { if (!measuring && !draft) routeButton(index)?.click(); };
+        if (route.shape === 'Point') {
+          L.circleMarker(route.points[0],{color:network.color,radius:index===selected ? 9 : 6,
+            fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:true}).on('click',openRoute).addTo(layer);
+        } else if (route.shape === 'Polygon') {
+          route.parts.forEach(part => L.polygon(part,{color:network.color,weight:1,fillOpacity:.08,
+            className:'protection-boundary'}).on('click',openRoute).addTo(layer));
+        } else drawLine(layer,route.points,network.color,index === selected ? 3.5 : route.type === 'Chranicka' ? 1.4 : 2,openRoute,route.drawingDash);
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'item';
+      button.dataset.ui = 'TRA-20';
+      button.dataset.routeIndex = index;
+      button.hidden = !matchesCompany(route) || !typeIsVisible(route.type);
+      button.append(swatch(network),route.label ? route.label + ' · ' + routeNumber(index) : isProjectRoute(route) ? (route.type ? network.label + ' · úsek ' : 'Úsek ') + routeNumber(index) : network.label + ' · ' + (route.street || 'trasa ' + (index + 1)));
+      button.setAttribute('aria-pressed',String(index === selected));
+      button.onclick = () => {
+        if (!matchesCompany(route)) clearCompany();
+        if (!typeIsVisible(route.type)) typeCheckboxes.get(route.type)?.click();
+        selected = index;
+        if (!map.hasLayer(layer)) buttons.networks.click();
+        map.fitBounds(L.latLngBounds(route.points),{padding:[40,40],maxZoom:20});
+        renderRoutes();
+        const current = routeButton(index);
+        const group = current?.closest('details');
+        if (group) group.open = true;
+        if (!routePopup.open) routePopup.showModal();
+        select('.selected-route-title').focus();
+      };
+      if (isProjectRoute(route)) {
+        if (button.hidden) return;
+        groups.get(route.project).list.append(button);
+      } else items.append(button);
+    });
+    refreshDrawingSymbols();
+    drawingSymbolsLayer.addTo(layer);
+    for (const {details,list} of groups.values()) {
+      if (list.childElementCount || details.dataset.project === 'jihlava') items.append(details);
+    }
+  };
+  buttons.networks.onchange = () => {
+    if (buttons.networks.checked) layer.addTo(map);
+    else layer.remove();
+  };
+  const resetPointForm = () => {
+    editingPoint = -1;
+    pointForm.reset();
+    pointFields.depth.required = true;
+    pointError.textContent = '';
+  };
+  const beginDraft = index => {
+    if (!canEdit() || savingRoute) return;
+    const route = routes[index];
+    editingRoute = index;
+    draft = route ? {
+      points:route.points.map(point => [...point]),
+      depths:route.points.map((_, i) => route.depths?.[i] ?? null),
+      sources:route.points.map((_, i) => route.sources?.[i] ?? null),
+      attachments:[...storedAttachments(route)]
+    } : {points:[],depths:[],sources:[],attachments:[]};
+    networkType.querySelector('option[value=""]')?.remove();
+    if (route && route.type == null) networkType.prepend(new Option('Vyberte typ sítě',''));
+    networkType.value = route ? route.type ?? '' : networks[0].type;
+    select('.pilot-project').hidden = !pilot;
+    select('#pilot-project').value = route?.project || 'obec';
+    streetField.value = route?.street || '';
+    cityField.value = route?.city || '';
+    noteField.value = route?.note || '';
+    attachmentInput.value = '';
+    attachmentStatus.textContent = '';
+    renderDraftFiles();
+    parcelIdsField.value = (route?.parcelIds || []).join(', ');
+    companyField.value = route?.company || '';
+    const title = select('.edit-title');
+    title.textContent = route ? 'Úprava trasy' : 'Nová trasa';
+    select('.save-status').textContent = '';
+    resetPointForm();
+    importPanel.open = false;
+    importForm.reset();
+    importStatus.textContent = '';
+    renderRoutes();
+    drawDraft();
+    title.focus();
+  };
+  buttons.start.onclick = () => beginDraft(-1);
+  buttons['start-import'].onclick = () => {
+    if (!canEdit()) return;
+    beginDraft(-1);
+    importPanel.open = true;
+    importFile.focus();
+  };
+  buttons['edit-route'].onclick = () => { if (routes[selected]) beginDraft(selected); };
+  const storeRoutes = next => {
+    if (!canEdit()) return false;
+    try {
+      if (localStorage.getItem(storage) !== storedRoutesSnapshot) {
+        select('.save-status').textContent = 'Trasy se změnily v jiné kartě. Před další úpravou obnovte stránku.';
+        return false;
+      }
+      const updatedSnapshot = JSON.stringify(next);
+      localStorage.setItem(storage,updatedSnapshot);
+      storedRoutesSnapshot = updatedSnapshot;
+      localStorage.setItem(dataVersionKey,dataVersion);
+    }
+    catch {
+      select('.save-status').textContent = 'Změnu se nepodařilo uložit do prohlížeče.';
+      return false;
+    }
+    routes.splice(0,routes.length,...next);
+    return true;
+  };
+  buttons['delete-route'].onclick = () => {
+    if (!canEdit() || draft || savingRoute || !routes[selected]) return;
+    const network = styleFor(routes[selected].type);
+    if (!window.confirm('Smazat trasu ' + (selected + 1) + ' (' + network.label + ')?')) return;
+    const files = storedAttachments(routes[selected]);
+    if (!storeRoutes(routes.filter((_, index) => index !== selected))) return;
+    discardAttachmentFiles(files);
+    selected = -1;
+    renderRoutes();
+    select('.save-status').textContent = 'Trasa smazána.';
+    buttons.start.focus();
+  };
+  const editPoint = index => {
+    resetPointForm();
+    editingPoint = index;
+    const [latitude,longitude] = draft.points[index];
+    pointFields.latitude.value = numberText(latitude);
+    pointFields.longitude.value = numberText(longitude);
+    const depth = draft.depths[index];
+    pointFields.depth.value = Number.isFinite(depth) ? depthInCm(depth) : '';
+    pointFields.depth.required = Number.isFinite(depth);
+    drawDraft();
+    pointFields.latitude.focus();
+  };
+  const removePoint = index => {
+    resetPointForm();
+    for (const field of ['points','depths','sources']) draft[field].splice(index,1);
+    drawDraft();
+    buttons['apply-point'].focus();
+  };
+  buttons['cancel-point-edit'].onclick = () => {
+    resetPointForm();
+    drawDraft();
+    pointFields.latitude.focus();
+  };
+  const samePoint = (first,second) => first?.[0] === second?.[0] && first?.[1] === second?.[1];
+  const readSurveyCsv = (text,lastPoint) => {
+    const rows = text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).map((value,index) => ({
+      value:value.trim(),line:index+1
+    })).filter(row => row.value);
+    const heading = rows.shift()?.value || '';
+    const separator = heading.includes(';') ? ';' : heading.includes('\t') ? '\t' : ',';
+    const columns = value => value.split(separator).map(cell => cell.trim().replace(/^"([^"]*)"$/,'$1'));
+    const keys = columns(heading).map(value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase());
+    const indexes = [
+      keys.findIndex(key => ['sirka','latitude'].includes(key)),
+      keys.findIndex(key => ['delka','longitude'].includes(key)),
+      keys.findIndex(key => ['hloubka_cm','depth_cm'].includes(key))
+    ];
+    if (keys.length !== 3 || indexes.includes(-1)) {
+      throw Error('První řádek musí obsahovat sloupce sirka, delka a hloubka_cm. Použijte vzor CSV.');
+    }
+    if (!rows.length) throw Error('Soubor neobsahuje žádné body.');
+    if (rows.length > 2000) throw Error('Jeden soubor může obsahovat nejvýše 2 000 bodů.');
+    const points = [], depths = [];
+    let previous = lastPoint;
+    for (const {value,line} of rows) {
+      const cells = columns(value);
+      if (cells.length !== 3) throw Error('Řádek ' + line + ' musí mít tři sloupce.');
+      const [latitude,longitude,depth] = indexes.map(index => parseDecimal(cells[index]));
+      const issue = pointIssue(latitude,longitude,depth);
+      if (issue) throw Error('Řádek ' + line + ' · ' + issue[1]);
+      const point = [latitude,longitude];
+      if (samePoint(previous,point)) throw Error('Řádek ' + line + ' opakuje souřadnice předchozího bodu.');
+      points.push(point);
+      depths.push(depth / 100);
+      previous = point;
+    }
+    return {points,depths};
+  };
+  importForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const current = draft;
+    const file = importFile.files[0];
+    if (!current || editingRoute >= 0 || editingPoint >= 0 || !file || pendingImport === current) return;
+    if (file.size > 1024 * 1024) {
+      importStatus.textContent = 'Soubor smí mít nejvýše 1 MB.';
+      return;
+    }
+    pendingImport = current;
+    buttons['load-points'].disabled = true;
+    importStatus.textContent = 'Načítám soubor…';
+    try {
+      const text = await file.text();
+      if (draft !== current || editingPoint >= 0) return;
+      const {points,depths} = readSurveyCsv(text,current.points.at(-1));
+      current.points.push(...points);
+      current.depths.push(...depths);
+      current.sources.push(...points.map(() => 'import'));
+      drawDraft();
+      map.fitBounds(L.latLngBounds(current.points),{padding:[40,40],maxZoom:20});
+      importForm.reset();
+      importStatus.textContent = 'Načteno bodů: ' + points.length + '. Zkontrolujte trasu a uložte ji.';
+    } catch (error) {
+      if (draft === current) importStatus.textContent = error.message || 'Soubor se nepodařilo načíst.';
+    } finally {
+      if (pendingImport === current) pendingImport = null;
+      if (draft === current) buttons['load-points'].disabled = editingPoint >= 0;
+    }
+  });
+  pointForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!draft) return;
+    const latitude = parseDecimal(pointFields.latitude.value);
+    const longitude = parseDecimal(pointFields.longitude.value);
+    const priorDepth = draft.depths[editingPoint];
+    const depthText = pointFields.depth.value.trim();
+    const depth = !depthText && editingPoint >= 0 && priorDepth === null ? null : parseDecimal(depthText);
+    const invalid = (field, message) => {
+      pointError.textContent = message;
+      field.focus();
+    };
+    const issue = pointIssue(latitude,longitude,depth);
+    if (issue) return invalid(pointFields[issue[0]],issue[1]);
+    const point = [latitude,longitude];
+    const index = editingPoint < 0 ? draft.points.length : editingPoint;
+    if ((index > 0 && samePoint(draft.points[index - 1],point)) || samePoint(draft.points[index + 1],point)) {
+      return invalid(pointFields.latitude,'Dva sousední body trasy musí mít odlišné souřadnice.');
+    }
+    const source = samePoint(draft.points[index],point) ? draft.sources[index] : 'coordinates';
+    draft.points[index] = point;
+    draft.depths[index] = depth === null ? null : depth / 100;
+    draft.sources[index] = source;
+    resetPointForm();
+    drawDraft();
+    if (draft.points.length === 1) map.setView([latitude,longitude],19);
+    else map.fitBounds(L.latLngBounds(draft.points),{padding:[40,40],maxZoom:20});
+    pointFields.latitude.focus();
+  });
+  networkType.onchange = drawDraft;
+  buttons.undo.onclick = () => removePoint(draft.points.length - 1);
+  const finishDraft = (restoreFocus = true) => {
+    resetPointForm();
+    draft = null;
+    editingRoute = -1;
+    importPanel.open = false;
+    importForm.reset();
+    importStatus.textContent = '';
+    renderRoutes();
+    drawDraft();
+    if (restoreFocus) (routeButton(selected) ?? buttons.start).focus();
+  };
+  buttons.cancel.onclick = () => {if (!savingRoute) finishDraft();};
+  root.addEventListener('geoboss:sign-out',() => {if (draft) finishDraft(false);});
+  buttons.save.onclick = async () => {
+    if (!canEdit() || savingRoute || !draft || draft.points.length < 2 || editingPoint >= 0) return;
+    if (draft.points.some((point,index) => index > 0 && samePoint(point,draft.points[index - 1]))) {
+      select('.save-status').textContent = 'Před uložením upravte nebo odeberte sousední body se stejnými souřadnicemi.';
+      return;
+    }
+    const parcelIds = [...new Set(parcelIdsField.value.split(/[\s,;]+/).filter(Boolean))];
+    if (parcelIds.some(id => !parcelIdPattern.test(id))) {
+      select('.save-status').textContent = 'Zadejte číselné identifikátory parcel RÚIAN oddělené čárkou.';
+      return;
+    }
+    const target = editingRoute < 0 ? routes.length : editingRoute;
+    const currentDraft = draft;
+    const originalFiles = storedAttachments(routes[target]);
+    const added = draft.attachments.filter(attachment => attachment.file);
+    const attachments = draft.attachments.map(({id,name}) => ({id,name}));
+    const removed = originalFiles.filter(old => !attachments.some(file => file.id === old.id));
+    const next = [...routes];
+    next[target] = {
+      ...routes[target], type:networkType.value || null, ...draft, parcelIds, attachments,
+      ...(pilot ? {project:select('#pilot-project').value} : {}),
+      street:streetField.value.trim(), city:cityField.value.trim(), company:companyField.value.trim(), note:noteField.value.trim(),
+      createdAt:routes[target]?.createdAt ?? (editingRoute < 0 ? Date.now() : null)
+    };
+    if (added.length) {
+      savingRoute = buttons.save.disabled = attachmentInput.disabled = true;
+      try {
+        await writeAttachmentFiles(added,[]);
+      } catch {
+        select('.save-status').textContent = 'Přílohy se nepodařilo uložit. Zkontrolujte volné místo v prohlížeči.';
+        return;
+      } finally {
+        savingRoute = attachmentInput.disabled = false;
+        drawDraft();
+      }
+    }
+    if (draft !== currentDraft || !storeRoutes(next)) {
+      discardAttachmentFiles(added);
+      return;
+    }
+    discardAttachmentFiles(removed);
+    if (!matchesCompany(routes[target])) clearCompany();
+    if (!selectedTypes.has(routes[target].type)) typeCheckboxes.get(routes[target].type)?.click();
+    if (!map.hasLayer(layer)) buttons.networks.click();
+    selected = target;
+    select('.save-status').textContent = 'Trasa uložena. Zobrazí se i po přepnutí podkladu.';
+    finishDraft();
+  };
+  const evidenceDialog = select('#route-evidence');
+  const evidenceQuery = select('#evidence-query');
+  const evidenceList = select('.evidence-list');
+  const dateFormat = new Intl.DateTimeFormat('cs-CZ',{dateStyle:'medium',timeStyle:'short'});
+  const renderEvidence = () => {
+    const terms = searchable(evidenceQuery.value).trim().split(/\s+/).filter(Boolean);
+    const matching = routes.map((route,index) => ({route,index})).filter(({route}) =>
+      canView(route) && terms.every(term => searchable([route.street,route.city,route.company].join(' ')).includes(term))
+    ).sort((a,b) => (b.route.createdAt || 0) - (a.route.createdAt || 0) || b.index - a.index);
+    const groups = new Map([...projects.keys()].map(key => [key,routeProject(evidenceList,key,true)]));
+    evidenceList.replaceChildren();
+    select('.evidence-results').textContent = matching.length
+      ? 'Počet tras: ' + matching.length
+      : visibleRoutes().length ? 'Žádné trasy neodpovídají hledání.' : 'Zatím tu nejsou žádné uložené trasy.';
+    matching.forEach(({route,index}) => {
+      const network = styleFor(route.type);
+      const row = document.createElement('li');
+      row.className = 'evidence-row';
+      row.dataset.ui = 'EVI-05';
+      const title = document.createElement('strong');
+      title.className = 'evidence-title';
+      title.append(swatch(network),route.label ? route.label + ' · ' + routeNumber(index) : isProjectRoute(route) ? (route.type ? network.label + ' · úsek ' : 'Úsek ') + routeNumber(index) : [route.street,route.city].filter(Boolean).join(', ') || network.label + ' · trasa ' + (index + 1));
+      const subtitle = document.createElement('small');
+      subtitle.textContent = [route.street || route.city ? network.label : '',route.company,
+        Number.isFinite(route.createdAt) ? dateFormat.format(route.createdAt) : 'Datum nezapsáno'].filter(Boolean).join(' · ');
+      row.append(title,subtitle);
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.textContent = 'Zobrazit na mapě';
+      open.dataset.ui = 'EVI-04';
+      open.disabled = Boolean(draft);
+      open.onclick = () => {
+        evidenceDialog.close();
+        if (!matchesCompany(route)) clearCompany();
+        if (!typeIsVisible(route.type)) typeCheckboxes.get(route.type)?.click();
+        routeButton(index)?.click();
+      };
+      row.append(open);
+      if (isProjectRoute(route)) groups.get(route.project).list.append(row);
+      else evidenceList.append(row);
+    });
+    for (const {details,list} of groups.values()) {
+      if (!list.childElementCount) continue;
+      const group = document.createElement('li');
+      group.className = 'evidence-project';
+      group.append(details);
+      evidenceList.append(group);
+    }
+  };
+  const hasUnsavedRouteChanges = () => {
+    if (!draft) return false;
+    if (importFile.files.length || Object.values(pointFields).some(field => field.value.trim())) return true;
+    const original = routes[editingRoute];
+    const originalFiles = storedAttachments(original);
+    if (draft.attachments.length !== originalFiles.length ||
+        draft.attachments.some((file,index) => file.id !== originalFiles[index]?.id)) return true;
+    if (parcelIdsField.value.trim() !== (original?.parcelIds || []).join(', ')) return true;
+    if (!original) return draft.points.length > 0 || Boolean(streetField.value.trim() || cityField.value.trim() || companyField.value.trim() || noteField.value.trim());
+    return (pilot && select('#pilot-project').value !== original.project) || (networkType.value || null) !== (original.type ?? null) ||
+      streetField.value.trim() !== (original.street || '') ||
+      cityField.value.trim() !== (original.city || '') ||
+      noteField.value.trim() !== (original.note || '') ||
+      companyField.value.trim() !== (original.company || '') ||
+      draft.points.length !== original.points.length ||
+      draft.points.some((point,index) => !samePoint(point,original.points[index]) ||
+        draft.depths[index] !== (original.depths?.[index] ?? null) ||
+        draft.sources[index] !== (original.sources?.[index] ?? null));
+  };
+  root.querySelectorAll('[data-go-home]').forEach(link => {
+    link.addEventListener('click',event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (hasUnsavedRouteChanges() && !window.confirm('Zahodit neuložené změny trasy a vrátit se na úvodní stránku?')) {
+        event.preventDefault();
+      }
+    });
+  });
+  evidenceQuery.addEventListener('input',renderEvidence);
+  select('[data-evidence="close"]').onclick = () => evidenceDialog.close();
+  root.addEventListener('geoboss:open-evidence',event => {
+    renderEvidence();
+    evidenceDialog.showModal();
+    event.preventDefault();
+    select('#route-evidence-title').focus();
+  });
+  const evidenceExamples = new Map([
+    ['myslotinska',{address:'Myslotínská 1978, Pelhřimov',type:'Elektro',point:[49.413118980446605,15.220268790285234]}],
+    ['k-silu',{address:'K Silu 1154, Pelhřimov',type:'Optika',point:[49.409646780282394,15.220866023985097]}],
+    ['horni-namesti',{address:'Horní náměstí 300, Humpolec',type:'Vodovod',point:[49.540948346912124,15.360415408363618]}],
+    ['dolni-namesti',{address:'Dolní náměstí 253, Humpolec',type:'Plyn',point:[49.5420781017894,15.358970484593806]}],
+  ]);
+  const example = evidenceExamples.get(new URLSearchParams(location.search).get('ukazka'));
+  let examplePoints;
+  if (example) {
+    const [lat,lon] = example.point;
+    examplePoints = [[lat + .00018,lon - .0003],[lat + .00018,lon - .00012],[lat + .00005,lon - .00003],example.point];
+    showSearchMarker({y:lat,x:lon},example.address,18);
+    map.fitBounds(L.latLngBounds(examplePoints),{padding:[35,35],maxZoom:19});
+    const panel = select('.demo-address-panel');
+    panel.querySelector('strong').textContent = networkByType.get(example.type).label + ' · ' + example.address;
+    panel.hidden = false;
+  }
+  root.addEventListener('geoboss:pilot-account',() => {
+    requestAnimationFrame(() => focusProject(root.dataset.project));
+    stopSearch();
+    input.value = '';
+    addressStatus.textContent = '';
+    addressMarker?.remove();
+    selected = -1;
+    if (evidenceDialog.open) evidenceDialog.close();
+    if (companyFilter) clearCompany();
+    if (draft) finishDraft(false);
+    else renderRoutes();
+  });
+  renderRoutes();
+})();
+
+document.getElementById('open-map-legend').onclick = () => document.getElementById('map-legend').showModal();
