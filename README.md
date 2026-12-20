@@ -53,3 +53,7 @@ Nová data stačí nahrát do `data/elpe-routes.js`. Aplikace si spočítá otis
 ## Externí služby
 
 Mapové podklady, hranice, vyhledávání adres a názvy obcí poskytuje ČÚZK (RÚIAN, ZTM, ortofoto, katastr). Vyhledávání firem používá ARES. Bez internetu se mapa načte, ale bez podkladů. Poptávkový formulář otevírá poštovní aplikaci.
+
+## Nasazení (Vercel + GitHub)
+
+Projekt na Vercelu je napojený na GitHub. Každý push do větve `main` se nasadí na produkci, push do jiné větve vytvoří náhled. Vercel spouští `npm install` a `npm run build`. Build složí web do složky `public/` a Leaflet a fonty vezme z npm.
