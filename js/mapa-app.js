@@ -1545,4 +1545,3 @@
   renderRoutes();
 })();
 
-document.getElementById('open-map-legend').onclick = () => document.getElementById('map-legend').showModal();

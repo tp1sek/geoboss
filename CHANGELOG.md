@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.79 · 20. 12. 2026
+
+- Legenda se otevírá jako panel stejně jako Vrstvy, Hledat a Trasy. Druhým klepnutím na ikonu se zavře.
+
 ## 0.1.78 · 20. 12. 2026
 
 - V panelu Vrstvy jsou typy sítí vidět rovnou, bez rozklikávání.

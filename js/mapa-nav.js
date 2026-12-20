@@ -83,7 +83,6 @@
   };
 
   const actions = {
-    legend: () => select('#open-map-legend')?.click(),
     measure: () => { if (narrow.matches) setPanel(null, {focus: false}); clickAction('measure'); },
     print: () => { setPanel(null, {focus: false}); clickAction('print-map'); },
     evidence: () => select('[data-account="evidence"]')?.click(),
