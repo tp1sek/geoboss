@@ -7,18 +7,6 @@
   routePopup.querySelector('[data-route-popup="close"]').onclick = () => routePopup.close();
   routePopup.addEventListener('click',event => { if (event.target === routePopup) routePopup.close(); });
   const input = select('#address');
-  // Na mobilu se hledání v horní liště otevírá ikonou lupy.
-  const header = select('header');
-  const searchToggle = select('.search-toggle');
-  const setSearchOpen = open => {
-    header.classList.toggle('search-open',open);
-    searchToggle.setAttribute('aria-expanded',String(open));
-    if (open) input.focus(); else searchToggle.focus();
-  };
-  searchToggle.onclick = () => setSearchOpen(true);
-  select('.search-close').onclick = () => setSearchOpen(false);
-  input.addEventListener('keydown',event => { if (event.key === 'Escape' && header.classList.contains('search-open') && !input.value) setSearchOpen(false); });
-  select('#address-results').addEventListener('click',() => { if (header.classList.contains('search-open')) setTimeout(() => setSearchOpen(false),0); });
   const results = select('#address-results');
   const addressStatus = select('#address-status');
   const mapStatus = select('#map-status');
@@ -64,6 +52,12 @@
   const initialZoom = 16;
   const map = L.map('live-map', {zoomControl:false,scrollWheelZoom:true,maxZoom:21}).setView(initialCenter,initialZoom);
   new ResizeObserver(() => map.invalidateSize({pan:false,debounceMoveend:true})).observe(map.getContainer());
+  root.leafletMap = map; // pro ovládání z horní lišty (js/mapa-nav.js)
+  // Sdílený odkaz ?mapa=šířka,délka,přiblížení otevře mapu na stejném výřezu.
+  let sharedView = (() => {
+    const [lat,lng,zoom] = (new URLSearchParams(location.search).get('mapa') || '').split(',').map(Number);
+    return [lat,lng,zoom].every(Number.isFinite) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? {center:[lat,lng],zoom:Math.min(Math.max(zoom,3),21)} : null;
+  })();
   const gestureButton = select('#map-gestures');
   const touch = window.matchMedia('(pointer: coarse)');
   let gesturesEnabled = false;
@@ -443,8 +437,7 @@
   const networkFilters = select('.network-filters');
   const narrowLayout = matchMedia('(max-width:615px)');
   const placeNetworkFilters = () => {
-    if (narrowLayout.matches) select('#trasy h2').after(networkFilters);
-    else select('.layer-panel').append(networkFilters);
+    select('.layer-panel').append(networkFilters);
   };
   narrowLayout.addEventListener('change',placeNetworkFilters);
   placeNetworkFilters();
@@ -1008,6 +1001,11 @@
   };
   const routeNumber = index => routes.slice(0,index+1).filter(route => route.project === routes[index].project).length;
   const focusProject = project => {
+    if (sharedView) {
+      map.setView(sharedView.center,sharedView.zoom);
+      sharedView = null;
+      return;
+    }
     setBasemap('aerial');
     const points = visibleRoutes().filter(route => route.project === project).flatMap(route => route.points);
     if (points.length) map.fitBounds(points,{padding:[28,28],maxZoom:19});

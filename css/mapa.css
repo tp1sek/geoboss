@@ -252,3 +252,68 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #route-popup .saved-files li:not(.photo-item){flex:1 0 100%}
 #geoboss-app .photo-thumb{display:block;width:88px;height:88px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 #geoboss-app .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== Horní lišta s ikonami a vysouvací panely (0.1.77) ===== */
+#geoboss-app header{padding-block:6px;gap:18px}
+#geoboss-app .app-nav{display:flex;align-items:stretch;gap:2px;margin-left:auto}
+#geoboss-app .app-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:56px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e7eaf2;font-size:12.5px;font-weight:500;line-height:1.1;cursor:pointer;position:relative}
+#geoboss-app .app-nav button:hover{background:#2a3150;color:#fff}
+#geoboss-app .app-nav button:focus-visible{outline:2px solid #ff777d;outline-offset:-2px}
+#geoboss-app .app-nav button[aria-expanded=true],#geoboss-app .app-nav button[aria-pressed=true]{background:#2a3150;color:#fff}
+#geoboss-app .app-nav button[aria-expanded=true]::after,#geoboss-app .app-nav button[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:#ff555c}
+#geoboss-app .header-actions{margin-left:6px;padding-left:14px;border-left:1px solid #39405a}
+#geoboss-app .layout{display:flex;position:relative;min-height:0}
+#geoboss-app .map-column{flex:1;min-width:0}
+#geoboss-app .side-panels{position:absolute;top:12px;right:12px;bottom:12px;width:min(380px,calc(100% - 24px));display:flex;flex-direction:column;pointer-events:none;z-index:1001}
+#geoboss-app .side-panel{pointer-events:auto;max-height:100%;overflow:auto;background:var(--paper);border-radius:12px;box-shadow:0 6px 28px #10152447;padding:14px 16px;display:grid;gap:12px;align-content:start;overscroll-behavior:contain}
+#geoboss-app .side-panel aside{padding:0;border:0;display:grid;gap:12px}
+#geoboss-app .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;margin-top:-14px;padding-top:14px;padding-bottom:4px;background:var(--paper);z-index:2}
+#geoboss-app .panel-head h2{font-size:17px;outline:none}
+#geoboss-app .panel-close{min-height:36px;min-width:36px;padding:0;border-radius:50%;font-size:15px;line-height:1}
+#geoboss-app .side-panel .address-search{position:relative}
+#geoboss-app .side-panel #address{border-radius:21px;padding-left:40px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%236b7385' stroke-width='2.2'/%3E%3Cpath d='M15.5 15.5 21 21' stroke='%236b7385' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 13px center/18px}
+#geoboss-app .side-panel #address-results{position:static;margin-top:6px;max-height:none;box-shadow:none}
+#geoboss-app .map-fabs{position:absolute;right:58px;bottom:18px;z-index:1000;display:flex;gap:8px}
+#geoboss-app .map-fab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#fffffff2;color:#191e30;font-weight:600;font-size:13px;box-shadow:0 2px 10px #10152440;cursor:pointer}
+#geoboss-app .map-fab svg{color:#bf2026;width:18px;height:18px}
+#geoboss-app .map-fab:hover{background:#fff;color:#bf2026}
+#geoboss-app .share-toast{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:1002;padding:10px 16px;border-radius:8px;background:#191e30;color:#fff;font-size:13px;box-shadow:0 4px 18px #10152455}
+@media (min-width:616px){
+  #geoboss-app[data-panel]:not([data-panel=""]) .map-basemaps,#geoboss-app[data-panel]:not([data-panel=""]) .map-fabs{right:404px}
+}
+@media (min-width:616px) and (max-width:1100px){
+  #geoboss-app .app-nav button{min-width:52px;padding-inline:4px;font-size:11.5px}
+  #geoboss-app header{gap:10px}
+}
+@media (min-width:616px) and (max-width:860px){
+  #geoboss-app .app-nav button span{display:none}
+  #geoboss-app .app-nav button{min-width:44px}
+}
+/* Mobil: lišta s ikonami dole, panely se vysouvají zespodu */
+@media (max-width:615px){
+  body{padding:0}
+  main#mapa{max-width:none}
+  #geoboss-app{display:flex;flex-direction:column;height:100vh;height:100dvh;border:0;border-radius:0;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  #geoboss-app header{padding:8px 12px}
+  #geoboss-app .app-nav{position:fixed;left:0;right:0;bottom:0;z-index:1003;margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:#191e30;border-top:1px solid #39405a;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+  #geoboss-app .app-nav button{min-width:0;min-height:54px;padding:4px 0;font-size:10.5px}
+  #geoboss-app .app-nav button svg{width:21px;height:21px}
+  #geoboss-app .app-nav button[aria-expanded=true]::after,#geoboss-app .app-nav button[aria-pressed=true]::after{top:0;bottom:auto;left:10px;right:10px}
+  #geoboss-app .header-actions{margin-left:auto;padding-left:0;border:0}
+  #geoboss-app .layout{flex:1}
+  #geoboss-app .map-column,#geoboss-app .map-surface{display:flex;flex-direction:column;flex:1;min-height:0}
+  #geoboss-app #live-map{flex:1;height:auto;min-height:0}
+  #geoboss-app .app-footer{display:none}
+  #geoboss-app .side-panels{position:fixed;top:auto;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto;max-height:62dvh}
+  #geoboss-app .side-panel{border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #10152440;max-height:62dvh}
+  #geoboss-app .map-fabs{right:52px;bottom:12px;flex-direction:column}
+  #geoboss-app .map-fab{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  #geoboss-app .map-fab span{display:none}
+  #geoboss-app .map-fab svg{width:20px;height:20px}
+  #geoboss-app .share-toast{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom))}
+}
+@media print{#geoboss-app .app-nav,#geoboss-app .side-panels,#geoboss-app .map-fabs,#geoboss-app .share-toast{display:none!important}}
+#geoboss-app .side-panel .layer-panel{order:0}
+#geoboss-app .side-panel .items{display:grid;grid-template-columns:1fr;gap:8px}
+#geoboss-app .side-panel .route-project{grid-column:1/-1}
+@media (max-width:615px){#geoboss-app{box-sizing:border-box}}

@@ -36,12 +36,18 @@
 <main id="mapa">
 <section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
 <header><a class="home-brand" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a>
-<div class="address-search header-search">
-<input id="address" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results" aria-label="Vyhledat adresu, obec, firmu nebo IČO" placeholder="Hledat adresu, obec, firmu nebo IČO" autocomplete="off" maxlength="100" disabled data-ui="MAP-01">
-<div id="address-results" role="listbox" aria-label="Nalezené adresy, obce a firmy" hidden></div>
+<nav class="app-nav" aria-label="Nástroje mapy">
+<button type="button" data-panel-open="vrstvy" aria-controls="panel-vrstvy" aria-expanded="false" data-ui="NAV-10"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg><span>Vrstvy</span></button>
+<button type="button" data-panel-open="hledat" aria-controls="panel-hledat" aria-expanded="false" data-ui="NAV-11"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Hledat</span></button>
+<button type="button" data-panel-open="trasy" aria-controls="panel-trasy" aria-expanded="false" data-ui="NAV-12"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3 0 3-6 6-6s3 6 6 6 3-12 4-12"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg><span>Trasy</span></button>
+<button type="button" data-nav-action="legend" data-ui="NAV-13"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1" stroke-width="3"/></svg><span>Legenda</span></button>
+<button type="button" data-nav-action="measure" aria-pressed="false" data-ui="NAV-14"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg><span>Měření</span></button>
+<button type="button" data-nav-action="print" data-ui="NAV-15"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>Tisk</span></button>
+<button type="button" data-nav-action="evidence" data-ui="NAV-16"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Evidence</span></button>
+</nav>
 <button type="button" class="search-close" aria-label="Zavřít hledání">✕</button>
 </div>
-<button type="button" class="search-toggle" aria-label="Hledat" aria-expanded="false" aria-controls="address" data-ui="MAP-26"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div class="header-actions"><a class="mapy-link evidence-button" href="#route-evidence" data-account="evidence" data-ui="NAV-02">Evidence tras</a><button type="button" class="account-button" data-account="open" aria-haspopup="dialog" data-ui="NAV-03">Přihlásit se</button></div></header>
+<div class="header-actions"><a class="mapy-link evidence-button" hidden href="#route-evidence" data-account="evidence" data-ui="NAV-02">Evidence tras</a><button type="button" class="account-button" data-account="open" aria-haspopup="dialog" data-ui="NAV-03">Přihlásit se</button></div></header>
 <p class="profile-status" role="status"></p>
 
 <div class="pilot-panel" hidden><span class="pilot-current" hidden></span></div>
@@ -51,27 +57,13 @@
 <a href="/evidence.html" data-ui="EVI-08">Zpět do testovací evidence</a>
 </div>
 <div class="layout">
-<div class="map-tools">
+<div class="map-tools" hidden>
 <button type="button" class="tools-toggle" disabled aria-controls="map-toolbar" aria-expanded="false" data-ui="MAP-02">Možnosti mapy <span aria-hidden="true">▾</span></button>
-<small id="address-status" class="status" role="status"></small>
-<div class="company-filter" hidden><output id="company-filter-label" aria-live="polite"></output><button type="button" id="clear-company" data-ui="MAP-10">Zobrazit všechny</button></div>
 <div class="toolbar" id="map-toolbar">
 <div class="tool-group">
 <button type="button" class="tool-wide" data-action="locate" disabled data-ui="MAP-03">Moje poloha</button>
 <button type="button" data-action="measure" aria-pressed="false" disabled data-ui="MAP-23">Měřit vzdálenost</button>
 <button type="button" data-action="print-map" disabled data-ui="MAP-24">Výřez do PDF</button>
-</div>
-<div class="layer-panel">
-<fieldset class="layer-group" id="boundary-options"><legend>Zobrazit v mapě</legend>
-<label class="layer-checkbox"><input type="checkbox" data-action="networks" checked disabled data-ui="MAP-06"> Trasy sítí</label>
-<label class="layer-checkbox"><input id="boundary-municipalities" type="checkbox" data-ui="MAP-21"> Hranice obcí</label>
-<label class="layer-checkbox"><input id="boundary-parcels" type="checkbox" data-ui="MAP-22"> Hranice parcel <small>(při přiblížení)</small></label>
-<button type="button" data-action="boundaries" hidden disabled tabindex="-1">Hranice</button>
-</fieldset>
-<details class="network-filters layer-group"><summary data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></summary>
-<div class="row type-bulk"><button type="button" data-types="all">Vybrat vše</button><button type="button" data-types="none">Zrušit vše</button></div>
-<div class="layer-types"></div>
-</details>
 </div>
 </div>
 </div>
@@ -85,6 +77,11 @@
 <label title="Katastrální mapa"><input type="radio" name="basemap" value="cadastral"><span class="basemap-thumb thumb-cadastral" aria-hidden="true"></span><span>Katastr</span></label>
 <select data-action="basemap" hidden disabled tabindex="-1" aria-hidden="true"><option value="aerial" selected>Ortofoto</option><option value="topo">Topografická mapa</option><option value="cadastral">Katastrální mapa</option></select>
 </div>
+<div class="map-fabs">
+<button type="button" class="map-fab" data-nav-action="share" data-ui="MAP-27"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>Sdílet mapu</span></button>
+<button type="button" class="map-fab" data-nav-action="locate" data-ui="MAP-28"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Moje poloha</span></button>
+</div>
+<output class="share-toast" role="status" hidden></output>
 <button type="button" id="map-gestures" aria-pressed="false" aria-controls="live-map" hidden data-ui="MAP-09">Ovládat mapu</button>
 <div class="pick-instruction" hidden><span role="status">Klepněte na místo v mapě.</span><button type="button" data-action="cancel-pick">Zrušit výběr</button></div>
 </div>
@@ -93,8 +90,33 @@
 <small id="map-status" class="status" role="status"></small>
 <small id="boundary-status" class="status" role="status" hidden></small>
 </div>
+<div class="side-panels">
+<section class="side-panel" id="panel-hledat" aria-labelledby="panel-hledat-title" hidden>
+<div class="panel-head"><h2 id="panel-hledat-title">Hledat</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Hledat">✕</button></div>
+<div class="address-search">
+<input id="address" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results" aria-label="Vyhledat adresu, obec, firmu nebo IČO" placeholder="Hledat adresu, obec, firmu nebo IČO" autocomplete="off" maxlength="100" disabled data-ui="MAP-01">
+<div id="address-results" role="listbox" aria-label="Nalezené adresy, obce a firmy" hidden></div>
+<small id="address-status" class="status" role="status"></small>
+<div class="company-filter" hidden><output id="company-filter-label" aria-live="polite"></output><button type="button" id="clear-company" data-ui="MAP-10">Zobrazit všechny</button></div>
+</section>
+<section class="side-panel" id="panel-vrstvy" aria-labelledby="panel-vrstvy-title" hidden>
+<div class="panel-head"><h2 id="panel-vrstvy-title">Vrstvy</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Vrstvy">✕</button></div>
+<div class="layer-panel">
+<fieldset class="layer-group" id="boundary-options"><legend>Zobrazit v mapě</legend>
+<label class="layer-checkbox"><input type="checkbox" data-action="networks" checked disabled data-ui="MAP-06"> Trasy sítí</label>
+<label class="layer-checkbox"><input id="boundary-municipalities" type="checkbox" data-ui="MAP-21"> Hranice obcí</label>
+<label class="layer-checkbox"><input id="boundary-parcels" type="checkbox" data-ui="MAP-22"> Hranice parcel <small>(při přiblížení)</small></label>
+<button type="button" data-action="boundaries" hidden disabled tabindex="-1">Hranice</button>
+</fieldset>
+<details class="network-filters layer-group"><summary data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></summary>
+<div class="row type-bulk"><button type="button" data-types="all">Vybrat vše</button><button type="button" data-types="none">Zrušit vše</button></div>
+<div class="layer-types"></div>
+</details>
+</div>
+</section>
+<section class="side-panel" id="panel-trasy" aria-labelledby="panel-trasy-title" hidden>
 <aside id="trasy">
-<h2 data-ui="TRA-01">Trasy sítí</h2>
+<div class="panel-head"><h2 id="panel-trasy-title" data-ui="TRA-01">Trasy sítí</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Trasy">✕</button></div>
 <template id="jihlava-history"><details class="historical-record" data-ui="TRA-35">
 <summary>Historický projekt · archiv 2014</summary>
 <p>DSP 13-126 ze srpna 2013, areál ELPE v Jihlavě. Koordinační situace C2 zahrnuje projektované a tehdy evidované sítě.</p>
@@ -151,6 +173,8 @@
 <small class="save-status status" role="status"></small>
 <small>Trasy se zobrazují nad oběma podklady a ukládají se v tomto prohlížeči.</small>
 </aside>
+</section>
+</div>
 </div>
 
 <dialog id="route-popup" aria-labelledby="route-popup-title">
@@ -220,12 +244,13 @@
 <button type="submit">Zavřít</button>
 </form>
 </dialog>
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.76</strong></span><button type="button" id="open-map-legend" data-ui="MAP-14" aria-haspopup="dialog" aria-controls="map-legend">Legenda</button><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07" data-dev-only hidden>Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.77</strong></span><button type="button" id="open-map-legend" data-ui="MAP-14" aria-haspopup="dialog" aria-controls="map-legend">Legenda</button><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07" data-dev-only hidden>Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>
 
 <script src="/js/mapa-account.js"></script>
+<script src="/js/mapa-nav.js"></script>
 
 <script src="/js/dev-tools.js"></script>
 </section>
