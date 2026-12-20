@@ -166,6 +166,8 @@
   };
   basemapSelect.onchange = event => setBasemap(event.target.value);
   root.querySelectorAll('input[name="basemap"]').forEach(radio => { radio.onchange = () => setBasemap(radio.value); });
+  L.DomEvent.disableClickPropagation(select('.map-basemaps'));
+  L.DomEvent.disableScrollPropagation(select('.map-basemaps'));
 
   const searchable = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('cs');
   const companyKey = value => searchable(value).trim().replace(/\s+/g,' ');

@@ -150,13 +150,16 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .layer-group{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:0;display:grid}
 #geoboss-app .layer-group legend{padding-inline:4px;font-weight:700}
 #geoboss-app .layer-checkbox small{opacity:.7}
-#geoboss-app .basemap-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-block:4px}
-#geoboss-app .basemap-choice label{display:grid;justify-items:center;gap:4px;cursor:pointer;font-size:13px;position:relative}
-#geoboss-app .basemap-choice input{position:absolute;opacity:0;pointer-events:none}
-#geoboss-app .basemap-thumb{width:100%;height:46px;border-radius:8px;border:2px solid var(--line);box-sizing:border-box}
-#geoboss-app .basemap-choice input:checked + .basemap-thumb{border-color:var(--red,#d0242c);box-shadow:0 0 0 2px #d0242c33}
-#geoboss-app .basemap-choice input:checked ~ *{font-weight:700}
-#geoboss-app .basemap-choice input:focus-visible + .basemap-thumb{outline:2px solid #1468c7;outline-offset:2px}
+#geoboss-app .map-basemaps{position:absolute;top:10px;right:10px;z-index:1000;display:flex;gap:6px;padding:6px;border-radius:12px;background:#fffffff0;box-shadow:0 2px 12px #10152440;color:#191e30}
+#geoboss-app .map-basemaps label{display:grid;justify-items:center;gap:3px;cursor:pointer;font-size:12px;line-height:1.1;position:relative;min-width:62px;white-space:nowrap}
+#geoboss-app .map-basemaps input{position:absolute;opacity:0;pointer-events:none}
+#geoboss-app .basemap-thumb{width:58px;height:42px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #c9ced8;box-sizing:border-box;transition:box-shadow .15s}
+#geoboss-app .map-basemaps label:hover .basemap-thumb{box-shadow:0 0 0 1px #8a93a6}
+#geoboss-app .map-basemaps input:checked + .basemap-thumb{box-shadow:0 0 0 2px #d0242c}
+#geoboss-app .map-basemaps input:checked ~ span:last-child{font-weight:700;color:#d0242c}
+#geoboss-app .map-basemaps input:focus-visible + .basemap-thumb{outline:2px solid #1468c7;outline-offset:2px}
+@media (max-width:615px){#geoboss-app .map-basemaps{top:8px;right:8px;padding:4px;gap:4px}#geoboss-app .map-basemaps label{min-width:50px;font-size:11px}#geoboss-app .basemap-thumb{width:46px;height:34px}}
+@media print{#geoboss-app .map-basemaps{display:none}}
 #geoboss-app .thumb-aerial{background:radial-gradient(circle at 30% 35%,#7c8f5a 0 18%,transparent 19%),radial-gradient(circle at 75% 70%,#a3916c 0 22%,transparent 23%),linear-gradient(135deg,#55693f,#8a8f63 55%,#6b6f52)}
 #geoboss-app .thumb-topo{background:linear-gradient(115deg,transparent 46%,#e7b24a 46% 52%,transparent 52%),linear-gradient(20deg,transparent 60%,#9cc6e8 60% 66%,transparent 66%),#f2efe3}
 #geoboss-app .thumb-cadastral{background:repeating-linear-gradient(30deg,transparent 0 13px,#9aa3b5 13px 14px),repeating-linear-gradient(110deg,transparent 0 17px,#9aa3b5 17px 18px),#fff}

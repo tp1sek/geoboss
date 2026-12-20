@@ -2,6 +2,8 @@
 
 ## 0.1.75 · 20. 12. 2026
 
+- Přepínač podkladu (Ortofoto, Topografická, Katastr) je jako tři ikonky v pravém horním rohu mapy.
+
 - Panel Podklady a Vrstvy je jeden přehledný panel bez přepínání záložek.
 - Podklad mapy se vybírá třemi náhledy: Letecká, Mapa, Katastr.
 - „Zobrazit v mapě“ má tři zaškrtávací pole: Trasy sítí, Hranice obcí, Hranice parcel. Mezikrok s tlačítkem Hranice zmizel.

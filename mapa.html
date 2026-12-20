@@ -59,14 +59,6 @@
 <button type="button" data-action="print-map" disabled data-ui="MAP-24">Výřez do PDF</button>
 </div>
 <div class="layer-panel">
-<fieldset class="layer-group"><legend>Podklad mapy</legend>
-<div class="basemap-choice">
-<label><input type="radio" name="basemap" value="aerial" checked data-ui="MAP-04"><span class="basemap-thumb thumb-aerial" aria-hidden="true"></span>Letecká</label>
-<label><input type="radio" name="basemap" value="topo"><span class="basemap-thumb thumb-topo" aria-hidden="true"></span>Mapa</label>
-<label><input type="radio" name="basemap" value="cadastral"><span class="basemap-thumb thumb-cadastral" aria-hidden="true"></span>Katastr</label>
-</div>
-<select data-action="basemap" hidden disabled tabindex="-1" aria-hidden="true"><option value="aerial" selected>Ortofoto</option><option value="topo">Topografická mapa</option><option value="cadastral">Katastrální mapa</option></select>
-</fieldset>
 <fieldset class="layer-group" id="boundary-options"><legend>Zobrazit v mapě</legend>
 <label class="layer-checkbox"><input type="checkbox" data-action="networks" checked disabled data-ui="MAP-06"> Trasy sítí</label>
 <label class="layer-checkbox"><input id="boundary-municipalities" type="checkbox" data-ui="MAP-21"> Hranice obcí</label>
@@ -84,6 +76,12 @@
 <div class="print-map-heading"><h2>GeoBoss · výřez mapy</h2><p></p></div>
 <div class="map-surface">
 <div id="live-map" aria-label="Mapa České republiky"></div>
+<div class="map-basemaps" role="radiogroup" aria-label="Podklad mapy">
+<label title="Letecký snímek"><input type="radio" name="basemap" value="aerial" checked data-ui="MAP-04"><span class="basemap-thumb thumb-aerial" aria-hidden="true"></span><span>Ortofoto</span></label>
+<label title="Topografická mapa"><input type="radio" name="basemap" value="topo"><span class="basemap-thumb thumb-topo" aria-hidden="true"></span><span>Topografická</span></label>
+<label title="Katastrální mapa"><input type="radio" name="basemap" value="cadastral"><span class="basemap-thumb thumb-cadastral" aria-hidden="true"></span><span>Katastr</span></label>
+<select data-action="basemap" hidden disabled tabindex="-1" aria-hidden="true"><option value="aerial" selected>Ortofoto</option><option value="topo">Topografická mapa</option><option value="cadastral">Katastrální mapa</option></select>
+</div>
 <button type="button" id="map-gestures" aria-pressed="false" aria-controls="live-map" hidden data-ui="MAP-09">Ovládat mapu</button>
 <div class="pick-instruction" hidden><span role="status">Klepněte na místo v mapě.</span><button type="button" data-action="cancel-pick">Zrušit výběr</button></div>
 </div>
