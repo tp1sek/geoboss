@@ -9,6 +9,9 @@
 
 ## 0.1.76 · 20. 12. 2026
 
+- Náhledy odkazů (WhatsApp, Messenger, Facebook, iMessage, LinkedIn): nový obrázek s logem GeoBoss a popisem, kompletní značky Open Graph a Twitter na všech stránkách.
+- Favikony: favicon.ico v kořeni webu, ikona pro iPhone, ikony 192 a 512 px a manifest pro přidání na plochu telefonu.
+
 - Ve vyskakovacím okně trasy, lampy nebo jiného zakresleného bodu je tlačítko Přidat fotku. Na mobilu nabídne i fotoaparát. Fotku může přidat zákazník i geodet.
 - Fotky se v okně zobrazují jako náhledy, klepnutím se otevřou v plné velikosti. PDF zůstávají jako odkazy ke stažení.
 

@@ -3,7 +3,7 @@ import {cpSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 const out = 'public';
 rmSync(out, {recursive: true, force: true});
 mkdirSync(out);
-for (const item of ['index.html','landing.html','mapa.html','evidence.html','procesni-mapa.html','css','js','img','data','dokumentace']) {
+for (const item of ['index.html','landing.html','mapa.html','evidence.html','procesni-mapa.html','css','js','img','data','dokumentace','favicon.ico','apple-touch-icon.png','site.webmanifest']) {
   try { cpSync(item, `${out}/${item}`, {recursive: true}); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 const leaflet = 'node_modules/leaflet/dist';

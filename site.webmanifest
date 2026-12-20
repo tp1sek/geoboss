@@ -1,0 +1,28 @@
+{
+  "name": "GeoBoss – evidence inženýrských sítí",
+  "short_name": "GeoBoss",
+  "start_url": "/mapa.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#191e30",
+  "theme_color": "#191e30",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "/img/geoboss-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/geoboss-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/geoboss-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
