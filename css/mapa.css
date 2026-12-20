@@ -318,3 +318,5 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .side-panel .route-project{grid-column:1/-1}
 @media (max-width:615px){#geoboss-app{box-sizing:border-box}}
 #geoboss-app .network-filters legend small{font-weight:500;opacity:.7;margin-left:4px}
+/* Mobil: tažení po mapě nesmí posouvat stránku ani spouštět obnovení stránky */
+@media (max-width:615px){html,body{overflow:hidden;overscroll-behavior:none;height:100%}#geoboss-app #live-map{touch-action:none}}

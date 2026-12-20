@@ -58,24 +58,8 @@
     const [lat,lng,zoom] = (new URLSearchParams(location.search).get('mapa') || '').split(',').map(Number);
     return [lat,lng,zoom].every(Number.isFinite) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? {center:[lat,lng],zoom:Math.min(Math.max(zoom,3),21)} : null;
   })();
-  const gestureButton = select('#map-gestures');
-  const touch = window.matchMedia('(pointer: coarse)');
-  let gesturesEnabled = false;
-  const setGestures = enabled => {
-    gesturesEnabled = enabled;
-    const canPan = !touch.matches || enabled;
-    gestureButton.hidden = !touch.matches;
-    gestureButton.setAttribute('aria-pressed',String(enabled));
-    gestureButton.textContent = enabled ? 'Ukončit ovládání mapy' : 'Ovládat mapu';
-    map.getContainer().classList.toggle('map-page-scroll',!canPan);
-    for (const handler of [map.dragging,map.touchZoom,map.doubleClickZoom]) {
-      if (canPan) handler.enable();
-      else handler.disable();
-    }
-  };
-  gestureButton.onclick = () => setGestures(!gesturesEnabled);
-  touch.addEventListener('change',() => setGestures(false));
-  setGestures(false);
+  // Mapa je přes celou obrazovku, takže posun a přiblížení prstem fungují vždy (bez tlačítka Ovládat mapu).
+  select('#map-gestures').hidden = true;
   L.control.zoom({position:'bottomright',zoomInTitle:'Přiblížit',zoomOutTitle:'Oddálit'}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   const credits = '<a href="https://ags.cuzk.cz/opendata/">© ČÚZK</a>';

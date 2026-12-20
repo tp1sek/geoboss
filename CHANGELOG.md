@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.80 · 20. 12. 2026
+
+- Mobil: posun a přiblížení mapy prstem fungují hned, bez tlačítka Ovládat mapu. Tažení po mapě už neposouvá stránku.
+
 ## 0.1.79 · 20. 12. 2026
 
 - Legenda se otevírá jako panel stejně jako Vrstvy, Hledat a Trasy. Druhým klepnutím na ikonu se zavře.
