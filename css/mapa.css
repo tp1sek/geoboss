@@ -240,3 +240,15 @@ main{max-width:1200px;margin-inline:auto}
   #geoboss-app .map-tools{grid-template-columns:1fr}
 }
 @media(min-width:616px) and (max-width:900px){#geoboss-app .header-search{flex-basis:200px}}
+
+/* Fotky ve vyskakovacím okně trasy */
+#geoboss-app .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#geoboss-app .popup-add-photo{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+#geoboss-app .photo-button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;background:#191e30;color:#fff;font-weight:600;cursor:pointer}
+#geoboss-app .photo-button:hover{background:#2a3150}
+#geoboss-app .photo-button:focus-within{outline:2px solid #1468c7;outline-offset:2px}
+#geoboss-app .popup-photo-status{color:var(--muted,#5b6372)}
+#geoboss-app #route-popup .saved-files{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:6px 0 0}
+#geoboss-app #route-popup .saved-files li:not(.photo-item){flex:1 0 100%}
+#geoboss-app .photo-thumb{display:block;width:88px;height:88px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+#geoboss-app .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}

@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.76 · 20. 12. 2026
+
+- Ve vyskakovacím okně trasy, lampy nebo jiného zakresleného bodu je tlačítko Přidat fotku. Na mobilu nabídne i fotoaparát. Fotku může přidat zákazník i geodet.
+- Fotky se v okně zobrazují jako náhledy, klepnutím se otevřou v plné velikosti. PDF zůstávají jako odkazy ke stažení.
+
 ## 0.1.75 · 20. 12. 2026
 
 - Přepínač podkladu (Ortofoto, Topografická, Katastr) je jako tři ikonky v pravém horním rohu mapy.

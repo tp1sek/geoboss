@@ -735,9 +735,23 @@
         savedFileUrls.push(url);
         const link = document.createElement('a');
         link.href = url;
-        link.download = name;
         link.dataset.ui = 'TRA-30';
-        link.textContent = name;
+        if (file.type.startsWith('image/')) {
+          // Fotka se ukáže jako náhled, klepnutím se otevře v plné velikosti.
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.className = 'photo-thumb';
+          link.title = name;
+          const image = document.createElement('img');
+          image.src = url;
+          image.alt = name;
+          image.loading = 'lazy';
+          link.append(image);
+          row.classList.add('photo-item');
+        } else {
+          link.download = name;
+          link.textContent = name;
+        }
         row.replaceChildren(link);
       }).catch(() => {
         if (row.isConnected) row.textContent = name + ' · soubor je nedostupný';
@@ -745,6 +759,45 @@
     }
   };
   const canEdit = () => root.dataset.role === 'surveyor';
+  // Přidání fotky přímo z vyskakovacího okna trasy (zákazník i geodet).
+  const popupPhotoInput = select('#popup-photo-input');
+  const popupPhotoStatus = select('.popup-photo-status');
+  popupPhotoInput.onchange = async () => {
+    const files = [...popupPhotoInput.files];
+    popupPhotoInput.value = '';
+    const target = selected;
+    const route = routes[target];
+    if (!files.length || !route || draft || savingRoute) return;
+    if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
+      popupPhotoStatus.textContent = 'Vyberte fotky (JPG, PNG, WebP) nebo PDF do 15 MB.';
+      return;
+    }
+    const existing = storedAttachments(route);
+    if (existing.length + files.length > 10) {
+      popupPhotoStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
+      return;
+    }
+    const added = files.map(file => ({id:crypto.randomUUID(),name:file.name || 'fotka.jpg',file}));
+    popupPhotoStatus.textContent = 'Ukládám…';
+    savingRoute = true;
+    try {
+      await writeAttachmentFiles(added,[]);
+    } catch {
+      popupPhotoStatus.textContent = 'Fotku se nepodařilo uložit. Zkontrolujte volné místo v prohlížeči.';
+      return;
+    } finally {
+      savingRoute = false;
+    }
+    const next = [...routes];
+    next[target] = {...route,attachments:[...existing,...added.map(({id,name}) => ({id,name}))]};
+    if (!storeRoutes(next,true)) {
+      discardAttachmentFiles(added);
+      popupPhotoStatus.textContent = select('.save-status').textContent || 'Fotku se nepodařilo uložit.';
+      return;
+    }
+    popupPhotoStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
+    if (selected === target) renderSavedFiles(routes[target]);
+  };
   const pointForm = select('.point-form');
   const pointError = select('.point-error');
   const importPanel = select('.point-import');
@@ -1099,6 +1152,7 @@
         const current = routeButton(index);
         const group = current?.closest('details');
         if (group) group.open = true;
+        popupPhotoStatus.textContent = '';
         if (!routePopup.open) routePopup.showModal();
         select('.selected-route-title').focus();
       };
@@ -1165,8 +1219,9 @@
     importFile.focus();
   };
   buttons['edit-route'].onclick = () => { if (routes[selected]) beginDraft(selected); };
-  const storeRoutes = next => {
-    if (!canEdit()) return false;
+  // anyRole: ukládá i zákazník (přidání fotky k trase z vyskakovacího okna).
+  const storeRoutes = (next, anyRole = false) => {
+    if (!anyRole && !canEdit()) return false;
     try {
       if (localStorage.getItem(storage) !== storedRoutesSnapshot) {
         select('.save-status').textContent = 'Trasy se změnily v jiné kartě. Před další úpravou obnovte stránku.';
