@@ -110,10 +110,10 @@
 <label class="layer-checkbox"><input id="boundary-parcels" type="checkbox" data-ui="MAP-22"> Hranice parcel <small>(při přiblížení)</small></label>
 <button type="button" data-action="boundaries" hidden disabled tabindex="-1">Hranice</button>
 </fieldset>
-<details class="network-filters layer-group"><summary data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></summary>
+<fieldset class="network-filters layer-group"><legend data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></legend>
 <div class="row type-bulk"><button type="button" data-types="all">Vybrat vše</button><button type="button" data-types="none">Zrušit vše</button></div>
 <div class="layer-types"></div>
-</details>
+</fieldset>
 </div>
 </section>
 <section class="side-panel" id="panel-trasy" aria-labelledby="panel-trasy-title" hidden>
@@ -246,7 +246,7 @@
 <button type="submit">Zavřít</button>
 </form>
 </dialog>
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.77</strong></span><button type="button" id="open-map-legend" data-ui="MAP-14" aria-haspopup="dialog" aria-controls="map-legend" hidden>Legenda</button><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.78</strong></span><button type="button" id="open-map-legend" data-ui="MAP-14" aria-haspopup="dialog" aria-controls="map-legend" hidden>Legenda</button><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>

@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.78 · 20. 12. 2026
+
+- V panelu Vrstvy jsou typy sítí vidět rovnou, bez rozklikávání.
+
 ## 0.1.77 · 20. 12. 2026
 
 - Nové ovládání podle vzoru GIS4U: horní lišta s ikonami Vrstvy, Hledat, Trasy, Legenda, Měření, Tisk a Evidence. Mapa je přes celou obrazovku.
