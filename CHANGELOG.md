@@ -1,11 +1,12 @@
 # Změny
 
-## 0.1.77 · 20. 12. 2026 (náhled)
+## 0.1.77 · 20. 12. 2026
 
 - Nové ovládání podle vzoru GIS4U: horní lišta s ikonami Vrstvy, Hledat, Trasy, Legenda, Měření, Tisk a Evidence. Mapa je přes celou obrazovku.
 - Vrstvy, Hledat a Trasy se otevírají jako panel nad mapou vpravo. Otevřený je vždy jen jeden, zavírá se křížkem, klávesou Esc nebo znovu ikonou.
 - Plovoucí tlačítka Sdílet mapu (zkopíruje odkaz na aktuální výřez, na mobilu otevře sdílení) a Moje poloha.
 - Na mobilu je lišta s ikonami dole a panely se vysouvají zespodu.
+- V patičce je místo tlačítka Legenda odkaz Historie verzí na sdílenou tabulku. Legenda je v horní liště.
 
 ## 0.1.76 · 20. 12. 2026
 
