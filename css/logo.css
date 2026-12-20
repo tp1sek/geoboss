@@ -1,0 +1,5 @@
+/* Logo GeoBoss: červený pin, „Geo“ bíle a „Boss“ červeně (stejné jako v náhledu odkazů). */
+.geoboss-logo{display:inline-flex;align-items:center;gap:.28em;text-decoration:none;white-space:nowrap;line-height:1;font-family:'Inter',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+.geoboss-logo .logo-pin{height:1.3em;width:auto;flex:none;margin-top:-.04em}
+.geoboss-logo .logo-geo{color:#fff}
+.geoboss-logo .logo-boss{color:#ff555c}

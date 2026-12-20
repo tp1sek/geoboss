@@ -33,11 +33,12 @@
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/css/mapa.css">
 <link rel="stylesheet" href="/css/dev-tools.css">
+<link rel="stylesheet" href="/css/logo.css">
 </head>
 <body>
 <main id="mapa">
 <section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
-<header><a class="home-brand" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a>
+<header><a class="home-brand geoboss-logo" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#ff555c" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
 <nav class="app-nav" aria-label="Nástroje mapy">
 <button type="button" data-panel-open="vrstvy" aria-controls="panel-vrstvy" aria-expanded="false" data-ui="NAV-10"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg><span>Vrstvy</span></button>
 <button type="button" data-panel-open="hledat" aria-controls="panel-hledat" aria-expanded="false" data-ui="NAV-11"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Hledat</span></button>
@@ -243,7 +244,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.80</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.81</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>

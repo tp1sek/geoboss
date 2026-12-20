@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.81 · 20. 12. 2026
+
+- Nové logo v horní liště aplikace, na úvodní stránce i v evidenci: červený pin a nápis Geo (bíle) Boss (červeně), stejně jako v náhledu odkazů.
+
 ## 0.1.80 · 20. 12. 2026
 
 - Mobil: posun a přiblížení mapy prstem fungují hned, bez tlačítka Ovládat mapu. Tažení po mapě už neposouvá stránku.
