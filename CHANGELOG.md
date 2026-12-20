@@ -4,6 +4,7 @@
 
 - Přepínač podkladu (Ortofoto, Topografická, Katastr) je jako tři ikonky v pravém horním rohu mapy.
 - Vyhledávání adres a firem je v horní liště vedle loga. Na mobilu se otevírá ikonou lupy.
+- Běžný text je ve fontu Inter (hostovaný lokálně), nadpisy na úvodní stránce zůstávají v DM Sans.
 
 - Panel Podklady a Vrstvy je jeden přehledný panel bez přepínání záložek.
 - Podklad mapy se vybírá třemi náhledy: Letecká, Mapa, Katastr.

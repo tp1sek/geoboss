@@ -1,5 +1,5 @@
 :root{color-scheme:dark;--ink:#f5f6fa;--muted:#c9cede;--paper:#191e30;--accent:#ff555c;--red:#bf2026;--line:#454b60;--dark:#131624;--surface:#202434}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 'Inter',system-ui,sans-serif}
 a{color:inherit}a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .wrap{width:min(100% - 48px,1260px);margin-inline:auto}
 header{border-bottom:1px solid var(--line);background:var(--paper)}
@@ -49,3 +49,6 @@ footer .wrap{padding-block:20px;display:flex;justify-content:space-between;align
 @media(max-width:820px){.nav nav>a:not(.button){display:none}}
 @media(max-width:540px){.wrap{width:calc(100% - 30px)}.nav{min-height:66px}.nav .button{padding-inline:13px;font-size:.92rem}.steps{grid-template-columns:1fr;gap:17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Nadpisy a logo zůstávají v DM Sans, běžný text je v Inter. */
+h1,h2,h3,.brand{font-family:'DM Sans',system-ui,sans-serif}

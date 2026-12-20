@@ -12,7 +12,7 @@ for (const file of ['leaflet.js','leaflet.css']) cpSync(`${leaflet}/${file}`, `$
 cpSync(`${leaflet}/images`, `${out}/vendor/leaflet/images`, {recursive: true});
 mkdirSync(`${out}/fonts`, {recursive: true});
 for (const [, name] of readFileSync('css/fonts.css', 'utf8').matchAll(/\/fonts\/([\w-]+\.woff2)/g)) {
-  const pkg = name.startsWith('dm-mono') ? 'dm-mono' : 'dm-sans';
-  cpSync(`node_modules/@fontsource/${pkg}/files/${name}`, `${out}/fonts/${name}`);
+  const pkg = name.startsWith('inter') ? '@fontsource-variable/inter' : name.startsWith('dm-mono') ? '@fontsource/dm-mono' : '@fontsource/dm-sans';
+  cpSync(`node_modules/${pkg}/files/${name}`, `${out}/fonts/${name}`);
 }
 console.log('GeoBoss sestaven do public/');
