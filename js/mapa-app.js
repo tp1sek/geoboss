@@ -7,6 +7,18 @@
   routePopup.querySelector('[data-route-popup="close"]').onclick = () => routePopup.close();
   routePopup.addEventListener('click',event => { if (event.target === routePopup) routePopup.close(); });
   const input = select('#address');
+  // Na mobilu se hledání v horní liště otevírá ikonou lupy.
+  const header = select('header');
+  const searchToggle = select('.search-toggle');
+  const setSearchOpen = open => {
+    header.classList.toggle('search-open',open);
+    searchToggle.setAttribute('aria-expanded',String(open));
+    if (open) input.focus(); else searchToggle.focus();
+  };
+  searchToggle.onclick = () => setSearchOpen(true);
+  select('.search-close').onclick = () => setSearchOpen(false);
+  input.addEventListener('keydown',event => { if (event.key === 'Escape' && header.classList.contains('search-open') && !input.value) setSearchOpen(false); });
+  select('#address-results').addEventListener('click',() => { if (header.classList.contains('search-open')) setTimeout(() => setSearchOpen(false),0); });
   const results = select('#address-results');
   const addressStatus = select('#address-status');
   const mapStatus = select('#map-status');

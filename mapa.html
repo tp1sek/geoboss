@@ -34,7 +34,13 @@
 <body>
 <main id="mapa">
 <section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
-<header><a class="home-brand" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a><div class="header-actions"><a class="mapy-link evidence-button" href="#route-evidence" data-account="evidence" data-ui="NAV-02">Evidence tras</a><button type="button" class="account-button" data-account="open" aria-haspopup="dialog" data-ui="NAV-03">Přihlásit se</button></div></header>
+<header><a class="home-brand" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01">GeoBoss</a>
+<div class="address-search header-search">
+<input id="address" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results" aria-label="Vyhledat adresu, obec, firmu nebo IČO" placeholder="Hledat adresu, obec, firmu nebo IČO" autocomplete="off" maxlength="100" disabled data-ui="MAP-01">
+<div id="address-results" role="listbox" aria-label="Nalezené adresy, obce a firmy" hidden></div>
+<button type="button" class="search-close" aria-label="Zavřít hledání">✕</button>
+</div>
+<button type="button" class="search-toggle" aria-label="Hledat" aria-expanded="false" aria-controls="address" data-ui="MAP-26"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><div class="header-actions"><a class="mapy-link evidence-button" href="#route-evidence" data-account="evidence" data-ui="NAV-02">Evidence tras</a><button type="button" class="account-button" data-account="open" aria-haspopup="dialog" data-ui="NAV-03">Přihlásit se</button></div></header>
 <p class="profile-status" role="status"></p>
 
 <div class="pilot-panel" hidden><span class="pilot-current" hidden></span></div>
@@ -45,10 +51,6 @@
 </div>
 <div class="layout">
 <div class="map-tools">
-<div class="address-search">
-<input id="address" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results" aria-label="Vyhledat adresu, obec, firmu nebo IČO" placeholder="Adresa, obec, firma nebo IČO" autocomplete="off" maxlength="100" disabled data-ui="MAP-01">
-<div id="address-results" role="listbox" aria-label="Nalezené adresy, obce a firmy" hidden></div>
-</div>
 <button type="button" class="tools-toggle" disabled aria-controls="map-toolbar" aria-expanded="false" data-ui="MAP-02">Možnosti mapy <span aria-hidden="true">▾</span></button>
 <small id="address-status" class="status" role="status"></small>
 <div class="company-filter" hidden><output id="company-filter-label" aria-live="polite"></output><button type="button" id="clear-company" data-ui="MAP-10">Zobrazit všechny</button></div>

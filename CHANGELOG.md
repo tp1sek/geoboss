@@ -3,6 +3,7 @@
 ## 0.1.75 · 20. 12. 2026
 
 - Přepínač podkladu (Ortofoto, Topografická, Katastr) je jako tři ikonky v pravém horním rohu mapy.
+- Vyhledávání adres a firem je v horní liště vedle loga. Na mobilu se otevírá ikonou lupy.
 
 - Panel Podklady a Vrstvy je jeden přehledný panel bez přepínání záložek.
 - Podklad mapy se vybírá třemi náhledy: Letecká, Mapa, Katastr.
