@@ -911,7 +911,7 @@
     ? {color:'#ff555c',weight:3,dashArray:null,fill:true,fillColor:'#ff555c',fillOpacity:0.18}
     : {color:'#ffdf44',weight:2,dashArray:'5 5',fill:true,fillColor:'#ffdf44',fillOpacity:0};
   const boundaryLayer = (data, parcels = false) => L.geoJSON(data,{
-    pane:parcels ? 'parcels' : 'boundaries', interactive:parcels, attribution:'Hranice © ČÚZK / RÚIAN',
+    pane:parcels ? 'parcels' : 'boundaries', interactive:false, attribution:'Hranice © ČÚZK / RÚIAN',
     style:feature => parcels ? parcelStyle(feature) : ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
       dashArray:feature.properties?.nazev ? '10 7' : '5 5',fill:false}),
     onEachFeature: (feature,layer) => {
@@ -919,13 +919,22 @@
       if (!number) return;
       const label = document.createElement('span');
       label.textContent = number;
-      layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',className:'parcel-number'});
+      const noted = parcels && hasParcelNote(String(feature.properties.id));
+      layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',
+        className:'parcel-number' + (parcels ? ' parcel-number-link' : '') + (noted ? ' has-note' : '')});
       if (!parcels) return;
-      layer.on('click',event => {
-        if (measuring || draft) return;
+      // Okno parcely se otevře jen klepnutím přímo na parcelní číslo.
+      label.setAttribute('role','button');
+      label.tabIndex = 0;
+      label.title = 'Parcela ' + number + ': poznámka a fotky';
+      const open = event => {
         L.DomEvent.stop(event);
+        if (measuring || draft) return;
         openParcel(String(feature.properties.id),String(number),layer.getCenter());
-      });
+      };
+      L.DomEvent.disableClickPropagation(label);
+      label.addEventListener('click',open);
+      label.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') open(event); });
     }
   });
   const boundaryStatus = select('#boundary-status');
@@ -1021,7 +1030,10 @@
   let openParcelId = null;
   let parcelFileUrls = [];
 
-  const restyleParcels = () => boundaryTypes.find(type => type.id === 5)?.layer?.eachLayer(layer => layer.setStyle(parcelStyle(layer.feature)));
+  const restyleParcels = () => boundaryTypes.find(type => type.id === 5)?.layer?.eachLayer(layer => {
+    layer.setStyle(parcelStyle(layer.feature));
+    layer.getTooltip()?.getElement()?.classList.toggle('has-note',hasParcelNote(String(layer.feature.properties?.id)));
+  });
   const renderParcelPins = () => {
     parcelPinLayer.clearLayers();
     for (const [id,record] of Object.entries(parcelNotes)) {

@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.87 · 21. 12. 2026
+
+- Poznámka a fotky k parcele se otevírají jen klepnutím přímo na parcelní číslo (zobrazuje se při detailním přiblížení). Klepnutí do plochy parcely nic neotevře.
+- Parcelní číslo s poznámkou je červené. Na katastrálním podkladu jsou čísla klikací také.
+
 ## 0.1.86 · 21. 12. 2026
 
 - Zvýraznění vybrané trasy nebo bodu je červená pulzující záře (místo žluté).
