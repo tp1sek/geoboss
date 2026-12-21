@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.83 · 21. 12. 2026
+
+- Poznámky a fotky k parcelám: se zapnutými hranicemi parcel se klepnutím na parcelu otevře okno s poznámkou a fotkami.
+- Parcely s poznámkou mají v mapě červený špendlík (vidět i bez zapnutých hranic, lze vypnout ve Vrstvách) a při zapnutých hranicích červené orámování.
+
 ## 0.1.82 · 21. 12. 2026
 
 - Nové tlačítko Oznámení v horní liště s počtem nepřečtených. Panel ukazuje ukázková oznámení: plánovaný výkop u sítí, nové zaměření, nová fotka, potvrzené vytyčení a nová verze. Tlačítko Ukázat v mapě přiblíží mapu na zakázku. Přečtená oznámení si prohlížeč pamatuje.

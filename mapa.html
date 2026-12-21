@@ -110,6 +110,8 @@
 <label class="layer-checkbox"><input type="checkbox" data-action="networks" checked disabled data-ui="MAP-06"> Trasy sítí</label>
 <label class="layer-checkbox"><input id="boundary-municipalities" type="checkbox" data-ui="MAP-21"> Hranice obcí</label>
 <label class="layer-checkbox"><input id="boundary-parcels" type="checkbox" data-ui="MAP-22"> Hranice parcel <small>(při přiblížení)</small></label>
+<label class="layer-checkbox"><input id="parcel-note-pins" type="checkbox" checked data-ui="MAP-29"> <span class="parcel-pin-sample" aria-hidden="true"></span> Parcely s poznámkou</label>
+<small class="layer-hint">Se zapnutými hranicemi parcel klepněte na parcelu a přidejte poznámku nebo fotku.</small>
 <button type="button" data-action="boundaries" hidden disabled tabindex="-1">Hranice</button>
 </fieldset>
 <fieldset class="network-filters layer-group"><legend data-ui="MAP-13">Typy sítí <small class="type-summary">všechny</small></legend>
@@ -190,6 +192,18 @@
 </div>
 </div>
 
+<dialog id="parcel-popup" aria-labelledby="parcel-popup-title">
+<div class="account-panel parcel-details">
+<div class="account-head"><strong class="parcel-title" id="parcel-popup-title" tabindex="-1"></strong><button type="button" data-parcel="close" data-ui="PAR-01">Zavřít</button></div>
+<small class="parcel-subtitle">Poznámka a fotky se ukládají v tomto prohlížeči.</small>
+<label>Poznámka k parcele<textarea id="parcel-note" rows="4" maxlength="2000" placeholder="Např. domluva s vlastníkem, stav terénu, přístup na pozemek…" data-ui="PAR-02"></textarea></label>
+<div class="parcel-attachments" hidden><strong>Fotky a PDF</strong><ul class="saved-files parcel-files"></ul></div>
+<div class="popup-add-photo"><label class="photo-button" data-ui="PAR-03"><input type="file" id="parcel-photo-input" class="visually-hidden" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf" multiple><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Přidat fotku</label></div>
+<div class="row"><button type="button" class="primary" data-parcel="save" data-ui="PAR-04">Uložit poznámku</button><button type="button" data-parcel="delete" data-ui="PAR-05" hidden>Smazat poznámku a fotky</button></div>
+<small class="parcel-status" role="status"></small>
+</div>
+</dialog>
+
 <dialog id="route-popup" aria-labelledby="route-popup-title">
 <div class="account-panel route-details">
 <div class="account-head"><strong class="selected-route-title" id="route-popup-title" tabindex="-1"></strong><button type="button" data-route-popup="close" data-ui="TRA-34">Zavřít</button></div>
@@ -250,7 +264,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.82</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.83</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>

@@ -897,9 +897,15 @@
   const parcelLabels = map.createPane('parcelLabels');
   parcelLabels.style.zIndex = '390';
   parcelLabels.style.pointerEvents = 'none';
-  const boundaryLayer = data => L.geoJSON(data,{
-    pane:'boundaries', interactive:false, attribution:'Hranice © ČÚZK / RÚIAN',
-    style:feature => ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
+  // Parcely jsou klikací (poznámka a fotky), hranice obcí ne.
+  const parcelPane = map.createPane('parcels');
+  parcelPane.style.zIndex = '380';
+  const parcelStyle = feature => hasParcelNote(feature.properties?.id)
+    ? {color:'#ff555c',weight:3,dashArray:null,fill:true,fillColor:'#ff555c',fillOpacity:0.18}
+    : {color:'#ffdf44',weight:2,dashArray:'5 5',fill:true,fillColor:'#ffdf44',fillOpacity:0};
+  const boundaryLayer = (data, parcels = false) => L.geoJSON(data,{
+    pane:parcels ? 'parcels' : 'boundaries', interactive:parcels, attribution:'Hranice © ČÚZK / RÚIAN',
+    style:feature => parcels ? parcelStyle(feature) : ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
       dashArray:feature.properties?.nazev ? '10 7' : '5 5',fill:false}),
     onEachFeature: (feature,layer) => {
       const number = feature.properties?.cisloparcely;
@@ -907,6 +913,12 @@
       const label = document.createElement('span');
       label.textContent = number;
       layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',className:'parcel-number'});
+      if (!parcels) return;
+      layer.on('click',event => {
+        if (measuring || draft) return;
+        L.DomEvent.stop(event);
+        openParcel(String(feature.properties.id),String(number),layer.getCenter());
+      });
     }
   });
   const boundaryStatus = select('#boundary-status');
@@ -951,7 +963,7 @@
         messages.push('Hranice ' + type.name + ' se nepodařilo aktualizovat.');
         return;
       }
-      const updated = boundaryLayer(result.value).addTo(map);
+      const updated = boundaryLayer(result.value,type.id === 5).addTo(map);
       type.layer?.remove();
       type.layer = updated;
       if (type.id === 5 && result.value.features.length >= 1500) {
@@ -973,6 +985,167 @@
     if (boundaryTypes.some(type => type.checkbox.checked)) boundaryTimer = setTimeout(loadBoundaries,180);
   };
   map.on('moveend',refreshBoundaries);
+
+  // ===== Poznámky a fotky k parcelám (zatím v prohlížeči, později v databázi) =====
+  const parcelNotesKey = 'geoboss-parcel-notes';
+  let parcelNotes = (() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(parcelNotesKey));
+      return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+    } catch { return {}; }
+  })();
+  const saveParcelNotes = () => {
+    try { localStorage.setItem(parcelNotesKey,JSON.stringify(parcelNotes)); return true; }
+    catch { return false; }
+  };
+  function hasParcelNote(id) {
+    const record = parcelNotes[id];
+    return Boolean(record && (record.note?.trim() || record.attachments?.length));
+  }
+  const parcelPopup = select('#parcel-popup');
+  const parcelNote = select('#parcel-note');
+  const parcelStatus = select('.parcel-status');
+  const parcelFiles = select('.parcel-files');
+  const parcelPhotoInput = select('#parcel-photo-input');
+  const parcelDelete = select('[data-parcel="delete"]');
+  const parcelPins = select('#parcel-note-pins');
+  const parcelPinLayer = L.layerGroup();
+  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[26,32],iconAnchor:[13,31]});
+  let openParcelId = null;
+  let parcelFileUrls = [];
+
+  const restyleParcels = () => boundaryTypes.find(type => type.id === 5)?.layer?.eachLayer(layer => layer.setStyle(parcelStyle(layer.feature)));
+  const renderParcelPins = () => {
+    parcelPinLayer.clearLayers();
+    for (const [id,record] of Object.entries(parcelNotes)) {
+      if (!hasParcelNote(id) || !Array.isArray(record.center)) continue;
+      const parts = [record.note?.trim() ? 'poznámka' : '',record.attachments?.length ? 'fotky: ' + record.attachments.length : ''].filter(Boolean);
+      L.marker(record.center,{icon:parcelPinIcon,title:'Parcela ' + record.number + ' (' + parts.join(', ') + ')',keyboard:true,riseOnHover:true})
+        .on('click',event => { L.DomEvent.stop(event); openParcel(id,record.number,L.latLng(record.center)); })
+        .addTo(parcelPinLayer);
+    }
+    const visible = parcelPins.checked && map.getZoom() >= 13;
+    if (visible) parcelPinLayer.addTo(map); else parcelPinLayer.remove();
+  };
+  parcelPins.onchange = renderParcelPins;
+  map.on('zoomend',renderParcelPins);
+
+  const renderParcelFiles = record => {
+    parcelFileUrls.forEach(URL.revokeObjectURL);
+    parcelFileUrls = [];
+    const files = record?.attachments || [];
+    select('.parcel-attachments').hidden = !files.length;
+    parcelFiles.replaceChildren();
+    for (const {id,name} of files) {
+      const row = document.createElement('li');
+      row.textContent = name;
+      parcelFiles.append(row);
+      readAttachmentFile(id).then(file => {
+        if (!row.isConnected || !(file instanceof Blob) || !attachmentTypes.has(file.type)) return;
+        const url = URL.createObjectURL(file);
+        parcelFileUrls.push(url);
+        const link = document.createElement('a');
+        link.href = url;
+        if (file.type.startsWith('image/')) {
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.className = 'photo-thumb';
+          link.title = name;
+          const image = document.createElement('img');
+          image.src = url;
+          image.alt = name;
+          link.append(image);
+          row.classList.add('photo-item');
+        } else {
+          link.download = name;
+          link.textContent = name;
+        }
+        row.replaceChildren(link);
+      }).catch(() => { row.textContent = name + ' (soubor není v tomto prohlížeči)'; });
+    }
+  };
+  function openParcel(id, number, center) {
+    openParcelId = id;
+    const record = parcelNotes[id];
+    select('.parcel-title').textContent = 'Parcela ' + number;
+    parcelNote.value = record?.note || '';
+    parcelStatus.textContent = '';
+    parcelDelete.hidden = !hasParcelNote(id);
+    parcelPopup.dataset.number = number;
+    parcelPopup.dataset.center = JSON.stringify([+center.lat.toFixed(7),+center.lng.toFixed(7)]);
+    renderParcelFiles(record);
+    if (!parcelPopup.open) parcelPopup.showModal();
+    select('.parcel-title').focus();
+  }
+  const parcelRecord = () => {
+    const id = openParcelId;
+    const current = parcelNotes[id] || {attachments:[]};
+    return {...current,number:parcelPopup.dataset.number,center:JSON.parse(parcelPopup.dataset.center)};
+  };
+  const commitParcel = record => {
+    const previous = parcelNotes[openParcelId];
+    if (record) parcelNotes[openParcelId] = {...record,updatedAt:Date.now()};
+    else delete parcelNotes[openParcelId];
+    if (!saveParcelNotes()) {
+      if (previous) parcelNotes[openParcelId] = previous; else delete parcelNotes[openParcelId];
+      parcelStatus.textContent = 'Poznámku se nepodařilo uložit. Zkontrolujte volné místo v prohlížeči.';
+      return false;
+    }
+    parcelDelete.hidden = !hasParcelNote(openParcelId);
+    restyleParcels();
+    renderParcelPins();
+    return true;
+  };
+  select('[data-parcel="close"]').onclick = () => parcelPopup.close();
+  parcelPopup.addEventListener('click',event => { if (event.target === parcelPopup) parcelPopup.close(); });
+  select('[data-parcel="save"]').onclick = () => {
+    if (!openParcelId) return;
+    const record = parcelRecord();
+    record.note = parcelNote.value.trim().slice(0,2000);
+    if (commitParcel(record.note || record.attachments?.length ? record : null)) {
+      parcelStatus.textContent = record.note ? 'Poznámka je uložená.' : 'Poznámka je prázdná.';
+    }
+  };
+  parcelDelete.onclick = () => {
+    if (!openParcelId || !confirm('Smazat poznámku a všechny fotky u této parcely?')) return;
+    const files = parcelNotes[openParcelId]?.attachments || [];
+    if (commitParcel(null)) {
+      discardAttachmentFiles(files);
+      parcelNote.value = '';
+      renderParcelFiles(null);
+      parcelStatus.textContent = 'Poznámka a fotky jsou smazané.';
+    }
+  };
+  parcelPhotoInput.onchange = async () => {
+    const files = [...parcelPhotoInput.files];
+    parcelPhotoInput.value = '';
+    if (!files.length || !openParcelId) return;
+    if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
+      parcelStatus.textContent = 'Vyberte fotky (JPG, PNG, WebP) nebo PDF do 15 MB.';
+      return;
+    }
+    const record = parcelRecord();
+    record.attachments = record.attachments || [];
+    if (record.attachments.length + files.length > 10) {
+      parcelStatus.textContent = 'K jedné parcele lze přidat nejvýše 10 příloh.';
+      return;
+    }
+    const added = files.map(file => ({id:crypto.randomUUID(),name:file.name || 'fotka.jpg',file}));
+    parcelStatus.textContent = 'Ukládám…';
+    try {
+      await writeAttachmentFiles(added,[]);
+    } catch {
+      parcelStatus.textContent = 'Fotku se nepodařilo uložit. Zkontrolujte volné místo v prohlížeči.';
+      return;
+    }
+    record.attachments = [...record.attachments,...added.map(({id,name}) => ({id,name}))];
+    if (parcelNote.value.trim()) record.note = parcelNote.value.trim().slice(0,2000);
+    if (!commitParcel(record)) { discardAttachmentFiles(added); return; }
+    renderParcelFiles(parcelNotes[openParcelId]);
+    parcelStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
+  };
+  renderParcelPins();
+
   buttons.boundaries.onclick = () => {
     boundaryOptions.hidden = !boundaryOptions.hidden;
     buttons.boundaries.setAttribute('aria-expanded',String(!boundaryOptions.hidden));
