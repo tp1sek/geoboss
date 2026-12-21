@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.84 · 21. 12. 2026
+
+- Výchozí pohled mapy: vždy ortofoto se zapnutými hranicemi obcí a parcel (i při otevření sdíleného odkazu). Hranice jde ve Vrstvách vypnout.
+
 ## 0.1.83 · 21. 12. 2026
 
 - Poznámky a fotky k parcelám: se zapnutými hranicemi parcel se klepnutím na parcelu otevře okno s poznámkou a fotkami.

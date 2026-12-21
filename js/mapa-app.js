@@ -1156,8 +1156,11 @@
     boundaryStatus.hidden = !enabled;
     refreshBoundaries();
   };
+  // Výchozí pohled: ortofoto se zapnutými hranicemi obcí a parcel.
+  boundaryOptions.onchange();
   const routeNumber = index => routes.slice(0,index+1).filter(route => route.project === routes[index].project).length;
   const focusProject = project => {
+    setBasemap('aerial');
     if (sharedView) {
       map.setView(sharedView.center,sharedView.zoom);
       sharedView = null;
