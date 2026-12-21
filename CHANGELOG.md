@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.86 · 21. 12. 2026
+
+- Zvýraznění vybrané trasy nebo bodu je červená pulzující záře (místo žluté).
+
 ## 0.1.85 · 21. 12. 2026
 
 - Okno s informacemi o trase se otevírá vpravo na boku (na mobilu zespodu) a mapa zůstává ovladatelná, takže jde rovnou klepnout na další trasu.

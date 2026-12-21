@@ -1294,13 +1294,13 @@
         if (index === selected) {
           // Zvýraznění vybrané trasy: světlá záře pod čarou nebo bodem.
           if (route.shape === 'Point') {
-            L.circleMarker(route.points[0],{radius:18,color:'#ffe14d',weight:3,fillColor:'#ffe14d',fillOpacity:.35,
+            L.circleMarker(route.points[0],{radius:18,color:'#ff2a36',weight:3,fillColor:'#ff2a36',fillOpacity:.35,
               interactive:false,className:'route-halo'}).addTo(layer);
           } else if (route.shape === 'Polygon') {
-            route.parts.forEach(part => L.polygon(part,{color:'#ffe14d',weight:4,fillColor:'#ffe14d',fillOpacity:.2,
+            route.parts.forEach(part => L.polygon(part,{color:'#ff2a36',weight:4,fillColor:'#ff2a36',fillOpacity:.2,
               interactive:false,className:'route-halo'}).addTo(layer));
           } else {
-            L.polyline(route.points,{color:'#ffe14d',weight:16,opacity:.75,lineCap:'round',lineJoin:'round',
+            L.polyline(route.points,{color:'#ff2a36',weight:16,opacity:.75,lineCap:'round',lineJoin:'round',
               interactive:false,className:'route-halo'}).addTo(layer);
           }
         }
