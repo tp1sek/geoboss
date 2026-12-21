@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.82 · 21. 12. 2026
+
+- Nové tlačítko Oznámení v horní liště s počtem nepřečtených. Panel ukazuje ukázková oznámení: plánovaný výkop u sítí, nové zaměření, nová fotka, potvrzené vytyčení a nová verze. Tlačítko Ukázat v mapě přiblíží mapu na zakázku. Přečtená oznámení si prohlížeč pamatuje.
+
 ## 0.1.81 · 20. 12. 2026
 
 - Nové logo v horní liště aplikace, na úvodní stránce i v evidenci: červený pin a nápis Geo (bíle) Boss (červeně), stejně jako v náhledu odkazů.

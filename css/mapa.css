@@ -320,3 +320,21 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .network-filters legend small{font-weight:500;opacity:.7;margin-left:4px}
 /* Mobil: tažení po mapě nesmí posouvat stránku ani spouštět obnovení stránky */
 @media (max-width:615px){html,body{overflow:hidden;overscroll-behavior:none;height:100%}#geoboss-app #live-map{touch-action:none}}
+/* Oznámení */
+#geoboss-app .nav-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff555c;color:#fff;font:700 11px/18px 'Inter',system-ui,sans-serif;text-align:center}
+#geoboss-app .notice-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted,#5b6372)}
+#geoboss-app .link-button{min-height:32px;padding:0 6px;border:0;background:none;color:inherit;text-decoration:underline;font-size:13px;cursor:pointer}
+#geoboss-app .notice-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#geoboss-app .notice{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:default}
+#geoboss-app .notice.unread{border-color:#ff555c66;background:color-mix(in srgb,#ff555c 7%,var(--paper))}
+#geoboss-app .notice-icon{width:32px;height:32px;padding:6px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:#191e3012;box-sizing:border-box}
+#geoboss-app .notice-warning .notice-icon{color:#b45309;background:#f59e0b26}
+#geoboss-app .notice-survey .notice-icon{color:#1468c7;background:#1468c71f}
+#geoboss-app .notice-photo .notice-icon{color:#7c3aed;background:#7c3aed1f}
+#geoboss-app .notice-done .notice-icon{color:#15803d;background:#15803d1f}
+#geoboss-app .notice-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#geoboss-app .notice-head small{color:var(--muted,#5b6372);white-space:nowrap}
+#geoboss-app .notice.unread .notice-head strong::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ff555c;vertical-align:1px}
+#geoboss-app .notice-body p{margin:4px 0 0;font-size:13.5px;line-height:1.45}
+#geoboss-app .notice-action{display:inline-flex;align-items:center;margin-top:8px;min-height:34px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+@media (max-width:615px){#geoboss-app .app-nav{grid-template-columns:repeat(8,1fr)}#geoboss-app .nav-badge{top:2px}}

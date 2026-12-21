@@ -47,6 +47,7 @@
 <button type="button" data-nav-action="measure" aria-pressed="false" data-ui="NAV-14"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg><span>Měření</span></button>
 <button type="button" data-nav-action="print" data-ui="NAV-15"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>Tisk</span></button>
 <button type="button" data-nav-action="evidence" data-ui="NAV-16"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Evidence</span></button>
+<button type="button" data-panel-open="oznameni" aria-controls="panel-oznameni" aria-expanded="false" data-ui="NAV-17"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Oznámení</span><b class="nav-badge" hidden></b></button>
 </nav>
 <button type="button" class="search-close" aria-label="Zavřít hledání">✕</button>
 </div>
@@ -120,6 +121,11 @@
 <section class="side-panel" id="panel-legenda" aria-labelledby="panel-legenda-title" hidden>
 <div class="panel-head"><h2 id="panel-legenda-title">Legenda mapy</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Legenda">✕</button></div>
 <ul class="network-legend layer-legend" aria-label="Barvy sítí"></ul>
+</section>
+<section class="side-panel" id="panel-oznameni" aria-labelledby="panel-oznameni-title" hidden>
+<div class="panel-head"><h2 id="panel-oznameni-title">Oznámení</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Oznámení">✕</button></div>
+<div class="notice-tools"><small>Ukázková oznámení pilotu</small><button type="button" class="link-button" data-notices-read>Označit vše jako přečtené</button></div>
+<ul class="notice-list" aria-label="Seznam oznámení"></ul>
 </section>
 <section class="side-panel" id="panel-trasy" aria-labelledby="panel-trasy-title" hidden>
 <aside id="trasy">
@@ -244,13 +250,14 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.81</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.82</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>
 
 <script src="/js/mapa-account.js"></script>
 <script src="/js/mapa-nav.js"></script>
+<script src="/js/mapa-oznameni.js"></script>
 
 <script src="/js/dev-tools.js"></script>
 </section>

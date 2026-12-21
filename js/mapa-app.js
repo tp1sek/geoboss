@@ -994,6 +994,7 @@
     const points = visibleRoutes().filter(route => route.project === project).flatMap(route => route.points);
     if (points.length) map.fitBounds(points,{padding:[28,28],maxZoom:19});
   };
+  root.focusProject = focusProject; // přiblížení na zakázku z oznámení
   const routeProject = (container, project, evidence = false) => {
     const details = document.createElement('details');
     details.className = 'route-project';
