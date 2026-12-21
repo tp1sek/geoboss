@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.85 · 21. 12. 2026
+
+- Okno s informacemi o trase se otevírá vpravo na boku (na mobilu zespodu) a mapa zůstává ovladatelná, takže jde rovnou klepnout na další trasu.
+- Vybraná trasa nebo bod jsou v mapě zvýrazněné žlutou pulzující září. Mapa trasu přiblíží tak, aby ji okno nezakrylo.
+
 ## 0.1.84 · 21. 12. 2026
 
 - Výchozí pohled mapy: vždy ortofoto se zapnutými hranicemi obcí a parcel (i při otevření sdíleného odkazu). Hranice jde ve Vrstvách vypnout.

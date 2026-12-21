@@ -4,8 +4,15 @@
   const select = selector => root.querySelector(selector);
   // Informace o trase se ukazují ve vyskakovacím okně po kliknutí na trasu v mapě nebo v seznamu.
   const routePopup = root.querySelector('#route-popup');
+  // Okno trasy je panel vpravo (na mobilu zespodu), mapa zůstává ovladatelná.
+  root.querySelector('.layout').append(routePopup);
+  routePopup.addEventListener('close',() => {
+    if (selected >= 0 && !draft) { selected = -1; renderRoutes(); }
+  });
   routePopup.querySelector('[data-route-popup="close"]').onclick = () => routePopup.close();
-  routePopup.addEventListener('click',event => { if (event.target === routePopup) routePopup.close(); });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && routePopup.open && !document.querySelector('dialog[open]:modal')) routePopup.close();
+  });
   const input = select('#address');
   const results = select('#address-results');
   const addressStatus = select('#address-status');
@@ -1284,6 +1291,19 @@
       if (!canView(route)) return;
       const network = styleFor(route.type);
       if (index !== editingRoute && matchesCompany(route) && typeIsVisible(route.type)) {
+        if (index === selected) {
+          // Zvýraznění vybrané trasy: světlá záře pod čarou nebo bodem.
+          if (route.shape === 'Point') {
+            L.circleMarker(route.points[0],{radius:18,color:'#ffe14d',weight:3,fillColor:'#ffe14d',fillOpacity:.35,
+              interactive:false,className:'route-halo'}).addTo(layer);
+          } else if (route.shape === 'Polygon') {
+            route.parts.forEach(part => L.polygon(part,{color:'#ffe14d',weight:4,fillColor:'#ffe14d',fillOpacity:.2,
+              interactive:false,className:'route-halo'}).addTo(layer));
+          } else {
+            L.polyline(route.points,{color:'#ffe14d',weight:16,opacity:.75,lineCap:'round',lineJoin:'round',
+              interactive:false,className:'route-halo'}).addTo(layer);
+          }
+        }
         const openRoute = () => { if (!measuring && !draft) routeButton(index)?.click(); };
         if (route.shape === 'Point') {
           L.circleMarker(route.points[0],{color:network.color,radius:index===selected ? 9 : 6,
@@ -1306,13 +1326,17 @@
         if (!typeIsVisible(route.type)) typeCheckboxes.get(route.type)?.click();
         selected = index;
         if (!map.hasLayer(layer)) buttons.networks.click();
-        map.fitBounds(L.latLngBounds(route.points),{padding:[40,40],maxZoom:20});
+        // Trasa se přiblíží tak, aby ji nezakrylo okno vpravo (na mobilu dole).
+        const mapSize = map.getSize();
+        const narrowView = matchMedia('(max-width:615px)').matches;
+        map.fitBounds(L.latLngBounds(route.points),{paddingTopLeft:[40,40],
+          paddingBottomRight:narrowView ? [40,Math.round(mapSize.y * 0.55)] : [Math.min(420,mapSize.x * 0.5),40],maxZoom:20});
         renderRoutes();
         const current = routeButton(index);
         const group = current?.closest('details');
         if (group) group.open = true;
         popupPhotoStatus.textContent = '';
-        if (!routePopup.open) routePopup.showModal();
+        if (!routePopup.open) routePopup.show();
         select('.selected-route-title').focus();
       };
       if (isProjectRoute(route)) {

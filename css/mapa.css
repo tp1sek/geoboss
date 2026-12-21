@@ -351,3 +351,11 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #parcel-popup textarea{width:100%;min-height:96px;font:inherit;font-size:16px}
 #geoboss-app #parcel-popup .saved-files{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:6px 0 0}
 #geoboss-app #parcel-popup .saved-files li:not(.photo-item){flex:1 0 100%}
+/* Okno trasy jako panel vpravo, vybraná trasa zvýrazněná */
+#geoboss-app #route-popup[open]{position:absolute;top:12px;right:12px;bottom:auto;left:auto;margin:0;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;z-index:1004;border:0;border-radius:12px;box-shadow:0 6px 28px #10152447;overscroll-behavior:contain}
+#geoboss-app #route-popup .account-head{position:sticky;top:0;background:var(--paper);z-index:2;padding-block:2px}
+@media (min-width:616px){#geoboss-app:has(#route-popup[open]) .map-basemaps,#geoboss-app:has(#route-popup[open]) .map-fabs{right:404px}}
+@media (max-width:615px){#geoboss-app #route-popup[open]{position:fixed;top:auto;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));width:auto;max-height:55dvh;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #10152440}}
+#geoboss-app .route-halo{animation:route-halo-pulse 1.6s ease-in-out infinite}
+@keyframes route-halo-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#geoboss-app .route-halo{animation:none}}
