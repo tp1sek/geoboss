@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.88 · 21. 12. 2026
+
+- Parcely s poznámkou nebo fotkou mají žlutý podklad se žlutým orámováním a parcelní číslo na žlutém podkladu. Červený špendlík je nad číslem, aby ho nezakrýval.
+
 ## 0.1.87 · 21. 12. 2026
 
 - Poznámka a fotky k parcele se otevírají jen klepnutím přímo na parcelní číslo (zobrazuje se při detailním přiblížení). Klepnutí do plochy parcely nic neotevře.

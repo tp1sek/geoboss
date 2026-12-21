@@ -360,6 +360,6 @@ main{max-width:1200px;margin-inline:auto}
 /* Parcelní číslo je klikací (otevře poznámku a fotky) */
 #geoboss-app .parcel-number-link{pointer-events:auto;cursor:pointer;border-radius:4px;transition:background .15s,color .15s}
 #geoboss-app .parcel-number-link:hover,#geoboss-app .parcel-number-link:focus-visible{background:#191e30;color:#fff;outline:none}
-#geoboss-app .parcel-number-link.has-note{background:#ff555c;color:#fff}
+#geoboss-app .parcel-number-link.has-note{background:#ffd43b;color:#191e30;box-shadow:0 0 0 1px #f5b800}
 #geoboss-app .cadastral-basemap .parcel-number-link:not(.has-note):not(:hover){background:transparent;color:transparent}
 #geoboss-app #live-map.measuring .parcel-number-link{pointer-events:none}

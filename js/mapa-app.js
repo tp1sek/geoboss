@@ -908,7 +908,7 @@
   const parcelPane = map.createPane('parcels');
   parcelPane.style.zIndex = '380';
   const parcelStyle = feature => hasParcelNote(feature.properties?.id)
-    ? {color:'#ff555c',weight:3,dashArray:null,fill:true,fillColor:'#ff555c',fillOpacity:0.18}
+    ? {color:'#f5b800',weight:3,dashArray:null,fill:true,fillColor:'#ffd43b',fillOpacity:0.45}
     : {color:'#ffdf44',weight:2,dashArray:'5 5',fill:true,fillColor:'#ffdf44',fillOpacity:0};
   const boundaryLayer = (data, parcels = false) => L.geoJSON(data,{
     pane:parcels ? 'parcels' : 'boundaries', interactive:false, attribution:'Hranice © ČÚZK / RÚIAN',
@@ -1026,7 +1026,7 @@
   const parcelDelete = select('[data-parcel="delete"]');
   const parcelPins = select('#parcel-note-pins');
   const parcelPinLayer = L.layerGroup();
-  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[26,32],iconAnchor:[13,31]});
+  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[26,32],iconAnchor:[13,44]});
   let openParcelId = null;
   let parcelFileUrls = [];
 
