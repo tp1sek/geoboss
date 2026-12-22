@@ -83,17 +83,18 @@
 <section class="section inquiry" id="poptavka" aria-labelledby="inquiry-title"><div class="wrap">
 <div><h2 id="inquiry-title" data-ui="LND-13">Chcete mít své sítě v&nbsp;mapě?</h2><p>Napište, o jaké území a sítě jde. Ozveme se s návrhem řešení.</p></div>
 <form class="inquiry-form" id="inquiry-form" method="post" action="mailto:info@geoboss.cz" enctype="text/plain" aria-describedby="inquiry-help">
+<fieldset class="full inquiry-nets"><legend>O jaké sítě jde?</legend><div class="net-chips"><label class="net-chip" style="--c:#e0313c"><input type="checkbox" name="site" value="Elektřina"><span class="dot"></span>Elektřina</label><label class="net-chip" style="--c:#e6b300"><input type="checkbox" name="site" value="Plyn"><span class="dot"></span>Plyn</label><label class="net-chip" style="--c:#3b8ff0"><input type="checkbox" name="site" value="Vodovod"><span class="dot"></span>Vodovod</label><label class="net-chip" style="--c:#a87444"><input type="checkbox" name="site" value="Kanalizace"><span class="dot"></span>Kanalizace</label><label class="net-chip" style="--c:#a768d0"><input type="checkbox" name="site" value="Optika"><span class="dot"></span>Optika</label><label class="net-chip" style="--c:#1fa39d"><input type="checkbox" name="site" value="Veřejné osvětlení"><span class="dot"></span>Veřejné osvětlení</label></div></fieldset>
 <label data-ui="LND-14">Jméno a příjmení <input name="name" autocomplete="name" placeholder="Jan Novák" maxlength="100" required></label>
-<label data-ui="LND-20">Telefon <input type="tel" name="phone" autocomplete="tel" placeholder="+420" maxlength="40"></label>
+<label data-ui="LND-20"><span>Telefon <em>nepovinné</em></span><input type="tel" name="phone" autocomplete="tel" placeholder="+420" maxlength="40"></label>
 <label class="full" data-ui="LND-15">E-mail <input type="email" name="email" autocomplete="email" placeholder="vas@email.cz" maxlength="160" required></label>
-<label class="full" data-ui="LND-17">Zpráva <textarea name="message" rows="3" placeholder="Jaké sítě a v jaké lokalitě potřebujete evidovat?" maxlength="1200" required></textarea></label>
+<label class="full" data-ui="LND-17">Zpráva <textarea name="message" rows="4" placeholder="V jaké obci nebo lokalitě sítě jsou a co potřebujete vyřešit?" maxlength="1200" required></textarea></label>
 <label class="full inquiry-privacy" data-ui="LND-21"><input type="checkbox" name="acknowledgement" value="1" required><span>Beru na vědomí, že GeoBoss použije uvedené údaje k vyřízení poptávky a související komunikaci.</span></label>
 <button class="button primary full" type="submit" data-ui="LND-18">Nezávazná poptávka <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-<small class="full" id="inquiry-help">Zpráva se otevře v e-mailové aplikaci k odeslání na <a href="mailto:info@geoboss.cz" data-ui="LND-19">info@geoboss.cz</a>.</small>
+<small class="full" id="inquiry-help" aria-live="polite">Zpráva se otevře v e-mailové aplikaci k odeslání na <a href="mailto:info@geoboss.cz" data-ui="LND-19">info@geoboss.cz</a>.</small>
 </form>
 </div></section>
 </main>
-<footer><div class="wrap"><span>GeoBoss · verze <strong data-app-version>0.1.94</strong></span><button type="button" class="button secondary ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></div></footer>
+<footer><div class="wrap"><span>GeoBoss · verze <strong data-app-version>0.1.95</strong></span><button type="button" class="button secondary ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></div></footer>
 <button class="to-top" type="button" aria-label="Zpět nahoru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
 <script src="/js/landing.js"></script>
 <script src="/js/dev-tools.js"></script>

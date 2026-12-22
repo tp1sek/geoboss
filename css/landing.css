@@ -149,3 +149,31 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 @media(prefers-reduced-motion:reduce){.site-header{transition:none}}
 /* Poptávka: text nezasahuje do postavy */
 @media(min-width:721px){.inquiry h2{font-size:clamp(1.9rem,3.2vw,3.1rem);max-width:11.5ch}.inquiry .wrap>div>p{max-width:30ch}}
+/* Poptávkový formulář jako panel */
+.inquiry{padding-block:clamp(44px,6vw,84px)}
+.inquiry .wrap{align-items:center}
+.inquiry .wrap>div{align-self:start;padding-top:clamp(0px,2.4vw,34px)}
+.inquiry-form{gap:18px 14px;padding:clamp(20px,2.6vw,34px);border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#262b40,#20253a);box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.inquiry-form label{gap:7px;font-size:.92rem}
+.inquiry-form em{font-style:normal;font-weight:400;color:var(--muted)}
+.inquiry-form input:not([type=checkbox]),.inquiry-form textarea{min-height:52px;padding:13px 16px;border-radius:14px;border-color:#4b5270;background:#171b2b;font-size:1rem;transition:border-color .2s,background .2s}
+.inquiry-form textarea{min-height:118px}
+.inquiry-form :is(input,textarea)::placeholder{color:#99a0b8;opacity:1}
+.inquiry-form input:not([type=checkbox]):hover,.inquiry-form textarea:hover{border-color:#6d7596}
+.inquiry-form input:not([type=checkbox]):focus,.inquiry-form textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent);background:#131624}
+.inquiry-form :is(input:not([type=checkbox]),textarea):user-invalid{border-color:#ff8a8f}
+.inquiry-nets{min-width:0;margin:0;padding:0;border:0}
+.inquiry-nets legend{padding:0;font-weight:600;font-size:.92rem}
+.inquiry-nets .net-chips{margin-top:10px}
+.inquiry-form .net-chip{display:inline-flex;gap:8px;min-height:44px;background:#171b2b;border-color:#4b5270}
+.net-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.inquiry-form .net-chip:has(:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,#171b2b)}
+.net-chip:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.inquiry-form .inquiry-privacy{grid-template-columns:22px minmax(0,1fr);gap:12px;cursor:pointer}
+.inquiry-privacy input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:1px solid #6d7596;border-radius:7px;background:#171b2b;cursor:pointer}
+.inquiry-privacy input:checked{background:var(--red);border-color:var(--red)}
+.inquiry-privacy input:checked::after{content:"";width:6px;height:11px;margin-top:-2px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.inquiry-form button{justify-self:stretch;min-height:56px;font-size:1.05rem}
+.inquiry-form small{text-align:center}
+@media(max-width:480px){.inquiry-form{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1100px){.inquiry{background-position:62% center}}

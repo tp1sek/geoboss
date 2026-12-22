@@ -13,10 +13,11 @@ inquiry.addEventListener('submit', event => {
   const fields = [['Jméno a příjmení', 'name'], ['Telefon', 'phone'], ['E-mail', 'email']];
   const body = fields.map(([label, key]) => [label, data.get(key).trim()])
     .filter(([, value]) => value).map(([label, value]) => label + ': ' + value)
-    .concat('', data.get('message').trim()).join('\r\n');
+    .concat(data.getAll('site').length ? 'Sítě: ' + data.getAll('site').join(', ') : [], '', data.get('message').trim()).join('\r\n');
   const link = document.createElement('a');
   link.href = inquiry.action + '?subject=' + encodeURIComponent('Poptávka GeoBoss') + '&body=' + encodeURIComponent(body);
   link.click();
+  document.querySelector('#inquiry-help').firstChild.data = 'Poptávku teď odešlete ve svém e-mailu. Pokud se neotevřel, napište nám na ';
 });
 
 // Plovoucí lišta, tlačítko nahoru, postupné zobrazení a počítadla.

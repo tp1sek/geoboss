@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.95 · 22. 12. 2026
+
+- Landing page: nový poptávkový formulář ve stylu ostatních karet, s výběrem sítí pomocí barevných štítků a nápovědou po odeslání.
+
 ## 0.1.94 · 22. 12. 2026
 
 - Landing page: horní lišta se při posouvání dolů schová a na konci stránky už nepřekrývá červený pás. Text u poptávky nezasahuje do postavy geodeta.
