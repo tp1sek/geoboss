@@ -58,7 +58,6 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .button{border-radius:999px;padding-inline:24px;transition:transform .2s,box-shadow .2s,background .2s}
 .primary{box-shadow:0 8px 24px rgba(191,32,38,.38)}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(191,32,38,.5)}
 .secondary:hover{transform:translateY(-2px)}
-.nav-link{text-decoration:none;opacity:.9}.nav-link:hover{color:var(--accent)}
 .ico{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Pruh s čísly přes okraj hero */
 .stats-wrap{position:relative;z-index:2;margin-top:-58px}
@@ -135,7 +134,7 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 @media(max-width:900px){.net-grid,.feat-grid,.aud-grid{grid-template-columns:1fr}.band{flex-direction:column;align-items:flex-start}}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats article{padding:20px 16px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}.stats article:nth-child(-n+2){border-top:0}.stats article:nth-child(even){border-left:1px solid rgba(255,255,255,.06)}.stats article:last-child{grid-column:1/-1}.stats-wrap{margin-top:-34px}}
 @media(max-width:600px){.feat-list{grid-template-columns:1fr}.feat-list li:nth-child(2){border-top:1px solid var(--line);padding-top:22px}.aud-tabs button{flex-direction:column;gap:4px;font-size:.92rem;min-height:68px}}
-@media(max-width:540px){.nav .nav-link{display:none}.site-header .nav{min-height:58px}}
+@media(max-width:540px){.site-header .nav{min-height:58px}}
 @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transition:none}.net-line{stroke-dashoffset:0;animation:none!important}.spot-pulse,.pin{animation:none}.button{transition:none}.aud-pane{animation:none!important}}
 ::selection{background:var(--red);color:#fff}
 .stats h2 span{font-variant-numeric:tabular-nums}

@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.98 · 22. 12. 2026
+
+- Landing page: z horní lišty odebrány odkazy Ukázka a Pro koho, zůstává logo a tlačítko Otevřít aplikaci.
+
 ## 0.1.97 · 22. 12. 2026
 
 - Landing page, plynulost posouvání: nadpis „Všechno podstatné o trase na jedno klepnutí“ se už neposouvá jinak než okolí, přepínač Obce / Firmy / Realitky neposkakuje, odkazy v liště nezakrývají nadpisy a obsah se při zobrazení jen prolne, bez vysouvání.
