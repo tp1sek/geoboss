@@ -1026,7 +1026,7 @@
   const parcelDelete = select('[data-parcel="delete"]');
   const parcelPins = select('#parcel-note-pins');
   const parcelPinLayer = L.layerGroup();
-  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[28,30],iconAnchor:[14,42]});
+  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[0,0]});
   let openParcelId = null;
   let parcelFileUrls = [];
 
@@ -1043,11 +1043,19 @@
         .on('click',event => { L.DomEvent.stop(event); openParcel(id,record.number,L.latLng(record.center)); })
         .addTo(parcelPinLayer);
     }
-    const visible = parcelPins.checked && map.getZoom() >= 13;
-    if (visible) parcelPinLayer.addTo(map); else parcelPinLayer.remove();
+    scaleParcelPins();
   };
-  parcelPins.onchange = renderParcelPins;
-  map.on('zoomend',renderParcelPins);
+  // Značka roste s přiblížením: v dálce tečka na parcele, u čísel parcel (od 19) špendlík nad číslem.
+  const parcelPinSizes = {16:6,17:8,18:10,19:12,20:14,21:16};
+  const scaleParcelPins = () => {
+    const zoom = map.getZoom();
+    const holder = map.getContainer();
+    holder.classList.toggle('pins-as-dots',zoom < 19);
+    holder.style.setProperty('--pin-size',(parcelPinSizes[Math.round(zoom)] ?? 5) + 'px');
+    if (parcelPins.checked && zoom >= 11) parcelPinLayer.addTo(map); else parcelPinLayer.remove();
+  };
+  parcelPins.onchange = scaleParcelPins;
+  map.on('zoomend',scaleParcelPins);
 
   const renderParcelFiles = record => {
     parcelFileUrls.forEach(URL.revokeObjectURL);

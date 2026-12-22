@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.101 · 22. 12. 2026
+
+- Mapa: značka poznámky se mění podle přiblížení. V oddálené mapě je to malá tečka na parcele, s přibližováním roste a u čísel parcel se změní ve špendlík.
+
 ## 0.1.100 · 22. 12. 2026
 
 - Mapa: menší špendlík u parcel s poznámkou, plocha pro klepnutí zůstala stejná.
