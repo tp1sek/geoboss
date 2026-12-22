@@ -96,7 +96,7 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 /* Funkce: nadpis vlevo, seznam vpravo */
 .features{border-bottom:1px solid var(--line)}
 .feat-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,96px);align-items:start}
-.feat-head{position:sticky;top:110px;display:grid;gap:28px;justify-items:start}
+.feat-head{display:grid;gap:28px;justify-items:start}
 .feat-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,3vw,44px)}
 .feat-list li{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:22px 0;border-top:1px solid var(--line)}
 .feat-list li:nth-child(-n+2){border-top:0;padding-top:4px}
@@ -115,7 +115,7 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .aud-tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .aud-pane{padding:26px 22px 20px;font-size:clamp(1.05rem,1.6vw,1.25rem);line-height:1.5;color:var(--ink)}
 .aud-pane:not([hidden]){animation:paneIn .45s cubic-bezier(.16,1,.3,1)}
-@keyframes paneIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes paneIn{from{opacity:0}}
 /* Pás s výzvou */
 .cta-band{padding-block:clamp(44px,6vw,80px);background:var(--dark)}
 .band{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:clamp(28px,4vw,48px);border-radius:26px;background:radial-gradient(120% 140% at 100% 0,#d4323a,var(--red) 55%,#8f141b);box-shadow:0 26px 50px rgba(191,32,38,.3)}
@@ -126,17 +126,17 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .button:hover .arr{transform:translateX(4px)}
 
 /* Postupné zobrazení */
-.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-.js .reveal.in{opacity:1;transform:none}
+.js .reveal{opacity:0;transition:opacity .6s ease}
+.js .reveal.in{opacity:1}
 /* Zpět nahoru */
 .to-top{position:fixed;right:20px;bottom:20px;z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(191,32,38,.45);opacity:0;pointer-events:none;transform:translateY(12px);transition:.3s}
 .to-top.show{opacity:1;pointer-events:auto;transform:none}.to-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1060px){.stats{grid-template-columns:repeat(3,1fr)}.stats article:nth-child(4){border-left:0}.stats article:nth-child(n+4){border-top:1px solid rgba(255,255,255,.06)}}
-@media(max-width:900px){.net-grid,.feat-grid,.aud-grid{grid-template-columns:1fr}.feat-head{position:static}.band{flex-direction:column;align-items:flex-start}}
+@media(max-width:900px){.net-grid,.feat-grid,.aud-grid{grid-template-columns:1fr}.band{flex-direction:column;align-items:flex-start}}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats article{padding:20px 16px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}.stats article:nth-child(-n+2){border-top:0}.stats article:nth-child(even){border-left:1px solid rgba(255,255,255,.06)}.stats article:last-child{grid-column:1/-1}.stats-wrap{margin-top:-34px}}
 @media(max-width:600px){.feat-list{grid-template-columns:1fr}.feat-list li:nth-child(2){border-top:1px solid var(--line);padding-top:22px}.aud-tabs button{flex-direction:column;gap:4px;font-size:.92rem;min-height:68px}}
 @media(max-width:540px){.nav .nav-link{display:none}.site-header .nav{min-height:58px}}
-@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.net-line{stroke-dashoffset:0;animation:none!important}.spot-pulse,.pin{animation:none}.button{transition:none}.aud-pane{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transition:none}.net-line{stroke-dashoffset:0;animation:none!important}.spot-pulse,.pin{animation:none}.button{transition:none}.aud-pane{animation:none!important}}
 ::selection{background:var(--red);color:#fff}
 .stats h2 span{font-variant-numeric:tabular-nums}
 /* Mobil: mapka hned pod nadpisem, výběr sítí pod ní */
@@ -176,3 +176,8 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .inquiry-form small{text-align:center}
 @media(max-width:480px){.inquiry-form{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1100px){.inquiry{background-position:62% center}}
+/* Přepínač má výšku podle nejdelšího textu, stránka při přepnutí neposkočí */
+.aud{display:grid}.aud-tabs{grid-row:1;grid-column:1}.aud-pane{grid-row:2;grid-column:1}
+.aud-pane[hidden]{display:block;visibility:hidden}
+/* Odkazy v liště: nadpis zůstane vidět pod lištou */
+#site,#postup,#funkce{scroll-margin-top:calc(106px - clamp(42px,6vw,82px))}
