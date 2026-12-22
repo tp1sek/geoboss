@@ -54,6 +54,69 @@ footer .wrap{padding-block:20px;display:flex;justify-content:space-between;align
 h1,h2,h3,.brand{font-family:'DM Sans',system-ui,sans-serif}
 .brand.geoboss-logo{font-family:'Inter',system-ui,sans-serif;letter-spacing:-.035em;font-size:1.6rem}
 
-.features{border-top:1px solid var(--line)}.feature-list li{list-style:none}
-@media(max-width:860px){.feature-list{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:540px){.feature-list{grid-template-columns:1fr}.nav .nav-link{display:none}}
+/* ===== Vzhled inspirovaný elpe.cz ===== */
+/* Plovoucí lišta */
+.site-header{position:sticky;top:0;z-index:50;border:0;background:transparent;padding-top:10px;transition:padding .3s}
+.site-header .nav{min-height:66px;padding-inline:clamp(14px,2vw,22px);border:1px solid transparent;border-radius:999px;transition:background .3s,border-color .3s,box-shadow .3s}
+.site-header.scrolled .nav{background:rgba(25,30,48,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.08);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+body{margin-top:0}.site-header{margin-bottom:-86px}
+.hero{padding-top:86px}
+.button{border-radius:999px;padding-inline:24px;transition:transform .2s,box-shadow .2s,background .2s}
+.primary{box-shadow:0 8px 24px rgba(191,32,38,.38)}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(191,32,38,.5)}
+.secondary:hover{transform:translateY(-2px)}
+.nav-link{text-decoration:none;opacity:.9}.nav-link:hover{color:var(--accent)}
+.ico{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Pruh s čísly přes okraj hero */
+.stats-wrap{position:relative;z-index:2;margin-top:-58px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(180deg,#262b40,#20253a);border:1px solid rgba(255,255,255,.07);border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.35);overflow:hidden}
+.stats article{padding:26px 24px;border-left:1px solid rgba(255,255,255,.06)}.stats article:first-child{border-left:0}
+.stats h2{margin-top:12px;font-size:1.3rem;letter-spacing:-.02em;line-height:1.15}
+.stats p{margin-top:6px;font-size:.88rem;color:var(--muted)}
+/* Interaktivní mapa sítí */
+.networks{border-bottom:1px solid var(--line)}
+.net-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center}
+.net-copy>p:not(.kicker){margin-top:16px;color:var(--muted);max-width:44ch}
+.net-chips{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.net-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .9rem 'Inter',sans-serif;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.net-chip .dot{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.net-chip:hover,.net-chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface));transform:translateY(-1px)}
+.net-tip{min-height:1.6em;margin:16px 0 22px!important;color:var(--ink)!important;font-weight:600}
+.net-figure{margin:0}.net-figure svg{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.net-figure figcaption{margin-top:10px;font-size:.82rem;color:var(--muted)}
+.road{fill:none;stroke:#2b3250;stroke-width:26}
+.parcel{fill:rgba(255,255,255,.025);stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-dasharray:5 4}
+.parcel.noted{fill:rgba(255,212,59,.35);stroke:#f5b800;stroke-dasharray:none;stroke-width:2.5}
+.net-line{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;transition:opacity .25s,stroke-width .25s;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 60%,transparent))}
+.net-figure.in .net-line{animation:draw 2.2s ease forwards}
+.net-figure.in .net-line:nth-of-type(2){animation-delay:.2s}.net-figure.in .net-line:nth-of-type(3){animation-delay:.4s}
+.net-figure.in .net-line:nth-of-type(4){animation-delay:.6s}.net-figure.in .net-line:nth-of-type(5){animation-delay:.8s}.net-figure.in .net-line:nth-of-type(6){animation-delay:1s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.net-figure.focus .net-line{opacity:.18}.net-figure.focus .net-line.on{opacity:1;stroke-width:9}
+.net-figure.focus .spot{opacity:.35}.net-figure.focus .spot.on{opacity:1}
+.spot{cursor:pointer;outline:none;transition:opacity .25s}
+.spot-dot{fill:#ff2a36;stroke:#fff;stroke-width:2.5}
+.spot-pulse{fill:rgba(255,42,54,.35);transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+.spot:hover .spot-dot,.spot:focus-visible .spot-dot,.spot.on .spot-dot{r:9}
+@keyframes pulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.pin{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -6px}}
+/* Karty funkcí */
+.features{border-bottom:1px solid var(--line)}
+.feature-list{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;padding:26px 24px 24px;border-radius:20px;background:var(--surface);border:1px solid rgba(255,255,255,.06);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card::after{content:"↗";position:absolute;top:20px;right:22px;color:var(--accent);font-weight:700;opacity:0;transform:translate(-6px,6px);transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,85,92,.45);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card:hover::after{opacity:1;transform:none}
+.card h3{margin:14px 0 6px;font-size:1.2rem}.card p{color:var(--muted)}
+.steps li{transition:border-color .3s}.steps li:hover{border-top-color:var(--accent)}
+/* Postupné zobrazení */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.feature-list .card:nth-child(3n+2){transition-delay:.08s}.feature-list .card:nth-child(3n){transition-delay:.16s}
+/* Zpět nahoru */
+.to-top{position:fixed;right:20px;bottom:20px;z-index:40;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(191,32,38,.45);opacity:0;pointer-events:none;transform:translateY(12px);transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}.to-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1060px){.stats{grid-template-columns:repeat(3,1fr)}.stats article:nth-child(4){border-left:0}.stats article:nth-child(n+4){border-top:1px solid rgba(255,255,255,.06)}}
+@media(max-width:900px){.net-grid{grid-template-columns:1fr}.feature-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats article{padding:20px 16px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}.stats article:nth-child(-n+2){border-top:0}.stats article:nth-child(even){border-left:1px solid rgba(255,255,255,.06)}.stats article:last-child{grid-column:1/-1}.stats-wrap{margin-top:-34px}}
+@media(max-width:540px){.feature-list{grid-template-columns:1fr}.nav .nav-link{display:none}.site-header .nav{min-height:58px}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.net-line{stroke-dashoffset:0;animation:none!important}.spot-pulse,.pin{animation:none}.card,.button{transition:none}}

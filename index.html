@@ -34,9 +34,9 @@
 <link rel="stylesheet" href="/css/logo.css">
 </head>
 <body>
-<header><div class="wrap nav">
+<header class="site-header"><div class="wrap nav">
 <a class="brand geoboss-logo" href="/" aria-label="GeoBoss" data-ui="LND-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#ff555c" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
-<nav aria-label="Hlavní navigace"><a class="nav-link" href="#postup" data-ui="LND-02">Jak to funguje</a><a class="nav-link" href="#funkce" data-ui="LND-03">Co umí</a><a class="button primary" href="/mapa.html" data-ui="LND-04">Otevřít aplikaci</a></nav>
+<nav aria-label="Hlavní navigace"><a class="nav-link" href="#postup" data-ui="LND-02">Jak to funguje</a><a class="nav-link" href="#site" data-ui="LND-03">Ukázka</a><a class="button primary" href="/mapa.html" data-ui="LND-04">Otevřít aplikaci</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-copy">
@@ -47,25 +47,46 @@
 </div>
 <picture class="hero-picture"><source media="(max-width: 615px)" srcset="/img/landing-vesnice-mobil.webp"><img class="hero-photo" src="/img/landing-vesnice.webp" width="1774" height="887" alt="Ilustrační pohled na českou vesnici s kostelem a venkovskými domy" fetchpriority="high"></picture>
 </section>
+<section class="stats-wrap" aria-label="GeoBoss v číslech"><div class="wrap"><div class="stats reveal">
+<article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg><h2><span data-count="8">8</span> typů sítí</h2><p>elektřina, plyn, voda, kanalizace, optika a další</p></article>
+<article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13M15 6.5v13"/></svg><h2><span data-count="3">3</span> mapové podklady</h2><p>ortofoto, topografická mapa a katastr</p></article>
+<article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l4.2.9a2 2 0 0 1 1.6 2.2l-.6 4.6a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-1.6-.8L5.4 15a1.4 1.4 0 0 1 2.1-1.9L9 14.5"/><path d="M5.6 7.5a4.5 4.5 0 0 1 8.8 0" opacity=".55"/></svg><h2><span data-count="1">1</span> klepnutí</h2><p>a vidíte hloubku i průběh trasy</p></article>
+<article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><h2>Mobil i počítač</h2><p>bez instalace, přímo v prohlížeči</p></article>
+<article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></svg><h2>Data ČÚZK</h2><p>oficiální mapy a hranice parcel</p></article>
+</div></div></section>
 <section class="section" id="postup"><div class="wrap">
 <p class="kicker">Jak to funguje</p>
 <h2 data-ui="LND-08">Ze zaměření rovnou do mapy</h2>
-<ol class="steps">
+<ol class="steps reveal">
 <li><p class="step-label">1 · Geodet</p><h3>Zaměří trasu</h3><p>Naměřené body s hloubkou přenese do GeoBossu přímo z měření.</p></li>
 <li><p class="step-label">2 · Mapa</p><h3>Vše je na jednom místě</h3><p>Trasa je na leteckém snímku, topografické i katastrální mapě, s hloubkou a informacemi z výkresu.</p></li>
 <li><p class="step-label">3 · Vy</p><h3>Máte přehled</h3><p>Obec nebo firma otevře svou zakázku kdykoli z počítače i mobilu. Před výkopem víte, kde a jak hluboko sítě vedou.</p></li>
 </ol>
 </div></section>
+<section class="section networks" id="site"><div class="wrap net-grid">
+<div class="net-copy reveal"><p class="kicker">Interaktivní ukázka</p><h2 data-ui="LND-12">Každá síť má svou barvu</h2>
+<p>Najeďte na síť nebo klepněte na červený bod. Přesně tak v GeoBossu zjistíte, co pod zemí vede a jak hluboko.</p>
+<ul class="net-chips"><li><button type="button" class="net-chip" data-net="Elektro" style="--c:#e0313c"><span class="dot"></span>Elektřina</button></li><li><button type="button" class="net-chip" data-net="Plyn" style="--c:#e6b300"><span class="dot"></span>Plyn</button></li><li><button type="button" class="net-chip" data-net="Vodovod" style="--c:#3b8ff0"><span class="dot"></span>Vodovod</button></li><li><button type="button" class="net-chip" data-net="Optika" style="--c:#a768d0"><span class="dot"></span>Optika</button></li><li><button type="button" class="net-chip" data-net="Kanalizace" style="--c:#a87444"><span class="dot"></span>Kanalizace</button></li><li><button type="button" class="net-chip" data-net="Chranicka" style="--c:#1fa39d"><span class="dot"></span>Chráničky</button></li></ul>
+<p class="net-tip" aria-live="polite">Vyberte síť nebo bod v mapě.</p>
+<a class="button primary" href="/mapa.html">Otevřít skutečnou mapu <span aria-hidden="true">&nbsp;→</span></a></div>
+<figure class="net-figure reveal"><svg viewBox="0 0 840 480" role="img" aria-label="Ilustrační mapa s barevnými trasami inženýrských sítí">
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs>
+<rect width="840" height="480" rx="22" fill="#1c2236"/><rect width="840" height="480" rx="22" fill="url(#grid)"/>
+<path class="road" d="M0 205H840M0 330H840M420 0V480"/>
+<path class="parcel" d="M60 80h120v110H60Z"/><path class="parcel" d="M200 70h160v100H200Z"/><path class="parcel noted" d="M380 80h120v90H380Z"/><path class="parcel" d="M520 70h180v110H520Z"/><path class="parcel" d="M60 370h140v90H60Z"/><path class="parcel" d="M230 380h150v80H230Z"/><path class="parcel" d="M400 370h130v90H400Z"/><path class="parcel noted" d="M560 380h190v80H560Z"/><path class="net-line" data-net="Elektro" d="M40 250 C140 240 200 200 300 205 S470 250 560 230 S720 170 800 180" style="--c:#e0313c"/><path class="net-line" data-net="Plyn" d="M40 300 C160 300 230 280 330 290 S520 330 620 300 S740 270 800 280" style="--c:#e6b300"/><path class="net-line" data-net="Vodovod" d="M40 340 C150 330 240 350 360 340 S540 300 640 330 S760 360 800 350" style="--c:#3b8ff0"/><path class="net-line" data-net="Optika" d="M120 60 C150 140 170 220 210 300 S260 400 270 440" style="--c:#a768d0"/><path class="net-line" data-net="Kanalizace" d="M620 40 C600 120 610 200 590 280 S560 380 570 440" style="--c:#a87444"/><path class="net-line" data-net="Chranicka" d="M440 60 C450 140 430 220 450 300 S470 400 460 440" style="--c:#1fa39d"/><g class="spot" data-net="Elektro" transform="translate(300 205)" tabindex="0" role="button" aria-label="Kabel NN · hloubka 0,8 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g><g class="spot" data-net="Plyn" transform="translate(620 300)" tabindex="0" role="button" aria-label="Plynovod · hloubka 1,0 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g><g class="spot" data-net="Vodovod" transform="translate(360 340)" tabindex="0" role="button" aria-label="Vodovod · hloubka 1,4 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g><g class="spot" data-net="Optika" transform="translate(210 300)" tabindex="0" role="button" aria-label="Optika · hloubka 0,6 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g><g class="spot" data-net="Kanalizace" transform="translate(590 280)" tabindex="0" role="button" aria-label="Kanalizace · hloubka 2,1 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g><g class="spot" data-net="Chranicka" transform="translate(450 150)" tabindex="0" role="button" aria-label="Chránička · hloubka 0,9 m"><circle class="spot-pulse" r="16"/><circle class="spot-dot" r="7"/></g>
+<g class="pin" transform="translate(735 110)"><path d="M0 34C-6 27-18 15-18 3C-18-8-10-16 0-16S18-8 18 3C18 15 6 27 0 34Z" fill="#ff555c"/><circle cy="2" r="6.5" fill="#1c2236"/></g>
+</svg><figcaption>Ilustrace. Parcely s poznámkou jsou zvýrazněné žlutě, stejně jako v aplikaci.</figcaption></figure>
+</div></section>
 <section class="section features" id="funkce"><div class="wrap">
 <p class="kicker">Co v GeoBossu najdete</p>
 <h2 data-ui="LND-11">Všechno podstatné o trase na jedno klepnutí</h2>
-<ul class="steps feature-list">
-<li><h3>Hloubka a průběh trasy</h3><p>Klepnete na trasu v mapě a hned vidíte, kudy vede, jak je hluboko a co o ní říká výkres.</p></li>
-<li><h3>Fotky z terénu</h3><p>K trase přidáte fotku přímo z mobilu, třeba z otevřeného výkopu.</p></li>
-<li><h3>Poznámky k parcelám</h3><p>Ke každé parcele si zapíšete poznámku nebo přidáte fotku. Parcely s poznámkou jsou v mapě zvýrazněné žlutě.</p></li>
-<li><h3>Oznámení</h3><p>Dozvíte se o plánovaném výkopu, novém zaměření nebo potvrzeném vytyčení.</p></li>
-<li><h3>Sdílení jedním odkazem</h3><p>Kolegovi nebo stavbě pošlete odkaz, který otevře mapu přesně na daném místě.</p></li>
-<li><h3>Vyhledávání</h3><p>Najdete adresu, obec i firmu podle názvu nebo IČO.</p></li>
+<ul class="feature-list">
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18"/><path d="M6 7v3M10 7v3M14 7v3M18 7v3" opacity=".55"/><path d="M12 11v8m-3-3 3 3 3-3"/></svg><h3>Hloubka a průběh trasy</h3><p>Klepnete na trasu v mapě a hned vidíte, kudy vede, jak je hluboko a co o ní říká výkres.</p></li>
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4V8Z"/><circle cx="12" cy="13.3" r="3.4"/></svg><h3>Fotky z terénu</h3><p>K trase přidáte fotku přímo z mobilu, třeba z otevřeného výkopu.</p></li>
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9l7 5v9H4V5Z"/><path d="M13 5v5h7"/><path d="M8 13h6M8 16h4" opacity=".55"/></svg><h3>Poznámky k parcelám</h3><p>Ke každé parcele si zapíšete poznámku nebo přidáte fotku. Parcely s poznámkou jsou v mapě zvýrazněné žlutě.</p></li>
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><h3>Oznámení</h3><p>Dozvíte se o plánovaném výkopu, novém zaměření nebo potvrzeném vytyčení.</p></li>
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/></svg><h3>Sdílení jedním odkazem</h3><p>Kolegovi nebo stavbě pošlete odkaz, který otevře mapu přesně na daném místě.</p></li>
+<li class="card reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><h3>Vyhledávání</h3><p>Najdete adresu, obec i firmu podle názvu nebo IČO.</p></li>
 </ul>
 </div></section>
 <section class="section pilot" id="pilot"><div class="wrap">
@@ -88,6 +109,7 @@
 </div></section>
 </main>
 <footer><div class="wrap"><span>GeoBoss · verze <strong data-app-version>0.1.89</strong></span><button type="button" class="button secondary ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></div></footer>
+<button class="to-top" type="button" aria-label="Zpět nahoru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
 <script src="/js/landing.js"></script>
 <script src="/js/dev-tools.js"></script>
 
