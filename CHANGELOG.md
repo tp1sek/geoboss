@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.99 · 22. 12. 2026
+
+- Landing page: logo ELPE vedle loga GeoBoss, nová sekce „Za GeoBossem stojí ELPE“ s postupem od projektu po mapu a zmínka v patičce.
+
 ## 0.1.98 · 22. 12. 2026
 
 - Landing page: z horní lišty odebrány odkazy Ukázka a Pro koho, zůstává logo a tlačítko Otevřít aplikaci.
