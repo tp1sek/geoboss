@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="GeoBoss">
 <meta property="og:url" content="https://geoboss-elpe-preview.vercel.app/">
 <meta property="og:title" content="GeoBoss | Evidence inženýrských sítí">
-<meta property="og:description" content="Od geodetického zaměření k přehledné mapě zakázky. Společný přehled o trasách sítí a jejich hloubce pro geodety, obce a firmy.">
+<meta property="og:description" content="Zaměřené trasy kabelů, vodovodů a dalších sítí přímo na mapě, s hloubkou, fotkami a poznámkami. Pro obce, firmy i geodety.">
 <meta property="og:image" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v2.jpg">
 <meta property="og:image:secure_url" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v2.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,9 +25,9 @@
 <meta property="og:image:alt" content="GeoBoss – mapová evidence inženýrských sítí">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="GeoBoss | Evidence inženýrských sítí">
-<meta name="twitter:description" content="Od geodetického zaměření k přehledné mapě zakázky. Společný přehled o trasách sítí a jejich hloubce pro geodety, obce a firmy.">
+<meta name="twitter:description" content="Zaměřené trasy kabelů, vodovodů a dalších sítí přímo na mapě, s hloubkou, fotkami a poznámkami. Pro obce, firmy i geodety.">
 <meta name="twitter:image" content="https://geoboss-elpe-preview.vercel.app/img/geoboss-social-v2.jpg">
-<meta name="description" content="GeoBoss spojuje zaměření geodeta a mapový přehled pro obce a firmy.">
+<meta name="description" content="Zaměřené trasy kabelů, vodovodů a dalších sítí přímo na mapě, s hloubkou, fotkami a poznámkami. Pro obce, firmy i geodety.">
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/landing.css">
 <link rel="stylesheet" href="/css/dev-tools.css">
@@ -36,34 +36,46 @@
 <body>
 <header><div class="wrap nav">
 <a class="brand geoboss-logo" href="/" aria-label="GeoBoss" data-ui="LND-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#ff555c" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
-<nav aria-label="Hlavní navigace"><a href="#postup" data-ui="LND-02">Jak funguje</a><a class="button primary" href="/mapa.html" data-ui="LND-04">Otevřít aplikaci</a></nav>
+<nav aria-label="Hlavní navigace"><a class="nav-link" href="#postup" data-ui="LND-02">Jak to funguje</a><a class="nav-link" href="#funkce" data-ui="LND-03">Co umí</a><a class="button primary" href="/mapa.html" data-ui="LND-04">Otevřít aplikaci</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-copy">
 <p class="kicker">Mapová evidence inženýrských sítí</p>
-<h1 data-ui="LND-05">Máte své sítě <strong>pod kontrolou?</strong></h1>
-<p class="lead">Od geodetického zaměření k mapě zakázky. GeoBoss dává geodetům, obcím a firmám společný přehled o trasách a jejich hloubce.</p>
-<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-06">Vyzkoušet pilot</a><a class="button secondary" href="#postup" data-ui="LND-07">Jak to funguje</a></div>
+<h1 data-ui="LND-05">Víte přesně, <strong>kudy vedou vaše sítě?</strong></h1>
+<p class="lead">GeoBoss ukáže zaměřené trasy kabelů, vodovodů a dalších sítí přímo na mapě, i s hloubkou, fotkami a poznámkami. Pro obce, firmy i geodety na jednom místě.</p>
+<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-06">Prohlédnout ukázku</a><a class="button secondary" href="#postup" data-ui="LND-07">Jak to funguje</a></div>
 </div>
 <picture class="hero-picture"><source media="(max-width: 615px)" srcset="/img/landing-vesnice-mobil.webp"><img class="hero-photo" src="/img/landing-vesnice.webp" width="1774" height="887" alt="Ilustrační pohled na českou vesnici s kostelem a venkovskými domy" fetchpriority="high"></picture>
 </section>
 <section class="section" id="postup"><div class="wrap">
-<p class="kicker">Práce se zakázkou</p>
-<h2 data-ui="LND-08">Od zaměření k přehledu pro zákazníka</h2>
+<p class="kicker">Jak to funguje</p>
+<h2 data-ui="LND-08">Ze zaměření rovnou do mapy</h2>
 <ol class="steps">
-<li><p class="step-label">Geodet</p><h3>Vloží zaměřené body</h3><p>Načte CSV nebo zadá naměřené souřadnice ve WGS 84 a hloubku v centimetrech.</p></li>
-<li><p class="step-label">Evidence</p><h3>Zkontroluje trasu</h3><p>Stejnou trasu si zobrazí na topografické mapě i ortofotu a ověří údaje v detailu.</p></li>
-<li><p class="step-label">Zákazník</p><h3>Prohlédne si svou zakázku</h3><p>V pilotu má obec nebo firma náhled na přiřazenou zakázku. Geodet má přehled o obou.</p></li>
+<li><p class="step-label">1 · Geodet</p><h3>Zaměří trasu</h3><p>Naměřené body s hloubkou přenese do GeoBossu přímo z měření.</p></li>
+<li><p class="step-label">2 · Mapa</p><h3>Vše je na jednom místě</h3><p>Trasa je na leteckém snímku, topografické i katastrální mapě, s hloubkou a informacemi z výkresu.</p></li>
+<li><p class="step-label">3 · Vy</p><h3>Máte přehled</h3><p>Obec nebo firma otevře svou zakázku kdykoli z počítače i mobilu. Před výkopem víte, kde a jak hluboko sítě vedou.</p></li>
 </ol>
 </div></section>
+<section class="section features" id="funkce"><div class="wrap">
+<p class="kicker">Co v GeoBossu najdete</p>
+<h2 data-ui="LND-11">Všechno podstatné o trase na jedno klepnutí</h2>
+<ul class="steps feature-list">
+<li><h3>Hloubka a průběh trasy</h3><p>Klepnete na trasu v mapě a hned vidíte, kudy vede, jak je hluboko a co o ní říká výkres.</p></li>
+<li><h3>Fotky z terénu</h3><p>K trase přidáte fotku přímo z mobilu, třeba z otevřeného výkopu.</p></li>
+<li><h3>Poznámky k parcelám</h3><p>Ke každé parcele si zapíšete poznámku nebo přidáte fotku. Parcely s poznámkou jsou v mapě zvýrazněné žlutě.</p></li>
+<li><h3>Oznámení</h3><p>Dozvíte se o plánovaném výkopu, novém zaměření nebo potvrzeném vytyčení.</p></li>
+<li><h3>Sdílení jedním odkazem</h3><p>Kolegovi nebo stavbě pošlete odkaz, který otevře mapu přesně na daném místě.</p></li>
+<li><h3>Vyhledávání</h3><p>Najdete adresu, obec i firmu podle názvu nebo IČO.</p></li>
+</ul>
+</div></section>
 <section class="section pilot" id="pilot"><div class="wrap">
-<p class="kicker">Veřejný pilot</p>
-<h2 data-ui="LND-09">Podívejte se na GeoBoss v praxi.</h2>
-<p>Prohlédněte si zakázky jako zákazník, nebo se přihlaste ukázkovým účtem geodeta a zkuste přidat trasu. Pilot simuluje přístup podle zakázky.</p>
-<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-10">Otevřít pilot</a></div>
+<p class="kicker">Ukázka zdarma</p>
+<h2 data-ui="LND-09">Vyzkoušejte si GeoBoss na skutečných datech</h2>
+<p>Projděte si ukázkové zakázky jako zákazník. Nebo se přihlaste jako geodet a zkuste přidat vlastní trasu. Bez registrace.</p>
+<div class="actions"><a class="button primary" href="/mapa.html" data-ui="LND-10">Otevřít ukázku</a></div>
 </div></section>
 <section class="section inquiry" id="poptavka" aria-labelledby="inquiry-title"><div class="wrap">
-<div><h2 id="inquiry-title" data-ui="LND-13">Poptávka</h2><p>Napište nám, jaké sítě nebo území potřebujete evidovat.</p></div>
+<div><h2 id="inquiry-title" data-ui="LND-13">Chcete mít své sítě v mapě?</h2><p>Napište, o jaké území a sítě jde. Ozveme se s návrhem řešení.</p></div>
 <form class="inquiry-form" id="inquiry-form" method="post" action="mailto:info@geoboss.cz" enctype="text/plain" aria-describedby="inquiry-help">
 <label data-ui="LND-14">Jméno a příjmení <input name="name" autocomplete="name" placeholder="Jan Novák" maxlength="100" required></label>
 <label data-ui="LND-20">Telefon <input type="tel" name="phone" autocomplete="tel" placeholder="+420" maxlength="40"></label>

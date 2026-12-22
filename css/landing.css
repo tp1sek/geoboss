@@ -53,3 +53,7 @@ footer .wrap{padding-block:20px;display:flex;justify-content:space-between;align
 /* Nadpisy a logo zůstávají v DM Sans, běžný text je v Inter. */
 h1,h2,h3,.brand{font-family:'DM Sans',system-ui,sans-serif}
 .brand.geoboss-logo{font-family:'Inter',system-ui,sans-serif;letter-spacing:-.035em;font-size:1.6rem}
+
+.features{border-top:1px solid var(--line)}.feature-list li{list-style:none}
+@media(max-width:860px){.feature-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.feature-list{grid-template-columns:1fr}.nav .nav-link{display:none}}
