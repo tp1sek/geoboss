@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.93 · 22. 12. 2026
+
+- Landing page: v přepínači Pro koho je GeoBoss jsou místo Geodetů Realitky s popisem, jak mapa sítí usnadní prodej.
+
 ## 0.1.92 · 22. 12. 2026
 
 - Landing page má novou strukturu: ukázka sítí hned pod úvodem, funkce jako přehledný seznam, přepínač Obce / Firmy / Geodeti a červený pás s výzvou k vyzkoušení. Na mobilu je mapka nad výběrem sítí.
