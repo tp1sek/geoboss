@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.90 · 22. 12. 2026
+
+- Nová landing page inspirovaná elpe.cz: nové texty, plovoucí lišta, pruh s čísly a ikonami, interaktivní ukázka sítí s pulzujícími body, karty funkcí s ikonami, postupné zobrazování a tlačítko Zpět nahoru.
+
 ## 0.1.89 · 22. 12. 2026
 
 - Nová stránka Mapa aplikace (/mapa-aplikace.html): přehled stránek, tlačítek horní lišty, ovládání v mapě, oken, rolí, typických postupů a dat. Odkaz je v patičce vedle Historie verzí.
