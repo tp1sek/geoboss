@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.94 · 22. 12. 2026
+
+- Landing page: horní lišta se při posouvání dolů schová a na konci stránky už nepřekrývá červený pás. Text u poptávky nezasahuje do postavy geodeta.
+
 ## 0.1.93 · 22. 12. 2026
 
 - Landing page: v přepínači Pro koho je GeoBoss jsou místo Geodetů Realitky s popisem, jak mapa sítí usnadní prodej.
