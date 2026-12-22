@@ -23,16 +23,8 @@ inquiry.addEventListener('submit', event => {
 // Plovoucí lišta, tlačítko nahoru, postupné zobrazení a počítadla.
 const header = document.querySelector('.site-header');
 const toTop = document.querySelector('.to-top');
-const endBand = document.querySelector('.cta-band');
-let lastY = scrollY;
 const onScroll = () => {
   header?.classList.toggle('scrolled', scrollY > 30);
-  // Lišta se při posunu dolů schová, nahoru vrátí; na konci stránky zůstává schovaná.
-  const atEnd = endBand && endBand.getBoundingClientRect().top < 110;
-  if (atEnd) header?.classList.add('away');
-  else if (scrollY < 200) header?.classList.remove('away');
-  else if (Math.abs(scrollY - lastY) > 6) header?.classList.toggle('away', scrollY > lastY);
-  if (Math.abs(scrollY - lastY) > 6) lastY = scrollY;
   toTop?.classList.toggle('show', scrollY > 700);
 };
 addEventListener('scroll', onScroll, {passive: true});

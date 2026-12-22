@@ -143,10 +143,9 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .audience-sec{padding-bottom:0}
 @media(max-width:900px){.net-grid{gap:0}.net-copy{display:contents}.net-copy>*{order:2;justify-self:start}.net-copy>h2,.net-copy>h2+p{order:0}.net-figure{order:1;margin-top:22px}}
 @media(max-width:600px){.hero-copy{padding-bottom:64px}}
-/* Schování lišty při posunu dolů */
-.site-header{transition:padding .3s,transform .4s cubic-bezier(.16,1,.3,1),visibility .4s;pointer-events:none}.site-header .nav{pointer-events:auto}
-.site-header.away:not(:focus-within){transform:translateY(-190%)}
-@media(prefers-reduced-motion:reduce){.site-header{transition:none}}
+/* Lišta drží nahoře jen v .bar-zone, takže se zastaví těsně nad červeným pásem */
+.site-header{pointer-events:none}.site-header .nav{pointer-events:auto}
+.cta-band{padding-top:104px}
 /* Poptávka: text nezasahuje do postavy */
 @media(min-width:721px){.inquiry h2{font-size:clamp(1.9rem,3.2vw,3.1rem);max-width:11.5ch}.inquiry .wrap>div>p{max-width:30ch}}
 /* Poptávkový formulář jako panel */

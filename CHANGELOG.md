@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.96 · 22. 12. 2026
+
+- Landing page: horní lišta je při posouvání stále vidět a zastaví se těsně nad pásem „Vyzkoušejte si GeoBoss na skutečných datech“.
+
 ## 0.1.95 · 22. 12. 2026
 
 - Landing page: nový poptávkový formulář ve stylu ostatních karet, s výběrem sítí pomocí barevných štítků a nápovědou po odeslání.
