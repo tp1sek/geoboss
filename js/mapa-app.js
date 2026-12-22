@@ -986,6 +986,7 @@
         messages.push('Pro zobrazení všech parcel v oblasti mapu více přibližte.');
       }
     });
+    scaleParcelPins();
     boundaryStatus.textContent = messages.join(' ');
     boundaryStatus.hidden = !boundaryStatus.textContent;
   };
@@ -1039,20 +1040,25 @@
     for (const [id,record] of Object.entries(parcelNotes)) {
       if (!hasParcelNote(id) || !Array.isArray(record.center)) continue;
       const parts = [record.note?.trim() ? 'poznámka' : '',record.attachments?.length ? 'fotky: ' + record.attachments.length : ''].filter(Boolean);
-      L.marker(record.center,{icon:parcelPinIcon,title:'Parcela ' + record.number + ' (' + parts.join(', ') + ')',keyboard:true,riseOnHover:true})
+      const marker = L.marker(record.center,{icon:parcelPinIcon,title:'Parcela ' + record.number + ' (' + parts.join(', ') + ')',keyboard:true,riseOnHover:true})
         .on('click',event => { L.DomEvent.stop(event); openParcel(id,record.number,L.latLng(record.center)); })
         .addTo(parcelPinLayer);
+      marker.parcelId = id;
     }
     scaleParcelPins();
   };
-  // Značka roste s přiblížením: v dálce tečka na parcele, u čísel parcel (od 19) špendlík nad číslem.
-  const parcelPinSizes = {16:6,17:8,18:10,19:12,20:14,21:16};
+  // Značka je tečka, která s přiblížením mírně roste. Jakmile je vidět číslo parcely, tečka je součástí žlutého štítku.
+  const parcelPinSizes = {17:6,18:7,19:8,20:9,21:10};
   const scaleParcelPins = () => {
     const zoom = map.getZoom();
     const holder = map.getContainer();
-    holder.classList.toggle('pins-as-dots',zoom < 19);
+    holder.classList.toggle('pins-off',!parcelPins.checked);
     holder.style.setProperty('--pin-size',(parcelPinSizes[Math.round(zoom)] ?? 5) + 'px');
-    if (parcelPins.checked && zoom >= 11) parcelPinLayer.addTo(map); else parcelPinLayer.remove();
+    if (!parcelPins.checked || zoom < 11) { parcelPinLayer.remove(); return; }
+    parcelPinLayer.addTo(map);
+    const labelled = new Set();
+    if (zoom >= 19) boundaryTypes.find(type => type.id === 5)?.layer?.eachLayer(layer => labelled.add(String(layer.feature.properties?.id)));
+    parcelPinLayer.eachLayer(marker => { const element = marker.getElement(); if (element) element.hidden = labelled.has(marker.parcelId); });
   };
   parcelPins.onchange = scaleParcelPins;
   map.on('zoomend',scaleParcelPins);

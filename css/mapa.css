@@ -181,7 +181,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .route-files a{color:inherit}
 #geoboss-app .measurement-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
 #geoboss-app .parcel-number{padding:1px 3px;border:0;background:#fff;color:#222;box-shadow:none;font-size:11px;font-weight:650}
-#geoboss-app #live-map:not(.show-parcel-numbers) .leaflet-parcelLabels-pane{display:none}
+#geoboss-app #live-map:not(.show-parcel-numbers) .leaflet-parcelLabels-pane{visibility:hidden}
 #geoboss-app #live-map .route-hit,#geoboss-app #live-map .protection-boundary{cursor:pointer;pointer-events:stroke}
 #geoboss-app #live-map.measuring,#geoboss-app #live-map.measuring .route-hit{cursor:crosshair}
 #geoboss-app #live-map.measuring .route-hit{pointer-events:none}
@@ -340,14 +340,12 @@ main{max-width:1200px;margin-inline:auto}
 @media (max-width:615px){#geoboss-app .app-nav{grid-template-columns:repeat(8,1fr)}#geoboss-app .nav-badge{top:2px}}
 /* Poznámky k parcelám */
 #geoboss-app .parcel-note-pin{outline:none}
-#geoboss-app .parcel-note-pin span{position:absolute;left:0;bottom:12px;width:var(--pin-size,16px);height:calc(var(--pin-size,16px) * 1.25);transform:translateX(-50%);background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 19C5.5 16 1.2 12 1.2 7.8a6.8 6.8 0 0 1 13.6 0C14.8 12 10.5 16 8 19z' fill='%23ff555c' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='7.8' r='2.2' fill='%23fff'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 2px #10152466);cursor:pointer;transition:width .2s,height .2s}
-#geoboss-app .parcel-note-pin span::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:28px;transform:translate(-50%,-50%)}
-#geoboss-app .pins-as-dots .parcel-note-pin span{bottom:auto;top:0;height:var(--pin-size,6px);transform:translate(-50%,-50%);border-radius:50%;background:#ff555c;box-shadow:0 0 0 1px #fff;filter:none}
-#geoboss-app .pins-as-dots .parcel-note-pin span::after{width:16px;height:16px}
+#geoboss-app .parcel-note-pin[hidden]{display:none}
+#geoboss-app .parcel-note-pin span{position:absolute;left:0;top:0;width:var(--pin-size,5px);height:var(--pin-size,5px);transform:translate(-50%,-50%);border-radius:50%;background:#e5232f;box-shadow:0 0 0 1px #fff;cursor:pointer}
+#geoboss-app .parcel-note-pin span::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%)}
 #geoboss-app .parcel-note-pin:focus-visible span{outline:2px solid #1468c7;outline-offset:3px}
-@media (pointer:coarse){#geoboss-app .pins-as-dots .parcel-note-pin span::after{width:28px;height:28px}}
-@media (prefers-reduced-motion:reduce){#geoboss-app .parcel-note-pin span{transition:none}}
-#geoboss-app .parcel-pin-sample{display:inline-block;width:14px;height:18px;vertical-align:-3px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 19C5.5 16 1.2 12 1.2 7.8a6.8 6.8 0 0 1 13.6 0C14.8 12 10.5 16 8 19z' fill='%23ff555c' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='7.8' r='2.2' fill='%23fff'/%3E%3C/svg%3E")}
+@media (pointer:coarse){#geoboss-app .parcel-note-pin span::after{width:28px;height:28px}}
+#geoboss-app .parcel-pin-sample{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:#e5232f;box-shadow:0 0 0 1px #fff,0 0 0 2px #cfd4df}
 #geoboss-app .layer-hint{color:var(--muted,#5b6372);font-size:12.5px;line-height:1.4}
 #geoboss-app #parcel-popup .account-panel{gap:12px}
 #geoboss-app #parcel-popup .parcel-title{font-size:1.1rem}
@@ -368,5 +366,6 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .parcel-number-link{pointer-events:auto;cursor:pointer;border-radius:4px;transition:background .15s,color .15s}
 #geoboss-app .parcel-number-link:hover,#geoboss-app .parcel-number-link:focus-visible{background:#191e30;color:#fff;outline:none}
 #geoboss-app .parcel-number-link.has-note{background:#ffd43b;color:#191e30;box-shadow:0 0 0 1px #f5b800}
+#geoboss-app #live-map:not(.pins-off) .parcel-number-link.has-note::before{content:"";position:static;display:inline-block;width:6px;height:6px;margin:0 4px 0 1px;border:0;border-radius:50%;background:#e5232f;vertical-align:1px}
 #geoboss-app .cadastral-basemap .parcel-number-link:not(.has-note):not(:hover){background:transparent;color:transparent}
 #geoboss-app #live-map.measuring .parcel-number-link{pointer-events:none}
