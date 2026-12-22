@@ -1026,7 +1026,7 @@
   const parcelDelete = select('[data-parcel="delete"]');
   const parcelPins = select('#parcel-note-pins');
   const parcelPinLayer = L.layerGroup();
-  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[26,32],iconAnchor:[13,44]});
+  const parcelPinIcon = L.divIcon({className:'parcel-note-pin',html:'<span></span>',iconSize:[28,30],iconAnchor:[14,42]});
   let openParcelId = null;
   let parcelFileUrls = [];
 

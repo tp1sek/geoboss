@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.100 · 22. 12. 2026
+
+- Mapa: menší špendlík u parcel s poznámkou, plocha pro klepnutí zůstala stejná.
+
 ## 0.1.99 · 22. 12. 2026
 
 - Landing page: logo ELPE vedle loga GeoBoss, nová sekce „Za GeoBossem stojí ELPE“ s postupem od projektu po mapu a zmínka v patičce.
