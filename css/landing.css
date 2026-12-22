@@ -120,3 +120,4 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats article{padding:20px 16px;border-left:0;border-top:1px solid rgba(255,255,255,.06)}.stats article:nth-child(-n+2){border-top:0}.stats article:nth-child(even){border-left:1px solid rgba(255,255,255,.06)}.stats article:last-child{grid-column:1/-1}.stats-wrap{margin-top:-34px}}
 @media(max-width:540px){.feature-list{grid-template-columns:1fr}.nav .nav-link{display:none}.site-header .nav{min-height:58px}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.net-line{stroke-dashoffset:0;animation:none!important}.spot-pulse,.pin{animation:none}.card,.button{transition:none}}
+.audience{grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.audience{grid-template-columns:1fr}}

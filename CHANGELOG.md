@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.91 · 22. 12. 2026
+
+- Landing page: číslované kroky (Geodet, Mapa, Vy) nahrazeny sekcí Pro koho je GeoBoss s kartami Obce, Firmy a Geodeti.
+
 ## 0.1.90 · 22. 12. 2026
 
 - Nová landing page inspirovaná elpe.cz: nové texty, plovoucí lišta, pruh s čísly a ikonami, interaktivní ukázka sítí s pulzujícími body, karty funkcí s ikonami, postupné zobrazování a tlačítko Zpět nahoru.
