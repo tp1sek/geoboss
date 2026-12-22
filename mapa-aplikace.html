@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa aplikace | GeoBoss</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Přehled stránek, ovládání, oken a postupů v aplikaci GeoBoss.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/geoboss-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/logo.css">
+<link rel="stylesheet" href="/css/mapa-aplikace.css">
+</head>
+<body>
+<header class="top">
+<a class="geoboss-logo brand" href="/" aria-label="GeoBoss, úvodní stránka"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#ff555c" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
+<a class="back" href="/mapa.html">← Zpět na mapu</a>
+</header>
+
+<main>
+<section class="intro">
+<h1>Mapa aplikace</h1>
+<p>Přehled všech stránek, tlačítek, panelů a oken GeoBossu a toho, kam vedou. Aktuální k verzi <strong data-app-version>0.1.89</strong>. Změny jednotlivých verzí najdete v <a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer">historii verzí</a>.</p>
+</section>
+
+<section aria-labelledby="pages-title">
+<h2 id="pages-title">Stránky</h2>
+<div class="tree">
+<div class="node root">GeoBoss <small>geoboss-elpe-preview.vercel.app</small></div>
+<ol class="branches">
+<li><div class="node page"><a href="/">Úvodní stránka</a><small>/</small></div>
+<ul class="leaves"><li>Představení služby a postup v krocích</li><li>Vstup do mapové ukázky</li><li>Poptávkový formulář (otevře e-mail)</li></ul></li>
+<li><div class="node page main"><a href="/mapa.html">Mapa</a><small>/mapa.html · hlavní aplikace</small></div>
+<ul class="leaves"><li>Horní lišta s nástroji</li><li>Mapa přes celou obrazovku</li><li>Panely, okna a patička (rozpis níže)</li></ul></li>
+<li><div class="node page"><a href="/evidence.html">Evidence tras</a><small>/evidence.html</small></div>
+<ul class="leaves"><li>Seznam ukázkových tras</li><li>Hledání podle adresy, obce nebo firmy</li><li>Odkaz na trasu v mapě</li></ul></li>
+<li><div class="node page"><a href="/mapa-aplikace.html">Mapa aplikace</a><small>/mapa-aplikace.html · tato stránka</small></div></li>
+</ol>
+</div>
+</section>
+
+<section aria-labelledby="app-title">
+<h2 id="app-title">Mapa – ovládání</h2>
+<div class="grid">
+
+<article class="card">
+<h3><span class="tag nav">Horní lišta</span></h3>
+<p class="hint">Na mobilu je lišta dole. Panel se otevře klepnutím na ikonu a dalším klepnutím zavře, případně křížkem nebo klávesou Esc.</p>
+<dl>
+<dt>Vrstvy</dt><dd>Panel: Trasy sítí, Hranice obcí, Hranice parcel, Parcely s poznámkou a Typy sítí (Vybrat vše / Zrušit vše)</dd>
+<dt>Hledat</dt><dd>Panel: adresa, obec, firma nebo IČO (RÚIAN, ARES) a přiblížení na výsledek</dd>
+<dt>Trasy</dt><dd>Panel: zakázky a jejich úseky. Klepnutí na úsek otevře okno trasy. Geodet zde přidává trasy a importuje CSV</dd>
+<dt>Legenda</dt><dd>Panel: barvy jednotlivých sítí</dd>
+<dt>Měření</dt><dd>Zapne měření vzdálenosti klepáním do mapy</dd>
+<dt>Tisk</dt><dd>Výřez mapy do PDF nebo na tiskárnu</dd>
+<dt>Evidence</dt><dd>Okno: přehled tras s hledáním</dd>
+<dt>Oznámení</dt><dd>Panel: oznámení s počtem nepřečtených (zatím ukázková). „Ukázat v mapě“ přiblíží zakázku</dd>
+<dt>Přihlásit se</dt><dd>Okno: ukázkový účet Zákazník nebo Geodet, po přihlášení profil</dd>
+</dl>
+</article>
+
+<article class="card">
+<h3><span class="tag map">V mapě</span></h3>
+<dl>
+<dt>Podklad (vpravo nahoře)</dt><dd>Ortofoto (výchozí) · Topografická · Katastr</dd>
+<dt>Sdílet mapu</dt><dd>Zkopíruje odkaz na aktuální výřez (na mobilu otevře sdílení)</dd>
+<dt>Moje poloha</dt><dd>Přiblíží mapu na polohu zařízení</dd>
+<dt>+ / −</dt><dd>Přiblížení a oddálení, na mobilu i dvěma prsty</dd>
+<dt>Klepnutí na trasu nebo bod</dt><dd>Otevře okno trasy a trasu zvýrazní červenou září</dd>
+<dt>Klepnutí na parcelní číslo</dt><dd>Otevře okno parcely (čísla jsou vidět při detailním přiblížení)</dd>
+<dt>Červený špendlík</dt><dd>Parcela s poznámkou nebo fotkou. Takové parcely mají žlutý podklad</dd>
+</dl>
+<p class="hint">Výchozí pohled je ortofoto se zapnutými hranicemi obcí a parcel.</p>
+</article>
+
+<article class="card">
+<h3><span class="tag win">Okna</span></h3>
+<dl>
+<dt>Okno trasy (vpravo, na mobilu zespodu)</dt><dd>Síť, místo, firma, délka, hloubka, informace z výkresu, poznámka, fotky a PDF · <b>Přidat fotku</b> · geodet: Upravit / Smazat trasu</dd>
+<dt>Okno parcely</dt><dd>Poznámka k parcele · <b>Přidat fotku</b> · Uložit poznámku · Smazat poznámku a fotky</dd>
+<dt>Přihlášení a profil</dt><dd>E-mail a volba ukázkového účtu · údaje profilu · odhlášení</dd>
+<dt>Evidence tras</dt><dd>Seznam tras s hledáním a přechodem do mapy</dd>
+</dl>
+</article>
+
+<article class="card">
+<h3><span class="tag foot">Patička</span></h3>
+<dl>
+<dt>Verze</dt><dd>Číslo aktuální verze</dd>
+<dt>Historie verzí</dt><dd>Sdílená Google tabulka se změnami každé verze</dd>
+<dt>Mapa aplikace</dt><dd>Tato stránka</dd>
+<dt>O GeoBossu</dt><dd>Úvodní stránka</dd>
+</dl>
+<p class="hint">Na mobilu je patička skrytá kvůli místu pro mapu.</p>
+</article>
+
+</div>
+</section>
+
+<section aria-labelledby="roles-title">
+<h2 id="roles-title">Role</h2>
+<div class="grid two">
+<article class="card">
+<h3><span class="tag role">Zákazník</span> <small>obec, firma · výchozí</small></h3>
+<ul><li>Prohlíží své zakázky, trasy a parcely</li><li>Přidává fotky k trasám</li><li>Přidává poznámky a fotky k parcelám</li><li>Sdílí výřez mapy, tiskne, měří</li></ul>
+</article>
+<article class="card">
+<h3><span class="tag role geo">Geodet</span> <small>přihlášení s volbou Geodet nebo ?ucet=geodet</small></h3>
+<ul><li>Vše jako zákazník</li><li>Přidává trasy (body ručně nebo z CSV)</li><li>Upravuje a maže trasy</li><li>Přikládá fotky a PDF při zakládání trasy</li></ul>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="flows-title">
+<h2 id="flows-title">Typické postupy</h2>
+<div class="grid">
+<article class="card flow"><h3>Najít trasu a zjistit hloubku</h3><ol><li>Trasy</li><li>Rozbalit zakázku</li><li>Klepnout na úsek</li><li>Okno trasy: Hloubka</li></ol></article>
+<article class="card flow"><h3>Přidat fotku k trase</h3><ol><li>Klepnout na trasu v mapě</li><li>Přidat fotku</li><li>Vyfotit nebo vybrat soubor</li></ol></article>
+<article class="card flow"><h3>Poznámka k parcele</h3><ol><li>Přiblížit mapu</li><li>Klepnout na parcelní číslo</li><li>Napsat poznámku nebo přidat fotku</li><li>Uložit poznámku</li></ol></article>
+<article class="card flow"><h3>Poslat místo kolegovi</h3><ol><li>Najet na místo v mapě</li><li>Sdílet mapu</li><li>Vložit odkaz do zprávy</li></ol></article>
+<article class="card flow"><h3>Geodet přidá trasu</h3><ol><li>Přihlásit se jako Geodet</li><li>Trasy → + Přidat trasu</li><li>Body ručně nebo Importovat CSV</li><li>Uložit trasu</li></ol></article>
+<article class="card flow"><h3>Najít adresu nebo firmu</h3><ol><li>Hledat</li><li>Napsat adresu, obec, firmu nebo IČO</li><li>Vybrat výsledek</li></ol></article>
+</div>
+</section>
+
+<section aria-labelledby="data-title">
+<h2 id="data-title">Data a služby</h2>
+<div class="grid two">
+<article class="card">
+<h3>Kde jsou data</h3>
+<ul><li><b>Trasy zakázek:</b> soubor data/elpe-routes.js v aplikaci</li><li><b>Nové trasy, fotky, poznámky k parcelám, profil:</b> zatím jen v prohlížeči uživatele (localStorage, IndexedDB)</li><li><b>Plán:</b> databáze na serveru se skutečným přihlášením a sdílením mezi uživateli</li></ul>
+</article>
+<article class="card">
+<h3>Externí služby</h3>
+<ul><li><b>ČÚZK:</b> ortofoto, topografická a katastrální mapa, RÚIAN (hranice obcí a parcel, adresy)</li><li><b>ARES:</b> vyhledávání firem podle názvu a IČO</li><li><b>GitHub + Vercel:</b> zdrojový kód a automatické nasazení</li></ul>
+</article>
+</div>
+</section>
+</main>
+
+<footer class="bottom"><span>GeoBoss · verze <strong data-app-version>0.1.89</strong></span><a href="/mapa.html">Mapa</a><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer">Historie verzí</a></footer>
+</body>
+</html>

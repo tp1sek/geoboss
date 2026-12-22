@@ -1,0 +1,53 @@
+/* Stránka Mapa aplikace */
+:root{color-scheme:light dark;--paper:light-dark(#fff,#1f2333);--bg:light-dark(#f2f4f8,#131624);--ink:light-dark(#191e30,#f1f3f8);--muted:light-dark(#5b6372,#a8afc0);--line:light-dark(#dce0e8,#3a4058);--red:#ff555c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 'Inter',system-ui,sans-serif}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(14px,4vw,32px);background:#191e30;color:#fff}
+.top .brand{font-size:24px}
+.top .back{color:#e7eaf2;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top .back:hover{color:#fff;text-decoration:underline}
+main{max-width:1120px;margin:auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,32px) 48px;display:grid;gap:36px}
+h1{margin:0 0 6px;font-size:clamp(28px,4vw,38px);letter-spacing:-.02em}
+h2{margin:0 0 14px;font-size:20px;letter-spacing:-.01em}
+h3{margin:0 0 10px;font-size:16px;display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+h3 small{font-weight:400;color:var(--muted);font-size:13px}
+.intro p{margin:0;color:var(--muted);max-width:760px}
+.intro p a{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card ul,.card ol{margin:0;padding-left:20px}
+.card li{margin:3px 0}
+dl{margin:0;display:grid;gap:8px}
+dt{font-weight:650}
+dd{margin:0 0 0 0;color:var(--muted);font-size:14px;padding-left:12px;border-left:2px solid var(--line)}
+dd b{color:var(--ink)}
+.hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.card > .hint:first-of-type{margin:0 0 12px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:#191e30}
+.tag.nav{background:#191e30}
+.tag.map{background:#1468c7}
+.tag.win{background:#7c3aed}
+.tag.foot{background:#5b6372}
+.tag.role{background:#15803d}
+.tag.role.geo{background:#b45309}
+/* Strom stránek */
+.tree{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.node{display:inline-flex;flex-direction:column;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.node small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.node a{text-decoration:none}
+.node a:hover{text-decoration:underline}
+.node.root{background:#191e30;color:#fff;border-color:#191e30}
+.node.root small{color:#c4cada}
+.node.main{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.branches{list-style:none;margin:14px 0 0 18px;padding:0 0 0 18px;border-left:2px solid var(--line);display:grid;gap:14px}
+.branches > li{position:relative}
+.branches > li::before{content:"";position:absolute;left:-18px;top:22px;width:16px;border-top:2px solid var(--line)}
+.leaves{margin:8px 0 0 4px;padding-left:18px;color:var(--muted);font-size:14px}
+.flow ol{counter-reset:step;list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow li{counter-increment:step;margin:0;padding:5px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.flow li::before{content:counter(step) ". ";font-weight:700;color:var(--red)}
+.flow li:not(:last-child)::after{content:"→";margin-left:8px;color:var(--muted)}
+.bottom{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:520px){.grid,.grid.two{grid-template-columns:1fr}.branches{margin-left:6px}}

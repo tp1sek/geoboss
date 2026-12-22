@@ -1,4 +1,4 @@
-# GeoBoss 0.1.88
+# GeoBoss 0.1.89
 
 Statické demo mapové evidence inženýrských sítí: úvodní stránka, mapová aplikace, ukázková evidence a procesní mapa. Nepotřebuje build ani server, stačí statický hosting.
 
@@ -57,3 +57,7 @@ Mapové podklady, hranice, vyhledávání adres a názvy obcí poskytuje ČÚZK 
 ## Nasazení (Vercel + GitHub)
 
 Projekt na Vercelu je napojený na GitHub. Každý push do větve `main` se nasadí na produkci, push do jiné větve vytvoří náhled. Vercel spouští `npm install` a `npm run build`. Build složí web do složky `public/` a Leaflet a fonty vezme z npm.
+
+## Mapa aplikace
+
+Stránka `mapa-aplikace.html` popisuje ovládání aplikace. Při každé změně ovládání (nové tlačítko, panel, okno nebo postup) ji aktualizujte spolu s verzí.

@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.89 · 22. 12. 2026
+
+- Nová stránka Mapa aplikace (/mapa-aplikace.html): přehled stránek, tlačítek horní lišty, ovládání v mapě, oken, rolí, typických postupů a dat. Odkaz je v patičce vedle Historie verzí.
+
 ## 0.1.88 · 21. 12. 2026
 
 - Parcely s poznámkou nebo fotkou mají žlutý podklad se žlutým orámováním a parcelní číslo na žlutém podkladu. Červený špendlík je nad číslem, aby ho nezakrýval.
