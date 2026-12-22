@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.92 · 22. 12. 2026
+
+- Landing page má novou strukturu: ukázka sítí hned pod úvodem, funkce jako přehledný seznam, přepínač Obce / Firmy / Geodeti a červený pás s výzvou k vyzkoušení. Na mobilu je mapka nad výběrem sítí.
+
 ## 0.1.91 · 22. 12. 2026
 
 - Landing page: číslované kroky (Geodet, Mapa, Vy) nahrazeny sekcí Pro koho je GeoBoss s kartami Obce, Firmy a Geodeti.
