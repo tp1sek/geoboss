@@ -386,3 +386,16 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .photo-item{position:relative}
 #geoboss-app .photo-remove{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#191e30d9;color:#fff;font:700 17px/1 'Inter',sans-serif;cursor:pointer}
 #geoboss-app .photo-remove:hover,#geoboss-app .photo-remove:focus-visible{background:#bf2026}
+/* Prohlížeč fotek */
+#geoboss-app #photo-viewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b0e18f2;color:#fff;overflow:hidden}
+#geoboss-app #photo-viewer::backdrop{background:#0b0e18}
+#geoboss-app .viewer-stage{display:grid;place-items:center;width:100%;height:100%;padding:60px 76px 56px;box-sizing:border-box}
+#geoboss-app .viewer-stage img{display:block;max-width:100%;max-height:calc(100dvh - 116px);object-fit:contain;border-radius:6px}
+#geoboss-app .viewer-caption{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+#geoboss-app #photo-viewer button{position:absolute;display:grid;place-items:center;width:52px;height:52px;min-height:0;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#191e30e6;color:#fff;cursor:pointer}
+#geoboss-app #photo-viewer button[hidden]{display:none}
+#geoboss-app #photo-viewer button:hover{background:#bf2026;border-color:#bf2026}
+#geoboss-app #photo-viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#geoboss-app #photo-viewer .viewer-close{top:12px;right:12px;width:44px;height:44px}
+#geoboss-app .viewer-previous{left:12px;top:calc(50% - 26px)}#geoboss-app .viewer-next{right:12px;top:calc(50% - 26px)}
+@media(max-width:615px){#geoboss-app .viewer-stage{padding:64px 8px 92px}#geoboss-app .viewer-stage img{max-height:calc(100dvh - 156px)}#geoboss-app .viewer-previous,#geoboss-app .viewer-next{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}#geoboss-app .viewer-caption{left:76px;right:76px;bottom:calc(32px + env(safe-area-inset-bottom))}}

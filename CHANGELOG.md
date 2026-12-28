@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.107 · 28. 12. 2026
+
+- Prohlížeč fotek: fotka u trasy i parcely se otevře přes mapu místo nové záložky a mezi fotkami jde listovat šipkami, klávesnicí nebo přejetím prstem.
+
 ## 0.1.106 · 28. 12. 2026
 
 - Fotky k trasám i poznámky a fotky k parcelám se na připojených počítačích ukládají do společné databáze, i na běžné adrese. Počítač se připojí jednou odkazem.

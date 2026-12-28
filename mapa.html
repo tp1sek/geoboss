@@ -193,6 +193,13 @@
 </div>
 </div>
 
+<dialog id="photo-viewer" aria-label="Prohlížení fotek">
+<div class="viewer-stage"><img alt=""></div>
+<p class="viewer-caption" aria-live="polite"></p>
+<button type="button" class="viewer-close" data-viewer="close" data-ui="FOT-01" aria-label="Zavřít fotku"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" class="viewer-previous" data-viewer="previous" data-ui="FOT-02" aria-label="Předchozí fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button type="button" class="viewer-next" data-viewer="next" data-ui="FOT-03" aria-label="Další fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</dialog>
 <dialog id="parcel-popup" aria-labelledby="parcel-popup-title">
 <div class="account-panel parcel-details">
 <div class="account-head"><strong class="parcel-title" id="parcel-popup-title" tabindex="-1"></strong><button type="button" data-parcel="close" data-ui="PAR-01">Zavřít</button></div>
@@ -265,7 +272,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.106</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.107</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>
@@ -274,6 +281,7 @@
 <script src="/js/mapa-nav.js"></script>
 <script src="/js/mapa-oznameni.js"></script>
 <script src="/js/mapa-pretazeni.js"></script>
+<script src="/js/mapa-fotky.js"></script>
 
 <script src="/js/dev-tools.js"></script>
 </section>
