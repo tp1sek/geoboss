@@ -702,18 +702,36 @@
     attachmentStatus.textContent = '';
     renderDraftFiles();
   };
+  // ===== Zkušební režim: fotky k trasám ve společné databázi bez přihlášení (odkaz ?zkouska=kód) =====
+  let trial = null, trialFiles = [];
+  const trialBlobs = new Map();
+  const routeKey = route => {
+    const text = JSON.stringify([route.project,route.type,route.shape ?? null,route.points]);
+    let a = 5381, b = 52711;
+    for (let index = 0; index < text.length; index++) {
+      const code = text.charCodeAt(index);
+      a = Math.imul(a,33) ^ code;
+      b = Math.imul(b,31) ^ code;
+    }
+    return (a >>> 0).toString(16).padStart(8,'0') + (b >>> 0).toString(16).padStart(8,'0');
+  };
+  const trialOf = route => { const key = trial && route ? routeKey(route) : null; return trialFiles.filter(file => file.trasa === key); };
+  const readTrialFile = id => {
+    if (!trialBlobs.has(id)) trialBlobs.set(id,trial.read(id).catch(error => { trialBlobs.delete(id); throw error; }));
+    return trialBlobs.get(id);
+  };
   const savedFileUrls = [];
   const renderSavedFiles = route => {
     for (const url of savedFileUrls.splice(0)) URL.revokeObjectURL(url);
     const list = select('.saved-files');
     list.replaceChildren();
-    const files = storedAttachments(route);
+    const files = [...storedAttachments(route),...trialOf(route).map(file => ({...file,shared:true}))];
     select('.route-attachments').hidden = !files.length;
-    for (const {id,name} of files) {
+    for (const {id,name,shared} of files) {
       const row = document.createElement('li');
       row.textContent = name;
       list.append(row);
-      readAttachmentFile(id).then(file => {
+      (shared ? readTrialFile(id) : readAttachmentFile(id)).then(file => {
         if (!row.isConnected) return;
         if (!(file instanceof Blob) || !attachmentTypes.has(file.type)) throw Error('Příloha');
         const url = URL.createObjectURL(file);
@@ -755,6 +773,25 @@
     if (!files.length || !route || draft || savingRoute) return;
     if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
       popupPhotoStatus.textContent = 'Vyberte fotky (JPG, PNG, WebP) nebo PDF do 15 MB.';
+      return;
+    }
+    if (trial) {
+      if (trialOf(route).length + files.length > 10) {
+        popupPhotoStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
+        return;
+      }
+      popupPhotoStatus.textContent = 'Nahrávám do databáze…';
+      let text;
+      try {
+        await trial.add(routeKey(route),files);
+        text = files.length === 1 ? 'Fotka je uložená v databázi.' : 'V databázi uloženo souborů: ' + files.length + '.';
+      } catch (error) {
+        text = error?.code === 'geoboss/pdf' ? 'PDF může mít nejvýše 0,9 MB.'
+          : error?.code === 'geoboss/photo' ? 'Fotku se nepodařilo zpracovat. Zkuste JPG nebo PNG.'
+          : error?.code === 'permission-denied' ? 'Zkušební odkaz už neplatí.'
+          : 'Nahrání se nepodařilo. Zkontrolujte připojení a zkuste to znovu.';
+      }
+      if (selected === target) popupPhotoStatus.textContent = text;
       return;
     }
     const existing = storedAttachments(route);
@@ -1765,5 +1802,46 @@
     else renderRoutes();
   });
   renderRoutes();
+
+  const trialCode = (() => {
+    const code = new URLSearchParams(location.search).get('zkouska');
+    try {
+      if (code) sessionStorage.setItem('geoboss-zkouska',code);
+      return code || sessionStorage.getItem('geoboss-zkouska');
+    } catch { return code; }
+  })();
+  if (/^[\w-]{10,60}$/.test(trialCode ?? '')) {
+    const bar = select('.trial-bar');
+    const info = bar.querySelector('span');
+    const jump = bar.querySelector('button');
+    let last = -1;
+    bar.hidden = false;
+    jump.onclick = () => {
+      const keys = new Set(trialFiles.map(file => file.trasa));
+      const found = routes.flatMap((route,index) => canView(route) && keys.has(routeKey(route)) ? [index] : []);
+      if (!found.length) return;
+      last = found.find(index => index > last) ?? found[0];
+      routeButton(last)?.click();
+    };
+    const script = document.createElement('script');
+    script.src = '/vendor/firebase/trial.js';
+    script.onerror = () => { info.textContent = 'Databázi se nepodařilo načíst. Obnovte stránku.'; };
+    script.onload = () => {
+      trial = window.geoBossTrial(trialCode);
+      trial.watch(files => {
+        const before = JSON.stringify(trialOf(routes[selected]).map(file => file.id));
+        trialFiles = files;
+        const count = new Set(files.map(file => file.trasa)).size;
+        info.textContent = files.length ? 'V databázi: ' + files.length + ' (počet tras: ' + count + ').' : 'Klepněte na trasu a přidejte fotku.';
+        jump.hidden = !files.length;
+        if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => file.id)) !== before) renderSavedFiles(routes[selected]);
+      },error => {
+        trial = null;
+        jump.hidden = true;
+        info.textContent = error?.code === 'permission-denied' ? 'Zkušební odkaz neplatí, fotky zůstanou jen v tomto prohlížeči.' : 'Databáze teď neodpovídá. Obnovte stránku.';
+      });
+    };
+    document.head.append(script);
+  }
 })();
 

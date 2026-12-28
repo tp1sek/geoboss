@@ -1,0 +1,21 @@
+// Dočasný blok pro zkoušku fotek bez přihlášení. Vkládá se dovnitř match /databases/{database}/documents.
+// TAJNY_KOD se vyplňuje jen v konzoli Firebase, do repozitáře nepatří. Po zkoušce blok smažte.
+match /zkouska/{kod} {
+  function trial() { return kod == 'TAJNY_KOD' && request.time < timestamp.date(2027, 1, 11); }
+  match /fotky/{id} {
+    allow read: if trial();
+    allow create: if trial()
+      && request.resource.data.keys().hasOnly(['trasa','type','name','vlozeno'])
+      && request.resource.data.trasa is string && request.resource.data.trasa.size() <= 40
+      && request.resource.data.name is string && request.resource.data.name.size() <= 120
+      && request.resource.data.type in ['image/jpeg','application/pdf']
+      && request.resource.data.vlozeno == request.time;
+  }
+  match /soubory/{id} {
+    allow get: if trial();
+    allow create: if trial()
+      && request.resource.data.keys().hasOnly(['type','data'])
+      && request.resource.data.type in ['image/jpeg','application/pdf']
+      && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000;
+  }
+}

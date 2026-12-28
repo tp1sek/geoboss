@@ -85,6 +85,7 @@
 <button type="button" class="map-fab" data-nav-action="share" data-ui="MAP-27"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>Sdílet mapu</span></button>
 <button type="button" class="map-fab" data-nav-action="locate" data-ui="MAP-28"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Moje poloha</span></button>
 </div>
+<div class="trial-bar" role="status" hidden><strong>Zkouška fotek</strong> <span>Připojuji databázi…</span> <button type="button" data-ui="MAP-40" hidden>Další trasa s fotkou</button></div>
 <output class="share-toast" role="status" hidden></output>
 <button type="button" id="map-gestures" aria-pressed="false" aria-controls="live-map" hidden data-ui="MAP-09">Ovládat mapu</button>
 <div class="pick-instruction" hidden><span role="status">Klepněte na místo v mapě.</span><button type="button" data-action="cancel-pick">Zrušit výběr</button></div>
@@ -264,7 +265,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.103</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.104</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/mapa-app.js"></script>

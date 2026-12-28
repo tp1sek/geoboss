@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.104 · 28. 12. 2026
+
+- Zkouška databáze: přes tajný odkaz se fotky k trasám ukládají do společné databáze a jsou vidět i na jiném počítači. Běžný web beze změny.
+
 ## 0.1.103 · 28. 12. 2026
 
 - Mapa je výrazně rychlejší při přibližování a posouvání: čísla parcel se vytvářejí až od přiblížení, kde jsou vidět, a hranice parcel se kreslí na jedno plátno.

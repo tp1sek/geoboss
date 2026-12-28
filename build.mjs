@@ -1,4 +1,5 @@
 // Sestaví statický web do složky public/ pro Vercel. Leaflet a fonty bere z node_modules.
+import {buildSync} from 'esbuild';
 import {cpSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 const out = 'public';
 rmSync(out, {recursive: true, force: true});
@@ -15,4 +16,5 @@ for (const [, name] of readFileSync('css/fonts.css', 'utf8').matchAll(/\/fonts\/
   const pkg = name.startsWith('inter') ? '@fontsource-variable/inter' : name.startsWith('dm-mono') ? '@fontsource/dm-mono' : '@fontsource/dm-sans';
   cpSync(`node_modules/${pkg}/files/${name}`, `${out}/fonts/${name}`);
 }
+buildSync({entryPoints: ['src/trial.mjs'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: `${out}/vendor/firebase/trial.js`, legalComments: 'linked'});
 console.log('GeoBoss sestaven do public/');
