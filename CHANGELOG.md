@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.109 · 28. 12. 2026
+
+- Každá fotka i PDF u trasy a parcely má v rohu křížek pro smazání. Před smazáním se GeoBoss zeptá na potvrzení.
+
 ## 0.1.108 · 28. 12. 2026
 
 - Fotky na trase: u otevřené trasy je v mapě vidět, kde která fotka vznikla, a fotky jsou seřazené podle vzdálenosti od začátku trasy.

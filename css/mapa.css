@@ -385,6 +385,8 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .trial-bar span{min-height:32px;display:inline-flex;align-items:center}
 #geoboss-app .photo-item{position:relative}
 #geoboss-app .photo-remove{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#191e30d9;color:#fff;font:700 17px/1 'Inter',sans-serif;cursor:pointer}
+#geoboss-app .photo-remove::after{content:"";position:absolute;inset:-6px}
+#geoboss-app .saved-files li:not(.photo-item) .photo-remove{position:relative;top:0;right:0;margin-left:8px;vertical-align:middle}
 #geoboss-app .photo-remove:hover,#geoboss-app .photo-remove:focus-visible{background:#bf2026}
 /* Prohlížeč fotek */
 #geoboss-app #photo-viewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b0e18f2;color:#fff;overflow:hidden}

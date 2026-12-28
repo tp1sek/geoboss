@@ -887,6 +887,22 @@
     if (missing.length) startPlacing(missing);
     if (placed) popupPhotoStatus.textContent += ' Podle GPS umístěno: ' + placed + '.';
   };
+  // Křížek v rohu fotky nebo PDF. Před smazáním se vždy zeptá.
+  const deleteButton = (name, shared, code, action) => {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'photo-remove';
+    remove.dataset.ui = code;
+    remove.textContent = '×';
+    remove.title = 'Smazat';
+    remove.setAttribute('aria-label','Smazat ' + name);
+    remove.onclick = async () => {
+      if (!confirm('Opravdu smazat „' + name + '“?' + (shared ? ' Zmizí na všech počítačích.' : '') + ' Smazání nejde vrátit.')) return;
+      remove.disabled = true;
+      try { await action(); } finally { remove.disabled = false; }
+    };
+    return remove;
+  };
   const savedFileUrls = [];
   let markerTimer;
   const renderSavedFiles = route => {
@@ -906,6 +922,20 @@
       const row = document.createElement('li');
       row.textContent = name;
       list.append(row);
+      const remove = deleteButton(name,shared,'TRA-37',async () => {
+        try {
+          if (shared) await trial.remove(id);
+          else {
+            const target = routes.indexOf(route), next = [...routes];
+            if (target < 0) throw Error('Trasa');
+            next[target] = {...route,attachments:storedAttachments(route).filter(item => item.id !== id)};
+            if (!storeRoutes(next,true)) throw Error('Úložiště');
+            discardAttachmentFiles([{id}]);
+            if (selected === target) renderSavedFiles(routes[target]);
+          }
+          popupPhotoStatus.textContent = 'Smazáno: ' + name;
+        } catch { popupPhotoStatus.textContent = 'Smazání se nepodařilo. Obnovte stránku a zkuste to znovu.'; }
+      });
       (shared ? readTrialFile(id) : readAttachmentFile(id)).then(file => {
         if (!row.isConnected) return;
         if (!(file instanceof Blob) || !attachmentTypes.has(file.type)) throw Error('Příloha');
@@ -943,21 +973,9 @@
             if (placing && image.hidden && photoUrls.has(placing.current.id)) { image.src = photoUrls.get(placing.current.id); image.hidden = false; }
           },60);
         }
-        if (shared) {
-          const remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'photo-remove';
-          remove.dataset.ui = 'TRA-37';
-          remove.textContent = '×';
-          remove.setAttribute('aria-label','Smazat ' + name + ' z databáze');
-          remove.onclick = () => {
-            if (!confirm('Smazat „' + name + '“ z databáze? Zmizí na všech počítačích.')) return;
-            trial.remove(id).catch(() => { popupPhotoStatus.textContent = 'Smazání se nepodařilo. Zkuste to znovu.'; });
-          };
-          row.append(remove);
-        }
+        row.append(remove);
       }).catch(() => {
-        if (row.isConnected) row.textContent = name + ' · soubor je nedostupný';
+        if (row.isConnected) row.replaceChildren(name + ' · soubor je nedostupný',remove);
       });
     }
   };
@@ -1342,6 +1360,16 @@
       row.textContent = name;
       parcelFiles.append(row);
       const parcel = openParcelId;
+      const remove = mayDeleteNote(parcel) ? deleteButton(name,Boolean(cloudAccount),'PAR-07',async () => {
+        const current = parcelNotes[parcel];
+        if (!current || openParcelId !== parcel) return;
+        if (cloudAccount) { await cloudWrite(() => window.geoBossCloud.removePhoto(parcel,current,id),'Smazáno: ' + name); return; }
+        const attachments = current.attachments.filter(item => item.id !== id);
+        if (!commitParcel(current.note || attachments.length ? {...current,attachments} : null)) return;
+        discardAttachmentFiles([{id}]);
+        renderParcelFiles(parcelNotes[parcel]);
+        parcelStatus.textContent = 'Smazáno: ' + name;
+      }) : '';
       (cloudAccount ? window.geoBossCloud.readPhoto(parcel,id) : readAttachmentFile(id)).then(file => {
         if (!file) throw Error('Příloha');
         if (!row.isConnected || !(file instanceof Blob) || !attachmentTypes.has(file.type)) return;
@@ -1363,8 +1391,8 @@
           link.download = name;
           link.textContent = name;
         }
-        row.replaceChildren(link);
-      }).catch(() => { row.textContent = name + (cloudAccount ? ' (nepodařilo se načíst)' : ' (soubor není v tomto prohlížeči)'); });
+        row.replaceChildren(link,remove);
+      }).catch(() => { row.replaceChildren(name + (cloudAccount ? ' (nepodařilo se načíst)' : ' (soubor není v tomto prohlížeči)'),remove); });
     }
   };
   const mayDeleteNote = id => hasParcelNote(id) &&

@@ -1,7 +1,7 @@
 // Společná databáze pro připojené počítače, bez přihlášení. Počítač se připojí jednou odkazem
 // /mapa.html?zkouska=TAJNY_KOD. Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules).
 import {initializeApp} from 'firebase/app';
-import {arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch} from 'firebase/firestore';
+import {arrayRemove, arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch} from 'firebase/firestore';
 
 const db = getFirestore(initializeApp({
   apiKey: 'AIzaSyDAQL6zVZK4ytq5-vGW7L7AxmGk1QCkaIs', // veřejný identifikátor, data chrání pravidla
@@ -99,6 +99,15 @@ window.geoBossTrial = code => {
         }
       },
       readPhoto: (id, photo) => read(photo),
+      // Smaže jednu fotku. Zůstane-li parcela bez poznámky i fotek, smaže se celý záznam.
+      async removePhoto(id, record, photo) {
+        const gone = (record.attachments || []).filter(item => item.id === photo);
+        if (!record.note && record.attachments.length === gone.length) return this.removeNote(id, record);
+        const batch = writeBatch(db);
+        batch.delete(at('soubory', photo));
+        batch.update(at('parcely', id), {fotky: arrayRemove(...gone), upraveno: serverTimestamp()});
+        await batch.commit();
+      },
       async removeNote(id, record) {
         const batch = writeBatch(db);
         for (const photo of record.attachments || []) batch.delete(at('soubory', photo.id));

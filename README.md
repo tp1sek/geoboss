@@ -1,4 +1,4 @@
-# GeoBoss 0.1.108
+# GeoBoss 0.1.109
 
 Statické demo mapové evidence inženýrských sítí: úvodní stránka, mapová aplikace, ukázková evidence a procesní mapa. Nepotřebuje build ani server, stačí statický hosting.
 
