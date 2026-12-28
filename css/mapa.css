@@ -391,11 +391,43 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #photo-viewer::backdrop{background:#0b0e18}
 #geoboss-app .viewer-stage{display:grid;place-items:center;width:100%;height:100%;padding:60px 76px 56px;box-sizing:border-box}
 #geoboss-app .viewer-stage img{display:block;max-width:100%;max-height:calc(100dvh - 116px);object-fit:contain;border-radius:6px}
-#geoboss-app .viewer-caption{position:absolute;left:16px;right:16px;bottom:14px;margin:0;text-align:center;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+#geoboss-app .viewer-foot{position:absolute;left:16px;right:16px;bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;pointer-events:none}
+#geoboss-app .viewer-caption{max-width:100%;margin:0;text-align:center;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 #geoboss-app #photo-viewer button{position:absolute;display:grid;place-items:center;width:52px;height:52px;min-height:0;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#191e30e6;color:#fff;cursor:pointer}
 #geoboss-app #photo-viewer button[hidden]{display:none}
 #geoboss-app #photo-viewer button:hover{background:#bf2026;border-color:#bf2026}
 #geoboss-app #photo-viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #geoboss-app #photo-viewer .viewer-close{top:12px;right:12px;width:44px;height:44px}
 #geoboss-app .viewer-previous{left:12px;top:calc(50% - 26px)}#geoboss-app .viewer-next{right:12px;top:calc(50% - 26px)}
-@media(max-width:615px){#geoboss-app .viewer-stage{padding:64px 8px 92px}#geoboss-app .viewer-stage img{max-height:calc(100dvh - 156px)}#geoboss-app .viewer-previous,#geoboss-app .viewer-next{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}#geoboss-app .viewer-caption{left:76px;right:76px;bottom:calc(32px + env(safe-area-inset-bottom))}}
+@media(max-width:615px){#geoboss-app .viewer-stage{padding:64px 8px 92px}#geoboss-app .viewer-stage img{max-height:calc(100dvh - 156px)}#geoboss-app .viewer-previous,#geoboss-app .viewer-next{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}#geoboss-app .viewer-stage{padding-bottom:132px}#geoboss-app .viewer-stage img{max-height:calc(100dvh - 196px)}#geoboss-app .viewer-foot{left:72px;right:72px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+#geoboss-app #photo-viewer button.viewer-text{position:static;width:auto;height:36px;padding:0 14px;border-radius:999px;font:600 13px 'Inter',sans-serif;pointer-events:auto}
+/* Fotky na trase */
+#geoboss-app .photo-where{display:block;width:88px;margin-top:3px;text-align:center;font-size:11.5px;color:var(--muted,#5b6372)}
+#geoboss-app #route-popup .saved-files{display:flex;flex-wrap:wrap;gap:8px}
+#geoboss-app #route-popup .saved-files .photo-item{display:block}
+#geoboss-app [data-place="missing"]{margin-top:10px}#geoboss-app [data-place="missing"][hidden]{display:none}
+#geoboss-app .photo-marker span{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+#geoboss-app .photo-dot{width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#1468c7;box-shadow:0 1px 4px #10152480}
+#geoboss-app .photo-pin{width:38px;height:38px;border:3px solid #fff;border-radius:50%;background:#1468c7 center/cover;box-shadow:0 2px 8px #101524a0;transition:box-shadow .15s}
+#geoboss-app .photo-marker:hover .photo-pin,#geoboss-app .photo-marker:focus-visible .photo-pin{box-shadow:0 0 0 3px #1468c7,0 2px 8px #101524a0}
+#geoboss-app .photo-marker:focus{outline:none}
+#geoboss-app .photo-marker b{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#191e30;color:#fff;font:700 11.5px/20px 'Inter',sans-serif;text-align:center}
+#geoboss-app .photo-dot+b,#geoboss-app .photo-dot b{right:-12px;top:-14px}
+#geoboss-app .photo-marker .highlighted{box-shadow:0 0 0 5px #ffd43b,0 2px 10px #101524a0}
+#geoboss-app .photo-start span{position:absolute;transform:translate(-50%,-170%);padding:2px 7px;border-radius:6px;background:#191e30;color:#fff;font:600 11px 'Inter',sans-serif;white-space:nowrap}
+#geoboss-app.placing-photo #route-popup,#geoboss-app.placing-photo .map-fabs,#geoboss-app.placing-photo .side-panels{visibility:hidden}
+#geoboss-app #live-map.placing,#geoboss-app #live-map.placing .leaflet-interactive{cursor:crosshair}
+#geoboss-app #live-map.placing :is(.route-hit,.parcel-number-link,.parcel-note-pin,.photo-marker){pointer-events:none}
+#geoboss-app .place-panel{position:absolute;left:50%;bottom:16px;z-index:1003;transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;padding:14px;border-radius:14px;background:var(--paper);color:inherit;box-shadow:0 10px 34px #10152470}
+#geoboss-app .place-panel[hidden],#geoboss-app .place-panel [hidden]{display:none}
+#geoboss-app .place-panel img{grid-row:span 2;width:84px;height:84px;border-radius:10px;object-fit:cover}
+#geoboss-app .place-text{display:grid;gap:2px}#geoboss-app .place-count{color:var(--muted,#5b6372)}
+#geoboss-app .place-panel form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#geoboss-app .place-panel input{width:92px;min-height:40px;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit;font-size:16px}
+#geoboss-app .place-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+#geoboss-app .place-status{grid-column:1/-1}#geoboss-app .place-status:empty{display:none}
+@media(max-width:615px){#geoboss-app .place-panel{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media print{#geoboss-app .place-panel{display:none!important}}
+#geoboss-app .place-count{white-space:nowrap}
+#geoboss-app.placing-photo .trial-bar{visibility:hidden}
+@media(max-width:615px){#geoboss-app .place-panel{padding:12px}#geoboss-app .place-panel img{width:64px;height:64px}#geoboss-app .place-panel form{gap:6px}#geoboss-app .place-panel input{width:86px}}

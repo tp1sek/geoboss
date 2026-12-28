@@ -13,10 +13,14 @@
     const photos = thumbs();
     if (!photos.length) { viewer.close(); return; }
     index = (next + photos.length) % photos.length;
-    const {href, title} = photos[index];
+    const {href, title, dataset} = photos[index];
     image.src = href;
     image.alt = title;
-    caption.textContent = (photos.length > 1 ? (index + 1) + ' / ' + photos.length + ' · ' : '') + title;
+    caption.textContent = (photos.length > 1 ? (index + 1) + ' / ' + photos.length + ' · ' : '') + title + (dataset.where ? ' · ' + dataset.where : '');
+    const placed = dataset.where && dataset.where !== 'bez umístění';
+    button('map').hidden = !placed;
+    button('place').hidden = !dataset.where;
+    button('place').textContent = placed ? 'Změnit místo' : 'Umístit na trase';
     button('previous').hidden = button('next').hidden = photos.length < 2;
   };
   root.addEventListener('click', event => {
@@ -28,6 +32,13 @@
     if (!viewer.open) viewer.showModal();
     button('close').focus();
   });
+  const leave = name => {
+    const id = thumbs()[index]?.dataset.photo;
+    viewer.close();
+    root.dispatchEvent(new CustomEvent('geoboss:' + name, {detail: id}));
+  };
+  button('map').onclick = () => leave('photo-show');
+  button('place').onclick = () => leave('photo-place');
   button('close').onclick = () => viewer.close();
   button('previous').onclick = () => show(index - 1);
   button('next').onclick = () => show(index + 1);

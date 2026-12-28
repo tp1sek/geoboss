@@ -86,6 +86,13 @@
 <button type="button" class="map-fab" data-nav-action="locate" data-ui="MAP-28"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Moje poloha</span></button>
 </div>
 <div class="trial-bar" role="status" hidden><span>Připojuji databázi…</span><button type="button" data-trial="jump" data-ui="MAP-40" hidden></button><button type="button" data-trial="move" data-ui="MAP-41" hidden></button></div>
+<section class="place-panel" aria-label="Umístění fotky na trase" hidden>
+<img alt="" hidden>
+<div class="place-text"><strong>Kde na trase fotka vznikla?</strong><span>Klepněte na místo v mapě. <span class="place-count"></span></span></div>
+<form><label>nebo <input type="number" min="0" step="1" inputmode="numeric" aria-label="Metry od začátku trasy" data-ui="FOT-05"> m od začátku</label><button type="submit" data-ui="FOT-06">Umístit</button></form>
+<div class="place-actions"><button type="button" data-place="here" data-ui="FOT-07">Použít moji polohu</button><button type="button" data-place="skip" data-ui="FOT-08">Přeskočit</button><button type="button" data-place="stop" data-ui="FOT-09">Skončit</button></div>
+<small class="place-status" role="status"></small>
+</section>
 <output class="share-toast" role="status" hidden></output>
 <button type="button" id="map-gestures" aria-pressed="false" aria-controls="live-map" hidden data-ui="MAP-09">Ovládat mapu</button>
 <div class="pick-instruction" hidden><span role="status">Klepněte na místo v mapě.</span><button type="button" data-action="cancel-pick">Zrušit výběr</button></div>
@@ -195,7 +202,7 @@
 
 <dialog id="photo-viewer" aria-label="Prohlížení fotek">
 <div class="viewer-stage"><img alt=""></div>
-<p class="viewer-caption" aria-live="polite"></p>
+<div class="viewer-foot"><p class="viewer-caption" aria-live="polite"></p><button type="button" class="viewer-text" data-viewer="map" data-ui="FOT-10" hidden>Ukázat v mapě</button><button type="button" class="viewer-text" data-viewer="place" data-ui="FOT-11" hidden></button></div>
 <button type="button" class="viewer-close" data-viewer="close" data-ui="FOT-01" aria-label="Zavřít fotku"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="viewer-previous" data-viewer="previous" data-ui="FOT-02" aria-label="Předchozí fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="viewer-next" data-viewer="next" data-ui="FOT-03" aria-label="Další fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -223,7 +230,7 @@
 <ul class="drawing-labels"></ul>
 </section>
 <div class="route-note" hidden><strong data-ui="TRA-25">Poznámka k trase</strong><p></p></div>
-<div class="route-attachments" hidden><strong data-ui="TRA-28">Fotky a PDF</strong><ul class="route-files saved-files"></ul></div>
+<div class="route-attachments" hidden><strong data-ui="TRA-28">Fotky a PDF</strong><ul class="route-files saved-files"></ul><button type="button" data-place="missing" data-ui="FOT-04" hidden></button></div>
 <div class="popup-add-photo"><label class="photo-button" data-ui="TRA-36"><input type="file" id="popup-photo-input" class="visually-hidden" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf" multiple><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Přidat fotku</label><small class="drop-hint">nebo ji sem přetáhněte</small><small class="popup-photo-status" role="status"></small></div>
 <div class="row" data-surveyor-only>
 <button type="button" data-action="edit-route" data-ui="TRA-17">Upravit trasu</button>
@@ -275,6 +282,7 @@
 <footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.107</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/js/foto-poloha.js"></script>
 <script src="/js/mapa-app.js"></script>
 
 <script src="/js/mapa-account.js"></script>

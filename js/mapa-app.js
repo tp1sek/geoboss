@@ -7,11 +7,14 @@
   // Okno trasy je panel vpravo (na mobilu zespodu), mapa zůstává ovladatelná.
   root.querySelector('.layout').append(routePopup);
   routePopup.addEventListener('close',() => {
+    stopPlacing();
     if (selected >= 0 && !draft) { selected = -1; renderRoutes(); }
   });
   routePopup.querySelector('[data-route-popup="close"]').onclick = () => routePopup.close();
   document.addEventListener('keydown',event => {
-    if (event.key === 'Escape' && routePopup.open && !document.querySelector('dialog[open]:modal')) routePopup.close();
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]:modal')) return;
+    if (placing) stopPlacing();
+    else if (routePopup.open) routePopup.close();
   });
   const input = select('#address');
   const results = select('#address-results');
@@ -722,14 +725,184 @@
     if (!trialBlobs.has(id)) trialBlobs.set(id,trial.read(id).catch(error => { trialBlobs.delete(id); throw error; }));
     return trialBlobs.get(id);
   };
+  // ===== Poloha fotek na trase =====
+  const place = window.geoBossPhotoPlace;
+  const photoLayer = L.layerGroup().addTo(map);
+  const photoUrls = new Map();
+  const isLine = route => Boolean(route) && route.shape !== 'Point' && route.shape !== 'Polygon' && route.points.length > 1;
+  const routeFiles = route => {
+    const files = [...storedAttachments(route).filter(file => !(trial && file.moved)),
+      ...trialOf(route).map(file => ({...file,shared:true,point:Number.isFinite(file.lat) ? [file.lat,file.lon] : undefined}))];
+    if (!isLine(route)) return files;
+    return files.map(file => ({...file,metres:file.point ? place.snap(route.points,file.point).metres : null}))
+      .sort((a,b) => (a.metres ?? Infinity) - (b.metres ?? Infinity) || 0);
+  };
+  const metresText = metres => distanceFormat.format(Math.round(metres)) + ' m od začátku';
+  let highlighted = null;
+  const renderPhotoMarkers = () => {
+    photoLayer.clearLayers();
+    const route = routes[selected];
+    if (!isLine(route) || !canView(route) || draft) return;
+    const files = routeFiles(route).filter(file => file.point && !(placing?.current?.id === file.id));
+    if (!files.length && !placing) return;
+    L.marker(route.points[0],{interactive:false,keyboard:false,icon:L.divIcon({className:'photo-start',html:'<span>0 m</span>',iconSize:[0,0]})}).addTo(photoLayer);
+    // Fotky, které by se na obrazovce překrývaly, se spojí do jedné značky s počtem.
+    const large = map.getZoom() >= 18, gap = large ? 40 : 14, groups = [];
+    for (const file of files) {
+      const spot = map.latLngToLayerPoint(file.point);
+      const near = groups.find(group => group.spot.distanceTo(spot) < gap);
+      if (near) near.files.push(file); else groups.push({spot,files:[file]});
+    }
+    for (const group of groups) {
+      const [first] = group.files, count = group.files.length;
+      const icon = document.createElement('span');
+      icon.className = large ? 'photo-pin' : 'photo-dot';
+      if (group.files.some(file => file.id === highlighted)) icon.classList.add('highlighted');
+      if (large && photoUrls.has(first.id)) icon.style.backgroundImage = 'url("' + photoUrls.get(first.id) + '")';
+      if (count > 1) icon.append(Object.assign(document.createElement('b'),{textContent:count}));
+      const marker = L.marker(first.point,{zIndexOffset:500,draggable:count === 1 && !placing && matchMedia('(pointer:fine)').matches,
+        title:(count > 1 ? 'Počet fotek: ' + count : first.name) + ', ' + metresText(first.metres),
+        icon:L.divIcon({className:'photo-marker',html:icon,iconSize:[0,0]})}).addTo(photoLayer);
+      let dragged = false;
+      marker.on('click',event => {
+        L.DomEvent.stop(event);
+        if (!placing && !dragged) select('#route-popup .saved-files [data-photo="' + first.id + '"]')?.click();
+      });
+      marker.on('drag',() => { dragged = true; marker.setLatLng(place.snap(route.points,[marker.getLatLng().lat,marker.getLatLng().lng]).point); });
+      marker.on('dragend',() => { const {lat,lng} = marker.getLatLng(); savePhotoPoint(route,first,[lat,lng]); });
+    }
+  };
+  map.on('zoomend',() => renderPhotoMarkers());
+  const savePhotoPoint = async (route, file, point) => {
+    const target = routes.indexOf(route) >= 0 ? routes.indexOf(route) : selected;
+    const rounded = point.map(value => +value.toFixed(8));
+    try {
+      if (file.shared) await trial.place(file.id,rounded);
+      else {
+        const next = [...routes];
+        next[target] = {...next[target],attachments:storedAttachments(next[target]).map(item => item.id === file.id ? {...item,point:rounded} : item)};
+        if (!storeRoutes(next,true)) throw Error('Úložiště');
+      }
+      if (selected === target) renderSavedFiles(routes[target]);
+      return true;
+    } catch {
+      popupPhotoStatus.textContent = 'Místo fotky se nepodařilo uložit. Zkuste to znovu.';
+      renderPhotoMarkers();
+      return false;
+    }
+  };
+  // Umístění klepnutím do trasy, vlastní polohou nebo vzdáleností od začátku.
+  let placing = null;
+  const placePanel = select('.place-panel');
+  const placeStatus = placePanel.querySelector('.place-status');
+  const placeInput = placePanel.querySelector('input');
+  const showPlacing = () => {
+    placing.current = placing.queue[placing.done];
+    const {id,name} = placing.current;
+    placePanel.hidden = false;
+    placePanel.querySelector('.place-count').textContent = placing.queue.length > 1 ? 'Fotka ' + (placing.done + 1) + ' z ' + placing.queue.length : name;
+    const image = placePanel.querySelector('img');
+    image.hidden = !photoUrls.has(id);
+    if (photoUrls.has(id)) image.src = photoUrls.get(id);
+    placeStatus.textContent = '';
+    placeInput.value = '';
+    placeInput.max = Math.round(place.length(routes[selected].points));
+    placeInput.placeholder = '0–' + placeInput.max;
+    renderPhotoMarkers();
+  };
+  const stopPlacing = () => {
+    if (!placing) return;
+    placing = null;
+    placePanel.hidden = true;
+    root.classList.remove('placing-photo');
+    map.getContainer().classList.remove('placing');
+    renderPhotoMarkers();
+  };
+  const startPlacing = files => {
+    const route = routes[selected];
+    if (!isLine(route) || !files.length || draft) return;
+    if (measuring) clearMeasurement();
+    placing = {queue:files,done:0,current:null,busy:false};
+    root.classList.add('placing-photo');
+    map.getContainer().classList.add('placing');
+    map.fitBounds(L.latLngBounds(route.points),{paddingTopLeft:[40,70],paddingBottomRight:[40,190],maxZoom:20});
+    showPlacing();
+  };
+  const nextPlacing = () => {
+    if (!placing) return;
+    placing.done++;
+    if (placing.done >= placing.queue.length) stopPlacing(); else showPlacing();
+  };
+  const placeAt = async point => {
+    if (!placing || placing.busy) return;
+    placing.busy = true;
+    const saved = await savePhotoPoint(routes[selected],placing.current,point);
+    if (!placing) return;
+    placing.busy = false;
+    if (saved) nextPlacing(); else placeStatus.textContent = 'Uložení se nepodařilo. Zkuste to znovu.';
+  };
+  map.on('click',event => { if (placing) placeAt(place.snap(routes[selected].points,[event.latlng.lat,event.latlng.lng]).point); });
+  placePanel.querySelector('[data-place="skip"]').onclick = nextPlacing;
+  placePanel.querySelector('[data-place="stop"]').onclick = stopPlacing;
+  placePanel.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const metres = Number(placeInput.value);
+    if (placeInput.value === '' || !Number.isFinite(metres)) return;
+    placeAt(place.at(routes[selected].points,metres));
+  };
+  placePanel.querySelector('[data-place="here"]').onclick = () => {
+    if (!navigator.geolocation) { placeStatus.textContent = 'Zařízení polohu nenabízí.'; return; }
+    placeStatus.textContent = 'Zjišťuji polohu…';
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      if (!placing) return;
+      const found = place.snap(routes[selected].points,[coords.latitude,coords.longitude]);
+      if (found.distance > 50) placeStatus.textContent = 'Jste ' + distanceFormat.format(Math.round(found.distance)) + ' m od trasy. Klepněte na místo ručně.';
+      else placeAt(found.point);
+    },() => { placeStatus.textContent = 'Polohu se nepodařilo zjistit. Klepněte na místo ručně.'; },{enableHighAccuracy:true,timeout:15000});
+  };
+  root.addEventListener('geoboss:photo-place',event => {
+    const file = routeFiles(routes[selected]).find(item => item.id === event.detail);
+    if (file) startPlacing([file]);
+  });
+  root.addEventListener('geoboss:photo-show',event => {
+    const file = routeFiles(routes[selected]).find(item => item.id === event.detail);
+    if (!file?.point) return;
+    highlighted = file.id;
+    const zoom = Math.max(map.getZoom(),19), narrow = matchMedia('(max-width:615px)').matches;
+    const shift = narrow ? [0,map.getSize().y * .22] : [Math.min(210,map.getSize().x * .2),0];
+    map.setView(map.unproject(map.project(file.point,zoom).add(shift),zoom),zoom);
+    renderPhotoMarkers();
+    setTimeout(() => { if (highlighted === file.id) { highlighted = null; renderPhotoMarkers(); } },4000);
+  });
+  // GPS z fotek: do 50 m od trasy se fotka umístí sama, jinak se GeoBoss zeptá.
+  const pointsFromGps = async (route, files) => isLine(route) ? Promise.all(files.map(async file => {
+    const gps = file.type === 'image/jpeg' ? await place.readGps(file) : null;
+    const found = gps && place.snap(route.points,gps);
+    return found && found.distance <= 50 ? found.point.map(value => +value.toFixed(8)) : null;
+  })) : files.map(() => null);
+  const askForPlaces = (target, ids) => {
+    if (selected !== target || !isLine(routes[target])) return;
+    const missing = routeFiles(routes[target]).filter(file => ids.has(file.id) && !file.point);
+    const placed = ids.size - missing.length;
+    if (missing.length) startPlacing(missing);
+    if (placed) popupPhotoStatus.textContent += ' Podle GPS umístěno: ' + placed + '.';
+  };
   const savedFileUrls = [];
+  let markerTimer;
   const renderSavedFiles = route => {
     for (const url of savedFileUrls.splice(0)) URL.revokeObjectURL(url);
+    photoUrls.clear();
     const list = select('.saved-files');
     list.replaceChildren();
-    const files = [...storedAttachments(route).filter(file => !(trial && file.moved)),...trialOf(route).map(file => ({...file,shared:true}))];
+    const files = routeFiles(route);
     select('.route-attachments').hidden = !files.length;
-    for (const {id,name,shared} of files) {
+    const unplaced = isLine(route) ? files.filter(file => !file.point && !/\.pdf$/i.test(file.name)) : [];
+    const placeButton = select('[data-place="missing"]');
+    placeButton.hidden = !unplaced.length;
+    placeButton.textContent = 'Umístit na trase (' + unplaced.length + ')';
+    placeButton.onclick = () => startPlacing(unplaced);
+    renderPhotoMarkers();
+    for (const {id,name,shared,metres} of files) {
       const row = document.createElement('li');
       row.textContent = name;
       list.append(row);
@@ -752,12 +925,24 @@
           image.alt = name;
           image.loading = 'lazy';
           link.append(image);
+          link.dataset.photo = id;
           row.classList.add('photo-item');
+          photoUrls.set(id,url);
         } else {
           link.download = name;
           link.textContent = name;
         }
         row.replaceChildren(link);
+        if (isLine(route) && file.type.startsWith('image/')) {
+          link.dataset.where = metres === null ? 'bez umístění' : metresText(metres);
+          row.append(Object.assign(document.createElement('small'),{className:'photo-where',textContent:metres === null ? 'bez místa' : Math.round(metres) + ' m'}));
+          clearTimeout(markerTimer);
+          markerTimer = setTimeout(() => {
+            renderPhotoMarkers();
+            const image = placePanel.querySelector('img');
+            if (placing && image.hidden && photoUrls.has(placing.current.id)) { image.src = photoUrls.get(placing.current.id); image.hidden = false; }
+          },60);
+        }
         if (shared) {
           const remove = document.createElement('button');
           remove.type = 'button';
@@ -796,9 +981,10 @@
         return;
       }
       popupPhotoStatus.textContent = 'Nahrávám do databáze…';
-      let text;
+      let text, ids;
       try {
-        await trial.add(routeKey(route),files);
+        const points = await pointsFromGps(route,files);
+        ids = new Set(await trial.add(routeKey(route),files,points));
         text = files.length === 1 ? 'Fotka je uložená v databázi.' : 'V databázi uloženo souborů: ' + files.length + '.';
       } catch (error) {
         text = error?.code === 'geoboss/pdf' ? 'PDF může mít nejvýše 0,9 MB.'
@@ -807,6 +993,7 @@
           : 'Nahrání se nepodařilo. Zkontrolujte připojení a zkuste to znovu.';
       }
       if (selected === target) popupPhotoStatus.textContent = text;
+      if (ids) setTimeout(() => askForPlaces(target,ids),300);
       return;
     }
     const existing = storedAttachments(route);
@@ -826,7 +1013,8 @@
       savingRoute = false;
     }
     const next = [...routes];
-    next[target] = {...route,attachments:[...existing,...added.map(({id,name}) => ({id,name}))]};
+    const points = await pointsFromGps(route,files);
+    next[target] = {...route,attachments:[...existing,...added.map(({id,name},index) => ({id,name,...(points[index] ? {point:points[index]} : {})}))]};
     if (!storeRoutes(next,true)) {
       discardAttachmentFiles(added);
       popupPhotoStatus.textContent = select('.save-status').textContent || 'Fotku se nepodařilo uložit.';
@@ -834,6 +1022,7 @@
     }
     popupPhotoStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
     if (selected === target) renderSavedFiles(routes[target]);
+    askForPlaces(target,new Set(added.filter(item => item.file.type !== 'application/pdf').map(item => item.id)));
   };
   const pointForm = select('.point-form');
   const pointError = select('.point-error');
@@ -987,7 +1176,7 @@
     label.title = 'Parcela ' + number + ': poznámka a fotky';
     const open = event => {
       L.DomEvent.stop(event);
-      if (measuring || draft) return;
+      if (measuring || draft || placing) return;
       openParcel(String(feature.properties.id),String(number),layer.getCenter());
     };
     L.DomEvent.disableClickPropagation(label);
@@ -1440,6 +1629,7 @@
   };
   map.on('zoomend',refreshDrawingSymbols);
   const renderRoutes = () => {
+    queueMicrotask(renderPhotoMarkers);
     layer.clearLayers();
     if (example && selectedTypes.has(example.type)) drawLine(layer,examplePoints,networkByType.get(example.type).color,6);
     const items = select('.items');
@@ -1513,7 +1703,7 @@
               interactive:false,className:'route-halo'}).addTo(layer);
           }
         }
-        const openRoute = () => { if (!measuring && !draft) routeButton(index)?.click(); };
+        const openRoute = () => { if (!measuring && !draft && !placing) routeButton(index)?.click(); };
         if (route.shape === 'Point') {
           L.circleMarker(route.points[0],{color:network.color,radius:index===selected ? 9 : 6,
             fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:true}).on('click',openRoute).addTo(layer);
@@ -1544,6 +1734,7 @@
         const current = routeButton(index);
         const group = current?.closest('details');
         if (group) group.open = true;
+        stopPlacing();
         popupPhotoStatus.textContent = '';
         if (!routePopup.open) routePopup.show();
         select('.selected-route-title').focus();
@@ -1790,7 +1981,7 @@
     const currentDraft = draft;
     const originalFiles = storedAttachments(routes[target]);
     const added = draft.attachments.filter(attachment => attachment.file);
-    const attachments = draft.attachments.map(({id,name}) => ({id,name}));
+    const attachments = draft.attachments.map(({id,name,point,moved}) => ({id,name,...(point ? {point} : {}),...(moved ? {moved} : {})}));
     const removed = originalFiles.filter(old => !attachments.some(file => file.id === old.id));
     const next = [...routes];
     next[target] = {
@@ -1986,7 +2177,7 @@
           try {
             const file = await readAttachmentFile(item.id);
             if (!(file instanceof Blob)) throw Error('Příloha');
-            await trial.add(routeKey(routes[index]),[new File([file],item.name,{type:file.type})]);
+            await trial.add(routeKey(routes[index]),[new File([file],item.name,{type:file.type})],[item.point]);
             const next = [...routes];
             next[index] = {...next[index],attachments:storedAttachments(next[index]).map(other => other.id === item.id ? {...other,moved:true} : other)};
             storeRoutes(next,true);
@@ -2018,10 +2209,10 @@
       root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:{role:'geodet',shared:true,projects:[]}}));
       root.addEventListener('geoboss:notes-shown',refreshBar);
       trial.watch(files => {
-        const before = JSON.stringify(trialOf(routes[selected]).map(file => file.id));
+        const before = JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.lat,file.lon]));
         trialFiles = files;
         refreshBar();
-        if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => file.id)) !== before) renderSavedFiles(routes[selected]);
+        if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.lat,file.lon])) !== before) renderSavedFiles(routes[selected]);
       },lost);
     };
     document.head.append(script);

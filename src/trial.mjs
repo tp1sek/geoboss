@@ -1,7 +1,7 @@
 // Společná databáze pro připojené počítače, bez přihlášení. Počítač se připojí jednou odkazem
 // /mapa.html?zkouska=TAJNY_KOD. Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules).
 import {initializeApp} from 'firebase/app';
-import {arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, writeBatch} from 'firebase/firestore';
+import {arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch} from 'firebase/firestore';
 
 const db = getFirestore(initializeApp({
   apiKey: 'AIzaSyDAQL6zVZK4ytq5-vGW7L7AxmGk1QCkaIs', // veřejný identifikátor, data chrání pravidla
@@ -52,17 +52,22 @@ window.geoBossTrial = code => {
         .map(item => ({id: item.id, ...item.data(), time: item.data().vlozeno?.toMillis() ?? Date.now()}))
         .sort((a, b) => a.time - b.time)), onError);
     },
-    async add(route, files) {
-      for (const file of files) {
+    async add(route, files, points = []) {
+      const ids = [];
+      for (const [index, file] of files.entries()) {
         const blob = await shrink(file);
         const id = crypto.randomUUID();
         const batch = writeBatch(db);
         batch.set(at('soubory', id), {type: blob.type, data: await bytesOf(blob)});
         batch.set(at('fotky', id), {trasa: route, type: blob.type,
-          name: (file.name || 'fotka.jpg').slice(0, 120), vlozeno: serverTimestamp()});
+          name: (file.name || 'fotka.jpg').slice(0, 120), vlozeno: serverTimestamp(),
+          ...(points[index] ? {lat: points[index][0], lon: points[index][1]} : {})});
         await batch.commit();
+        if (blob.type !== 'application/pdf') ids.push(id);
       }
+      return ids;
     },
+    place: (id, [lat, lon]) => updateDoc(at('fotky', id), {lat, lon}),
     async remove(id) {
       const batch = writeBatch(db);
       batch.delete(at('fotky', id));
