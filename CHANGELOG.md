@@ -1,5 +1,11 @@
 # Změny
 
+## 0.1.108 · 28. 12. 2026
+
+- Fotky na trase: u otevřené trasy je v mapě vidět, kde která fotka vznikla, a fotky jsou seřazené podle vzdálenosti od začátku trasy.
+- Fotka s GPS do 50 m od trasy se umístí sama. U ostatních se místo zadá klepnutím do mapy, v metrech od začátku nebo vlastní polohou, případně se přeskočí a doplní později.
+- V prohlížeči fotek přibylo Ukázat v mapě a Změnit místo. Na počítači jde značku po trase přetáhnout.
+
 ## 0.1.107 · 28. 12. 2026
 
 - Prohlížeč fotek: fotka u trasy i parcely se otevře přes mapu místo nové záložky a mezi fotkami jde listovat šipkami, klávesnicí nebo přejetím prstem.
