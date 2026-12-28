@@ -59,6 +59,7 @@
   const initialZoom = 16;
   const map = L.map('live-map', {zoomControl:false,scrollWheelZoom:true,maxZoom:21}).setView(initialCenter,initialZoom);
   new ResizeObserver(() => map.invalidateSize({pan:false,debounceMoveend:true})).observe(map.getContainer());
+  map.attributionControl.setPrefix(false); // jen zdroje map (ČÚZK), licence Leafletu zůstává v jeho souboru
   root.leafletMap = map; // pro ovládání z horní lišty (js/mapa-nav.js)
   // Sdílený odkaz ?mapa=šířka,délka,přiblížení otevře mapu na stejném výřezu.
   let sharedView = (() => {
@@ -910,33 +911,37 @@
   const parcelStyle = feature => hasParcelNote(feature.properties?.id)
     ? {color:'#f5b800',weight:3,dashArray:null,fill:true,fillColor:'#ffd43b',fillOpacity:0.45}
     : {color:'#ffdf44',weight:2,dashArray:'5 5',fill:true,fillColor:'#ffdf44',fillOpacity:0};
+  // Čísla parcel vznikají až od přiblížení 19, kde jsou vidět. Stovky skrytých štítků by zpomalovaly mapu.
+  const labelZoom = 19;
+  const parcelCanvas = L.canvas({pane:'parcels',padding:0.2});
   const boundaryLayer = (data, parcels = false) => L.geoJSON(data,{
-    pane:parcels ? 'parcels' : 'boundaries', interactive:false, attribution:'Hranice © ČÚZK / RÚIAN',
+    pane:parcels ? 'parcels' : 'boundaries', interactive:false, ...(parcels ? {renderer:parcelCanvas} : {}), attribution:'Hranice © ČÚZK / RÚIAN',
     style:feature => parcels ? parcelStyle(feature) : ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
       dashArray:feature.properties?.nazev ? '10 7' : '5 5',fill:false}),
-    onEachFeature: (feature,layer) => {
-      const number = feature.properties?.cisloparcely;
-      if (!number) return;
-      const label = document.createElement('span');
-      label.textContent = number;
-      const noted = parcels && hasParcelNote(String(feature.properties.id));
-      layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',
-        className:'parcel-number' + (parcels ? ' parcel-number-link' : '') + (noted ? ' has-note' : '')});
-      if (!parcels) return;
-      // Okno parcely se otevře jen klepnutím přímo na parcelní číslo.
-      label.setAttribute('role','button');
-      label.tabIndex = 0;
-      label.title = 'Parcela ' + number + ': poznámka a fotky';
-      const open = event => {
-        L.DomEvent.stop(event);
-        if (measuring || draft) return;
-        openParcel(String(feature.properties.id),String(number),layer.getCenter());
-      };
-      L.DomEvent.disableClickPropagation(label);
-      label.addEventListener('click',open);
-      label.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') open(event); });
-    }
+    onEachFeature:(feature,layer) => { if (map.getZoom() >= labelZoom) labelParcel(feature,layer,parcels); }
   });
+  function labelParcel(feature, layer, parcels) {
+    const number = feature.properties?.cisloparcely;
+    if (!number || layer.getTooltip()) return;
+    const label = document.createElement('span');
+    label.textContent = number;
+    const noted = parcels && hasParcelNote(String(feature.properties.id));
+    layer.bindTooltip(label,{pane:'parcelLabels',permanent:true,direction:'center',
+      className:'parcel-number' + (parcels ? ' parcel-number-link' : '') + (noted ? ' has-note' : '')});
+    if (!parcels) return;
+    // Okno parcely se otevře jen klepnutím přímo na parcelní číslo.
+    label.setAttribute('role','button');
+    label.tabIndex = 0;
+    label.title = 'Parcela ' + number + ': poznámka a fotky';
+    const open = event => {
+      L.DomEvent.stop(event);
+      if (measuring || draft) return;
+      openParcel(String(feature.properties.id),String(number),layer.getCenter());
+    };
+    L.DomEvent.disableClickPropagation(label);
+    label.addEventListener('click',open);
+    label.addEventListener('keydown',event => { if (event.key === 'Enter' || event.key === ' ') open(event); });
+  }
   const boundaryStatus = select('#boundary-status');
   const boundaryOptions = select('#boundary-options');
   const municipalityBoundaries = select('#boundary-municipalities');
@@ -1061,7 +1066,13 @@
     parcelPinLayer.eachLayer(marker => { const element = marker.getElement(); if (element) element.hidden = labelled.has(marker.parcelId); });
   };
   parcelPins.onchange = scaleParcelPins;
-  map.on('zoomend',scaleParcelPins);
+  map.on('zoomend',() => {
+    if (map.getZoom() >= labelZoom) {
+      const view = map.getBounds().pad(0.1);
+      boundaryTypes.find(type => type.id === 5)?.layer?.eachLayer(layer => { if (view.intersects(layer.getBounds())) labelParcel(layer.feature,layer,true); });
+    }
+    scaleParcelPins();
+  });
 
   const renderParcelFiles = record => {
     parcelFileUrls.forEach(URL.revokeObjectURL);

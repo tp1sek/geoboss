@@ -181,7 +181,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .route-files a{color:inherit}
 #geoboss-app .measurement-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
 #geoboss-app .parcel-number{padding:1px 3px;border:0;background:#fff;color:#222;box-shadow:none;font-size:11px;font-weight:650}
-#geoboss-app #live-map:not(.show-parcel-numbers) .leaflet-parcelLabels-pane{visibility:hidden}
+#geoboss-app #live-map:not(.show-parcel-numbers) .leaflet-parcelLabels-pane{display:none}
 #geoboss-app #live-map .route-hit,#geoboss-app #live-map .protection-boundary{cursor:pointer;pointer-events:stroke}
 #geoboss-app #live-map.measuring,#geoboss-app #live-map.measuring .route-hit{cursor:crosshair}
 #geoboss-app #live-map.measuring .route-hit{pointer-events:none}

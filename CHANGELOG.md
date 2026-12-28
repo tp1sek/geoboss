@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.103 · 28. 12. 2026
+
+- Mapa je výrazně rychlejší při přibližování a posouvání: čísla parcel se vytvářejí až od přiblížení, kde jsou vidět, a hranice parcel se kreslí na jedno plátno.
+- Z pravého dolního rohu mapy odebrána zmínka o knihovně Leaflet, zdroje map (ČÚZK, RÚIAN) zůstávají.
+
 ## 0.1.102 · 22. 12. 2026
 
 - Mapa: poznámka je na všech úrovních jen drobná tečka, u čísel parcel je tečka přímo ve žlutém štítku (špendlík zrušen).
