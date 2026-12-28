@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.105 · 28. 12. 2026
+
+- Fotky a PDF jde k trase i parcele přidat přetažením z plochy nebo složky, i více najednou.
+
 ## 0.1.104 · 28. 12. 2026
 
 - Zkouška databáze: přes tajný odkaz se fotky k trasám ukládají do společné databáze a jsou vidět i na jiném počítači. Běžný web beze změny.

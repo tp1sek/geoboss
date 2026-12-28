@@ -375,3 +375,8 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .trial-bar button{min-height:32px;padding:0 10px;border:1px solid #ffffff59;border-radius:7px;background:transparent;color:#fff;font:600 13px 'Inter',sans-serif;cursor:pointer}
 @media(max-width:900px){#geoboss-app .trial-bar{top:96px}}
 @media print{#geoboss-app .trial-bar{display:none!important}}
+/* Přetažení fotky do okna */
+#geoboss-app .drop-hint{color:var(--muted,#5b6372);font-size:12.5px}
+#geoboss-app dialog.drop-ready{outline:3px dashed #ff555c;outline-offset:-8px}
+#geoboss-app dialog.drop-ready .photo-button{background:#bf2026;color:#fff}
+@media(hover:none){#geoboss-app .drop-hint{display:none}}
