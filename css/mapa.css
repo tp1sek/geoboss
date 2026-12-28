@@ -369,3 +369,9 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #live-map:not(.pins-off) .parcel-number-link.has-note::before{content:"";position:static;display:inline-block;width:6px;height:6px;margin:0 4px 0 1px;border:0;border-radius:50%;background:#e5232f;vertical-align:1px}
 #geoboss-app .cadastral-basemap .parcel-number-link:not(.has-note):not(:hover){background:transparent;color:transparent}
 #geoboss-app #live-map.measuring .parcel-number-link{pointer-events:none}
+/* Přihlášení do databáze */
+#geoboss-app .account-link{justify-self:start;min-height:40px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#geoboss-app .account-demo{display:grid;gap:8px;margin-top:4px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+#geoboss-app .account-demo button{justify-self:start}
+#geoboss-app .account-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+#geoboss-app .account-facts dt{color:var(--muted,#5b6372)}#geoboss-app .account-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}

@@ -1,0 +1,56 @@
+rules_version = '2';
+// Pravidla GeoBossu. Vkládají se do konzole Firebase: Firestore → Rules → Publish.
+// Účty a role (kolekce users) zakládá jen správce v konzoli, z webu je nikdo nezmění.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function account() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function surveyor() { return signedIn() && account().role == 'geodet'; }
+    function mayUse(project) {
+      return signedIn() && (account().role == 'geodet' ||
+        (account().role == 'zakaznik' && project in account().projects));
+    }
+    function validNote(note, id) {
+      return note.keys().hasOnly(['project','parcela','number','lat','lon','note','fotky','zalozil','autor','autorJmeno','upraveno'])
+        && note.parcela == id && id.matches('^[0-9]{1,15}$')
+        && note.project is string && note.project.size() <= 40
+        && note.number is string && note.number.size() <= 20
+        && note.lat is number && note.lon is number
+        && note.note is string && note.note.size() <= 2000
+        && note.fotky is list && note.fotky.size() <= 10
+        && note.autorJmeno is string && note.autorJmeno.size() <= 120
+        && note.autor == request.auth.uid && note.upraveno == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /poznamky/{id} {
+      allow read: if mayUse(resource.data.project);
+      allow create: if mayUse(request.resource.data.project) && validNote(request.resource.data, id)
+        && request.resource.data.zalozil == request.auth.uid;
+      allow update: if mayUse(resource.data.project) && validNote(request.resource.data, id)
+        && request.resource.data.project == resource.data.project
+        && request.resource.data.zalozil == resource.data.zalozil;
+      allow delete: if surveyor() || (mayUse(resource.data.project) && resource.data.zalozil == request.auth.uid);
+
+      match /fotky/{photo} {
+        function parent() { return get(/databases/$(database)/documents/poznamky/$(id)).data; }
+        allow read: if mayUse(resource.data.project);
+        allow create: if mayUse(request.resource.data.project)
+          && request.resource.data.project == parent().project
+          && request.resource.data.keys().hasOnly(['project','type','data','autor','vlozeno'])
+          && request.resource.data.type in ['image/jpeg','application/pdf']
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000
+          && request.resource.data.autor == request.auth.uid && request.resource.data.vlozeno == request.time;
+        allow update: if false;
+        allow delete: if surveyor() || (mayUse(resource.data.project)
+          && (resource.data.autor == request.auth.uid || parent().zalozil == request.auth.uid));
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

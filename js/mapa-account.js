@@ -1,4 +1,4 @@
-// Demo přihlášení a profil (jen v tomto prohlížeči, bez serveru).
+// Přihlášení do databáze (Firebase, js/../src/cloud.mjs) a ukázka geodeta bez účtu.
 (() => {
   const root = document.getElementById('geoboss-app');
   const account = action => root.querySelector('[data-account="' + action + '"]');
@@ -44,6 +44,53 @@
   };
   let email = read('sessionStorage', sessionKey);
   let profile = email ? loadProfile(email) : {};
+  // ===== Skutečný účet =====
+  const cloudPanel = account('cloud');
+  const cloudFlag = 'geoboss-cloud';
+  const roleNames = {geodet:'Geodet, vidí všechny zakázky', zakaznik:'Zákazník'};
+  let cloudAccount = null;
+  let cloudLoading;
+  let restoring = Boolean(read('localStorage', cloudFlag)); // obnovení přihlášení po načtení stránky
+  const loadCloud = () => cloudLoading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/vendor/firebase/cloud.js';
+    script.onload = () => {
+      window.geoBossCloud.onAccount((next, problem) => {
+        const changed = next?.uid !== cloudAccount?.uid;
+        const keepView = restoring && params.has('mapa');
+        restoring = false;
+        if (!next && !changed) {
+          if (!problem) write('localStorage', cloudFlag, null);
+          if (problem) message.textContent = problem;
+          return;
+        }
+        cloudAccount = next;
+        write('localStorage', cloudFlag, next ? '1' : null);
+        if (next) { email = null; profile = {}; write('sessionStorage', sessionKey, null); write('sessionStorage', accountKey, null); }
+        pilotAccount = next ? {label:next.name, role:next.role === 'geodet' ? 'surveyor' : 'customer', project:next.projects[0] || ''} : currentAccount();
+        root.querySelector('.pilot-current').textContent = pilotAccount.label;
+        renderAccount();
+        if (problem) message.textContent = problem;
+        else if (next && dialog.open) { dialog.close(); profileStatus.textContent = 'Přihlášení proběhlo.'; }
+        if (changed) {
+          root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:next}));
+          root.dispatchEvent(new CustomEvent('geoboss:pilot-account',{detail:{keepView}}));
+        }
+      });
+      resolve(window.geoBossCloud);
+    };
+    script.onerror = () => { cloudLoading = undefined; script.remove(); reject(Object.assign(Error('cloud'),{code:'auth/network-request-failed'})); };
+    document.head.append(script);
+  });
+  const problemText = error => ({
+    'auth/invalid-credential':'E-mail nebo heslo nesouhlasí.',
+    'auth/wrong-password':'E-mail nebo heslo nesouhlasí.',
+    'auth/user-not-found':'E-mail nebo heslo nesouhlasí.',
+    'auth/invalid-email':'Zkontrolujte tvar e-mailu.',
+    'auth/user-disabled':'Účet je vypnutý. Ozvěte se správci GeoBossu.',
+    'auth/too-many-requests':'Příliš mnoho pokusů. Zkuste to za chvíli, nebo si obnovte heslo.',
+    'auth/network-request-failed':'Nepodařilo se připojit. Zkontrolujte internet a zkuste to znovu.'
+  })[error?.code] || 'Přihlášení se nepodařilo. Zkuste to prosím znovu.';
   function renderAccount() {
     const signedIn = Boolean(email);
     root.dataset.role = pilotAccount.role;
@@ -53,10 +100,22 @@
     opener.textContent = signedIn ? 'Můj profil' : 'Přihlásit se';
     signIn.hidden = signedIn;
     form.hidden = !signedIn;
-    root.querySelector('#geoboss-account-title').textContent = signedIn ? 'Můj profil' : 'Přihlášení do Geobossu';
-    note.textContent = signedIn
-      ? 'Ukázkový profil. Změny se ukládají jen v tomto prohlížeči.'
-      : 'Ukázka přihlášení. Použijte testovací e-mail. Aplikace neposílá ověřovací zprávu.';
+    cloudPanel.hidden = !cloudAccount;
+    if (cloudAccount) {
+      signIn.hidden = true;
+      opener.textContent = 'Můj profil';
+      const text = (name, value) => { cloudPanel.querySelector('[data-cloud="' + name + '"]').textContent = value; };
+      text('name', cloudAccount.name);
+      text('email', cloudAccount.email);
+      text('role', roleNames[cloudAccount.role] + (cloudAccount.role === 'zakaznik' ? ': ' + (cloudAccount.projects.map(id => window.geoBossProjects?.get(id) || id).join(', ') || 'zatím bez zakázky') : ''));
+      const waiting = window.geoBossNoteImport?.count() || 0;
+      account('import').hidden = !waiting;
+      account('import').textContent = 'Přenést poznámky z tohoto prohlížeče (' + waiting + ')';
+    }
+    root.querySelector('#geoboss-account-title').textContent = signedIn || cloudAccount ? 'Můj profil' : 'Přihlášení do GeoBossu';
+    note.textContent = cloudAccount ? 'Poznámky k parcelám a jejich fotky jsou uložené v databázi.'
+      : signedIn ? 'Ukázkový profil. Změny se ukládají jen v tomto prohlížeči.'
+      : 'Účet zakládá správce GeoBossu.';
     form.elements.namedItem('email').value = email || '';
     form.elements.namedItem('fullName').value = profile.fullName || '';
     form.elements.namedItem('jobTitle').value = profile.jobTitle || '';
@@ -70,22 +129,61 @@
     profileStatus.textContent = '';
     renderAccount();
     dialog.showModal();
-    const field = email ? form.elements.namedItem('fullName') : signIn.elements.namedItem('email');
+    const field = cloudAccount ? account('cloud-sign-out') : email ? form.elements.namedItem('fullName') : signIn.elements.namedItem('email');
     field.focus();
   };
   account('close').onclick = () => dialog.close();
   dialog.addEventListener('close', () => opener.focus());
-  signIn.addEventListener('submit', event => {
+  signIn.addEventListener('submit', async event => {
     event.preventDefault();
-    email = signIn.elements.namedItem('email').value.trim().toLowerCase();
+    const button = signIn.querySelector('[type=submit]');
+    if (button.disabled) return;
+    const password = signIn.elements.namedItem('password');
+    button.disabled = true;
+    message.textContent = 'Přihlašuji…';
+    try {
+      const cloud = await loadCloud();
+      await cloud.signIn(signIn.elements.namedItem('email').value.trim(), password.value);
+    } catch (error) {
+      message.textContent = problemText(error);
+      password.focus();
+    }
+    password.value = '';
+    button.disabled = false;
+  });
+  account('reset').onclick = async () => {
+    const field = signIn.elements.namedItem('email');
+    if (!field.reportValidity()) return;
+    message.textContent = 'Posílám…';
+    try {
+      await (await loadCloud()).resetPassword(field.value.trim());
+      message.textContent = 'Pokud účet existuje, přijde vám e-mail s odkazem na nové heslo.';
+    } catch (error) { message.textContent = error?.code === 'auth/user-not-found' ? 'Pokud účet existuje, přijde vám e-mail s odkazem na nové heslo.' : problemText(error); }
+  };
+  account('cloud-sign-out').onclick = async () => {
+    root.dispatchEvent(new Event('geoboss:sign-out'));
+    await window.geoBossCloud.signOut();
+    dialog.close();
+  };
+  account('import').onclick = async () => {
+    const button = account('import');
+    button.disabled = true;
+    message.textContent = 'Přenáším…';
+    const {done, skipped, failed} = await window.geoBossNoteImport.run();
+    button.disabled = false;
+    renderAccount();
+    message.textContent = 'Přeneseno: ' + done + (skipped ? ', už v databázi: ' + skipped : '') + (failed ? ', nepodařilo se: ' + failed : '') + '.';
+  };
+  account('demo-geodet').onclick = () => {
+    email = 'geodet@example.com';
     profile = loadProfile(email);
     write('sessionStorage', sessionKey, email);
-    write('sessionStorage', accountKey, signIn.elements.namedItem('demoAccount').value || null);
+    write('sessionStorage', accountKey, 'geodet');
     signIn.reset();
     renderAccount();
     switchAccount();
     form.elements.namedItem('fullName').focus();
-  });
+  };
   form.addEventListener('submit', event => {
     event.preventDefault();
     const nameField = form.elements.namedItem('fullName');
@@ -118,4 +216,5 @@
   root.querySelector('.pilot-current').textContent = pilotAccount.label;
   renderAccount();
   root.dispatchEvent(new Event('geoboss:pilot-account'));
+  if (read('localStorage', cloudFlag)) loadCloud().catch(() => {});
 })();

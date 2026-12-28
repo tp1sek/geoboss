@@ -486,7 +486,9 @@
     ['jihlava','ELPE – Jihlava, Na Bělidle'],
     ['bacovice','Bácovice – veřejné osvětlení']
   ]);
-  const isProjectRoute = route => projects.has(route.project) && (route.project === 'bacovice' || route.company === 'ELPE');
+  window.geoBossProjects = projects;
+  let cloudAccount = null; // účet z databáze, viz geoboss:cloud-account
+  const isProjectRoute = route => cloudAccount?.role === 'zakaznik' ? cloudAccount.projects.includes(route.project) : projects.has(route.project) && (route.project === 'bacovice' || route.company === 'ELPE');
   const canView = route => Boolean(route) && (!pilot || root.dataset.role === 'surveyor' ||
     root.dataset.role === 'customer' && isProjectRoute(route));
   const visibleRoutes = () => routes.filter(canView);
@@ -1008,7 +1010,7 @@
   };
   map.on('moveend',refreshBoundaries);
 
-  // ===== Poznámky a fotky k parcelám (zatím v prohlížeči, později v databázi) =====
+  // ===== Poznámky a fotky k parcelám (přihlášení v databázi, ukázka jen v prohlížeči) =====
   const parcelNotesKey = 'geoboss-parcel-notes';
   let parcelNotes = (() => {
     try {
@@ -1019,6 +1021,22 @@
   const saveParcelNotes = () => {
     try { localStorage.setItem(parcelNotesKey,JSON.stringify(parcelNotes)); return true; }
     catch { return false; }
+  };
+  const localNotes = parcelNotes;
+  let stopNotes = null;
+  // Poznámka patří k nejbližší zakázce. Podle ní pravidla databáze určují, kdo ji uvidí.
+  const nearestProject = center => {
+    const allowed = cloudAccount.role === 'geodet' ? null : new Set(cloudAccount.projects);
+    let best = null, distance = Infinity;
+    for (const route of routes) {
+      if (!projects.has(route.project) || allowed && !allowed.has(route.project)) continue;
+      for (const point of route.points) {
+        const metres = map.distance(center,point);
+        if (metres < distance) { distance = metres; best = route.project; }
+      }
+    }
+    if (best && distance <= 5000) return best;
+    return allowed ? null : 'ostatni';
   };
   function hasParcelNote(id) {
     const record = parcelNotes[id];
@@ -1084,7 +1102,9 @@
       const row = document.createElement('li');
       row.textContent = name;
       parcelFiles.append(row);
-      readAttachmentFile(id).then(file => {
+      const parcel = openParcelId;
+      (cloudAccount ? window.geoBossCloud.readPhoto(parcel,id) : readAttachmentFile(id)).then(file => {
+        if (!file) throw Error('Příloha');
         if (!row.isConnected || !(file instanceof Blob) || !attachmentTypes.has(file.type)) return;
         const url = URL.createObjectURL(file);
         parcelFileUrls.push(url);
@@ -1105,8 +1125,15 @@
           link.textContent = name;
         }
         row.replaceChildren(link);
-      }).catch(() => { row.textContent = name + ' (soubor není v tomto prohlížeči)'; });
+      }).catch(() => { row.textContent = name + (cloudAccount ? ' (nepodařilo se načíst)' : ' (soubor není v tomto prohlížeči)'); });
     }
+  };
+  const mayDeleteNote = id => hasParcelNote(id) &&
+    (!cloudAccount || cloudAccount.role === 'geodet' || parcelNotes[id].owner === cloudAccount.uid);
+  const renderParcelSubtitle = record => {
+    select('.parcel-subtitle').textContent = !cloudAccount ? 'Ukázka: poznámka a fotky zůstanou jen v tomto prohlížeči.'
+      : record?.author ? 'Naposledy upravil(a) ' + record.author + ', ' + new Date(record.updatedAt).toLocaleString('cs-CZ',{dateStyle:'medium',timeStyle:'short'})
+      : 'Poznámku uvidí geodeti a zákazník této zakázky.';
   };
   function openParcel(id, number, center) {
     openParcelId = id;
@@ -1114,9 +1141,10 @@
     select('.parcel-title').textContent = 'Parcela ' + number;
     parcelNote.value = record?.note || '';
     parcelStatus.textContent = '';
-    parcelDelete.hidden = !hasParcelNote(id);
+    parcelDelete.hidden = !mayDeleteNote(id);
     parcelPopup.dataset.number = number;
     parcelPopup.dataset.center = JSON.stringify([+center.lat.toFixed(7),+center.lng.toFixed(7)]);
+    renderParcelSubtitle(record);
     renderParcelFiles(record);
     if (!parcelPopup.open) parcelPopup.showModal();
     select('.parcel-title').focus();
@@ -1142,8 +1170,40 @@
   };
   select('[data-parcel="close"]').onclick = () => parcelPopup.close();
   parcelPopup.addEventListener('click',event => { if (event.target === parcelPopup) parcelPopup.close(); });
+  // Zápis do databáze. Mapu a seznam pak obnoví živé sledování (watchNotes).
+  const cloudWrite = async (action, doneText) => {
+    const id = openParcelId;
+    const say = text => { if (openParcelId === id) parcelStatus.textContent = text; };
+    say('Ukládám…');
+    try {
+      await action(id);
+      say(doneText);
+      return true;
+    } catch (error) {
+      say(error?.code === 'geoboss/pdf' ? 'PDF může mít nejvýše 0,9 MB.'
+        : error?.code === 'geoboss/photo' || error?.name === 'InvalidStateError' ? 'Fotku se nepodařilo zpracovat. Zkuste JPG nebo PNG.'
+        : error?.code === 'permission-denied' ? 'K této parcele nemáte oprávnění zapisovat.'
+        : 'Uložení se nepodařilo. Zkontrolujte připojení a zkuste to znovu.');
+      return false;
+    }
+  };
+  const cloudRecord = () => {
+    const record = parcelRecord();
+    record.project = parcelNotes[openParcelId]?.project ?? nearestProject(record.center);
+    if (!record.project) parcelStatus.textContent = 'Poznámku lze přidat jen v okolí vašich zakázek.';
+    return record.project ? record : null;
+  };
   select('[data-parcel="save"]').onclick = () => {
     if (!openParcelId) return;
+    if (cloudAccount) {
+      const record = cloudRecord();
+      if (!record) return;
+      record.note = parcelNote.value.trim().slice(0,2000);
+      const isNew = !parcelNotes[openParcelId];
+      if (isNew && !record.note) { parcelStatus.textContent = 'Poznámka je prázdná.'; return; }
+      cloudWrite(id => window.geoBossCloud.saveNote(id,record,isNew),'Poznámka je uložená v databázi.');
+      return;
+    }
     const record = parcelRecord();
     record.note = parcelNote.value.trim().slice(0,2000);
     if (commitParcel(record.note || record.attachments?.length ? record : null)) {
@@ -1152,6 +1212,11 @@
   };
   parcelDelete.onclick = () => {
     if (!openParcelId || !confirm('Smazat poznámku a všechny fotky u této parcely?')) return;
+    if (cloudAccount) {
+      const record = parcelNotes[openParcelId];
+      cloudWrite(id => window.geoBossCloud.removeNote(id,record),'Poznámka a fotky jsou smazané.').then(done => { if (done) parcelNote.value = ''; });
+      return;
+    }
     const files = parcelNotes[openParcelId]?.attachments || [];
     if (commitParcel(null)) {
       discardAttachmentFiles(files);
@@ -1174,6 +1239,14 @@
       parcelStatus.textContent = 'K jedné parcele lze přidat nejvýše 10 příloh.';
       return;
     }
+    if (cloudAccount) {
+      const target = cloudRecord();
+      if (!target) return;
+      target.note = parcelNote.value.trim().slice(0,2000);
+      const isNew = !parcelNotes[openParcelId];
+      cloudWrite(id => window.geoBossCloud.addPhotos(id,target,files,isNew),files.length === 1 ? 'Fotka je uložená v databázi.' : 'Uloženo souborů: ' + files.length + '.');
+      return;
+    }
     const added = files.map(file => ({id:crypto.randomUUID(),name:file.name || 'fotka.jpg',file}));
     parcelStatus.textContent = 'Ukládám…';
     try {
@@ -1189,6 +1262,51 @@
     parcelStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
   };
   renderParcelPins();
+  const showNotes = notes => {
+    const before = openParcelId && JSON.stringify(parcelNotes[openParcelId]?.attachments || []);
+    parcelNotes = notes;
+    restyleParcels();
+    renderParcelPins();
+    if (!parcelPopup.open || !openParcelId) return;
+    const record = notes[openParcelId];
+    parcelDelete.hidden = !mayDeleteNote(openParcelId);
+    renderParcelSubtitle(record);
+    if (JSON.stringify(record?.attachments || []) !== before) renderParcelFiles(record);
+  };
+  root.addEventListener('geoboss:cloud-account',event => {
+    stopNotes?.();
+    stopNotes = null;
+    if (parcelPopup.open) parcelPopup.close();
+    cloudAccount = event.detail;
+    showNotes(cloudAccount ? {} : localNotes);
+    if (cloudAccount) stopNotes = window.geoBossCloud.watchNotes(showNotes,() => {
+      select('.profile-status').textContent = 'Poznámky z databáze se nepodařilo načíst.';
+    });
+  });
+  // Jednorázový přenos poznámek uložených dřív jen v tomto prohlížeči. Místní kopie zůstává.
+  const pendingNotes = () => cloudAccount ? Object.entries(localNotes).filter(([id,record]) =>
+    (record.note?.trim() || record.attachments?.length) && Array.isArray(record.center) && !parcelNotes[id] && nearestProject(record.center)) : [];
+  window.geoBossNoteImport = {
+    count:() => pendingNotes().length,
+    async run() {
+      const result = {done:0,skipped:0,failed:0};
+      for (const [id,record] of pendingNotes()) {
+        if (parcelNotes[id]) { result.skipped++; continue; }
+        try {
+          const target = {...record,project:nearestProject(record.center)};
+          const files = [];
+          for (const item of record.attachments || []) {
+            const file = await readAttachmentFile(item.id);
+            if (file instanceof Blob) files.push(new File([file],item.name,{type:file.type}));
+          }
+          if (files.length) await window.geoBossCloud.addPhotos(id,target,files,true);
+          else await window.geoBossCloud.saveNote(id,target,true);
+          result.done++;
+        } catch { result.failed++; }
+      }
+      return result;
+    }
+  };
 
   buttons.boundaries.onclick = () => {
     boundaryOptions.hidden = !boundaryOptions.hidden;
@@ -1384,7 +1502,7 @@
     refreshDrawingSymbols();
     drawingSymbolsLayer.addTo(layer);
     for (const {details,list} of groups.values()) {
-      if (list.childElementCount || details.dataset.project === 'jihlava') items.append(details);
+      if (list.childElementCount || details.dataset.project === 'jihlava' && cloudAccount?.role !== 'zakaznik') items.append(details);
     }
   };
   buttons.networks.onchange = () => {
@@ -1752,8 +1870,8 @@
     panel.querySelector('strong').textContent = networkByType.get(example.type).label + ' · ' + example.address;
     panel.hidden = false;
   }
-  root.addEventListener('geoboss:pilot-account',() => {
-    requestAnimationFrame(() => focusProject(root.dataset.project));
+  root.addEventListener('geoboss:pilot-account',event => {
+    if (!event.detail?.keepView) requestAnimationFrame(() => focusProject(root.dataset.project));
     stopSearch();
     input.value = '';
     addressStatus.textContent = '';

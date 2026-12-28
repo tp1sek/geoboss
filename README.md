@@ -61,3 +61,14 @@ Projekt na Vercelu je napojený na GitHub. Každý push do větve `main` se nasa
 ## Mapa aplikace
 
 Stránka `mapa-aplikace.html` popisuje ovládání aplikace. Při každé změně ovládání (nové tlačítko, panel, okno nebo postup) ji aktualizujte spolu s verzí.
+
+## Databáze (Firebase)
+
+Projekt `geoboss-ab95c`: Authentication (e-mail a heslo) a Firestore ve Frankfurtu. Kód je v `src/cloud.mjs`, sestaví se do `vendor/firebase/cloud.js` a načítá se jen při přihlášení. Pravidla přístupu jsou ve `firebase/firestore.rules`; po změně se musí publikovat v konzoli (Firestore → Rules).
+
+Účet zakládá jen správce:
+
+1. Authentication → Users → Add user (e-mail a heslo).
+2. Firestore → kolekce `users` → dokument s ID = User UID a poli `name` (text), `role` (`geodet` nebo `zakaznik`) a `projects` (pole ID zakázek: `firma`, `jihlava`, `bacovice`; u geodeta prázdné).
+
+V databázi jsou poznámky k parcelám a jejich fotky (zmenšené do 700 kB). Trasy a jejich fotky zatím ne.
