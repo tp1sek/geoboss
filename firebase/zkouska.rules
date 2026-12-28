@@ -1,9 +1,9 @@
-// Dočasný blok pro zkoušku fotek bez přihlášení. Vkládá se dovnitř match /databases/{database}/documents.
-// TAJNY_KOD se vyplňuje jen v konzoli Firebase, do repozitáře nepatří. Po zkoušce blok smažte.
+// Společná databáze pro připojené počítače bez přihlášení. Vkládá se dovnitř match /databases/{database}/documents.
+// TAJNY_KOD se vyplňuje jen v konzoli Firebase, do repozitáře nepatří. Až začnou fungovat účty, blok smažte.
 match /zkouska/{kod} {
-  function trial() { return kod == 'TAJNY_KOD' && request.time < timestamp.date(2027, 1, 11); }
+  function trial() { return kod == 'TAJNY_KOD'; }
   match /fotky/{id} {
-    allow read: if trial();
+    allow read, delete: if trial();
     allow create: if trial()
       && request.resource.data.keys().hasOnly(['trasa','type','name','vlozeno'])
       && request.resource.data.trasa is string && request.resource.data.trasa.size() <= 40
@@ -12,10 +12,21 @@ match /zkouska/{kod} {
       && request.resource.data.vlozeno == request.time;
   }
   match /soubory/{id} {
-    allow get: if trial();
+    allow get, delete: if trial();
     allow create: if trial()
       && request.resource.data.keys().hasOnly(['type','data'])
       && request.resource.data.type in ['image/jpeg','application/pdf']
       && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000;
+  }
+  match /parcely/{id} {
+    allow read, delete: if trial();
+    allow create, update: if trial() && id.matches('^[0-9]{1,15}$')
+      && request.resource.data.keys().hasOnly(['number','project','lat','lon','note','fotky','upraveno'])
+      && request.resource.data.number is string && request.resource.data.number.size() <= 20
+      && request.resource.data.project is string && request.resource.data.project.size() <= 40
+      && request.resource.data.lat is number && request.resource.data.lon is number
+      && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+      && request.resource.data.fotky is list && request.resource.data.fotky.size() <= 10
+      && request.resource.data.upraveno == request.time;
   }
 }

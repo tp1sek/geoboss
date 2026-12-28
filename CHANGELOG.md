@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.106 · 28. 12. 2026
+
+- Fotky k trasám i poznámky a fotky k parcelám se na připojených počítačích ukládají do společné databáze, i na běžné adrese. Počítač se připojí jednou odkazem.
+- Tlačítko pro přenos fotek a poznámek uložených dřív jen v prohlížeči a mazání fotek z databáze.
+
 ## 0.1.105 · 28. 12. 2026
 
 - Fotky a PDF jde k trase i parcele přidat přetažením z plochy nebo složky, i více najednou.

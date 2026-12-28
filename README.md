@@ -1,4 +1,4 @@
-# GeoBoss 0.1.105
+# GeoBoss 0.1.106
 
 Statické demo mapové evidence inženýrských sítí: úvodní stránka, mapová aplikace, ukázková evidence a procesní mapa. Nepotřebuje build ani server, stačí statický hosting.
 
@@ -61,3 +61,12 @@ Projekt na Vercelu je napojený na GitHub. Každý push do větve `main` se nasa
 ## Mapa aplikace
 
 Stránka `mapa-aplikace.html` popisuje ovládání aplikace. Při každé změně ovládání (nové tlačítko, panel, okno nebo postup) ji aktualizujte spolu s verzí.
+
+## Společná databáze (Firebase)
+
+Projekt `geoboss-ab95c`, Firestore ve Frankfurtu. Kód je v `src/trial.mjs`, sestaví se do `vendor/firebase/trial.js` a načte se jen na připojeném počítači.
+
+- **Připojení počítače:** jednou otevřít `/mapa.html?zkouska=TAJNY_KOD`. Kód se zapamatuje v prohlížeči. Do repozitáře nepatří, je jen v pravidlech v konzoli Firebase.
+- **Odpojení:** `/mapa.html?zkouska=konec`.
+- **Pravidla:** `firebase/zkouska.rules`. Změnou kódu v pravidlech se odpojí všechny počítače.
+- Nepřipojený návštěvník databázi nevidí a jeho fotky zůstávají v prohlížeči.

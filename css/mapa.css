@@ -369,7 +369,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #live-map:not(.pins-off) .parcel-number-link.has-note::before{content:"";position:static;display:inline-block;width:6px;height:6px;margin:0 4px 0 1px;border:0;border-radius:50%;background:#e5232f;vertical-align:1px}
 #geoboss-app .cadastral-basemap .parcel-number-link:not(.has-note):not(:hover){background:transparent;color:transparent}
 #geoboss-app #live-map.measuring .parcel-number-link{pointer-events:none}
-/* Zkušební režim fotek */
+/* Připojená databáze */
 #geoboss-app .trial-bar{position:absolute;left:12px;top:12px;z-index:1001;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;max-width:min(430px,calc(100% - 24px));padding:8px 12px;border-radius:10px;background:#191e30;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 4px 18px #10152455}
 #geoboss-app .trial-bar[hidden]{display:none}
 #geoboss-app .trial-bar button{min-height:32px;padding:0 10px;border:1px solid #ffffff59;border-radius:7px;background:transparent;color:#fff;font:600 13px 'Inter',sans-serif;cursor:pointer}
@@ -380,3 +380,9 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app dialog.drop-ready{outline:3px dashed #ff555c;outline-offset:-8px}
 #geoboss-app dialog.drop-ready .photo-button{background:#bf2026;color:#fff}
 @media(hover:none){#geoboss-app .drop-hint{display:none}}
+#geoboss-app .trial-bar{padding:6px 10px 6px 26px}
+#geoboss-app .trial-bar::before{content:"";position:absolute;left:11px;top:18px;width:8px;height:8px;border-radius:50%;background:#4ade80}
+#geoboss-app .trial-bar span{min-height:32px;display:inline-flex;align-items:center}
+#geoboss-app .photo-item{position:relative}
+#geoboss-app .photo-remove{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#191e30d9;color:#fff;font:700 17px/1 'Inter',sans-serif;cursor:pointer}
+#geoboss-app .photo-remove:hover,#geoboss-app .photo-remove:focus-visible{background:#bf2026}

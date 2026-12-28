@@ -1,7 +1,7 @@
-// Zkušební režim fotek k trasám bez přihlášení: /mapa.html?zkouska=TAJNY_KOD
-// Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules). Zkouška má datum konce.
+// Společná databáze pro připojené počítače, bez přihlášení. Počítač se připojí jednou odkazem
+// /mapa.html?zkouska=TAJNY_KOD. Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules).
 import {initializeApp} from 'firebase/app';
-import {Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, writeBatch} from 'firebase/firestore';
+import {arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, writeBatch} from 'firebase/firestore';
 
 const db = getFirestore(initializeApp({
   apiKey: 'AIzaSyDAQL6zVZK4ytq5-vGW7L7AxmGk1QCkaIs', // veřejný identifikátor, data chrání pravidla
@@ -34,26 +34,72 @@ const shrink = async file => {
   throw Object.assign(Error('photo'), {code: 'geoboss/photo'});
 };
 
-window.geoBossTrial = code => ({
-  watch(onChange, onError) {
-    return onSnapshot(collection(db, 'zkouska', code, 'fotky'), snapshot => onChange(snapshot.docs
-      .map(item => ({id: item.id, ...item.data(), time: item.data().vlozeno?.toMillis() ?? Date.now()}))
-      .sort((a, b) => a.time - b.time)), onError);
-  },
-  async add(route, files) {
-    for (const file of files) {
-      const blob = await shrink(file);
-      const id = crypto.randomUUID();
-      const batch = writeBatch(db);
-      batch.set(doc(db, 'zkouska', code, 'soubory', id), {type: blob.type,
-        data: Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer()))});
-      batch.set(doc(db, 'zkouska', code, 'fotky', id), {trasa: route, type: blob.type,
-        name: (file.name || 'fotka.jpg').slice(0, 120), vlozeno: serverTimestamp()});
-      await batch.commit();
-    }
-  },
-  async read(id) {
-    const data = (await getDoc(doc(db, 'zkouska', code, 'soubory', id))).data();
+const bytesOf = async blob => Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer()));
+
+window.geoBossTrial = code => {
+  const at = (...path) => doc(db, 'zkouska', code, ...path);
+  const all = name => collection(db, 'zkouska', code, name);
+  const read = async id => {
+    const data = (await getDoc(at('soubory', id))).data();
     return data && new Blob([data.data.toUint8Array()], {type: data.type});
-  }
-});
+  };
+  const parcel = record => ({number: String(record.number), project: record.project,
+    lat: record.center[0], lon: record.center[1], upraveno: serverTimestamp()});
+  return {
+    // Fotky k trasám
+    watch(onChange, onError) {
+      return onSnapshot(all('fotky'), snapshot => onChange(snapshot.docs
+        .map(item => ({id: item.id, ...item.data(), time: item.data().vlozeno?.toMillis() ?? Date.now()}))
+        .sort((a, b) => a.time - b.time)), onError);
+    },
+    async add(route, files) {
+      for (const file of files) {
+        const blob = await shrink(file);
+        const id = crypto.randomUUID();
+        const batch = writeBatch(db);
+        batch.set(at('soubory', id), {type: blob.type, data: await bytesOf(blob)});
+        batch.set(at('fotky', id), {trasa: route, type: blob.type,
+          name: (file.name || 'fotka.jpg').slice(0, 120), vlozeno: serverTimestamp()});
+        await batch.commit();
+      }
+    },
+    async remove(id) {
+      const batch = writeBatch(db);
+      batch.delete(at('fotky', id));
+      batch.delete(at('soubory', id));
+      await batch.commit();
+    },
+    read,
+    // Poznámky a fotky k parcelám (stejné rozhraní, jaké bude mít přihlášený účet)
+    notes: {
+      watchNotes(onChange, onError) {
+        return onSnapshot(all('parcely'), snapshot => onChange(Object.fromEntries(snapshot.docs.map(item => {
+          const data = item.data();
+          return [item.id, {project: data.project, number: data.number, note: data.note || '', center: [data.lat, data.lon],
+            attachments: data.fotky || [], updatedAt: data.upraveno?.toMillis() ?? Date.now()}];
+        }))), onError);
+      },
+      saveNote: (id, record, isNew) => setDoc(at('parcely', id),
+        {...parcel(record), note: record.note || '', ...(isNew ? {fotky: []} : {})}, {merge: true}),
+      async addPhotos(id, record, files, isNew) {
+        const ready = [];
+        for (const file of files) ready.push({id: crypto.randomUUID(), name: (file.name || 'fotka.jpg').slice(0, 120), blob: await shrink(file)});
+        if (isNew) await this.saveNote(id, record, true);
+        for (const photo of ready) {
+          const batch = writeBatch(db);
+          batch.set(at('soubory', photo.id), {type: photo.blob.type, data: await bytesOf(photo.blob)});
+          batch.set(at('parcely', id), {...parcel(record), ...(record.note ? {note: record.note} : {}),
+            fotky: arrayUnion({id: photo.id, name: photo.name})}, {merge: true});
+          await batch.commit();
+        }
+      },
+      readPhoto: (id, photo) => read(photo),
+      async removeNote(id, record) {
+        const batch = writeBatch(db);
+        for (const photo of record.attachments || []) batch.delete(at('soubory', photo.id));
+        batch.delete(at('parcely', id));
+        await batch.commit();
+      }
+    }
+  };
+};
