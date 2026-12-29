@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.112 · 29. 12. 2026
+
+- Lišta o databázi v mapě se už nezobrazuje, objeví se jen při poruše. Starší fotky a poznámky z prohlížeče připojeného počítače se do společné databáze přenesou samy.
+- V patičce mapy je u čísla verze text „Připojený počítač“, pokud na něm jde měnit a mazat i starší fotky.
+
 ## 0.1.111 · 29. 12. 2026
 
 - Fotky a PDF jde při vložení pojmenovat a název kdykoli později změnit, u tras i parcel.

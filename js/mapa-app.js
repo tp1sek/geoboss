@@ -2293,57 +2293,34 @@
   {
     const bar = select('.trial-bar');
     const info = bar.querySelector('span');
-    const jump = bar.querySelector('[data-trial="jump"]');
-    const move = bar.querySelector('[data-trial="move"]');
-    let last = -1, moving = false;
-    const localPhotos = () => routes.flatMap((route,index) => storedAttachments(route).some(file => !file.moved) ? [index] : []);
-    const refreshBar = () => {
-      const count = trialFiles.length;
-      if (!moving) info.textContent = trusted ? 'Databáze připojena' : 'Sdílené fotky';
-      jump.hidden = !count;
-      jump.textContent = 'Fotky u tras (' + count + ')';
-      const waiting = localPhotos().reduce((sum,index) => sum + storedAttachments(routes[index]).filter(file => !file.moved).length,0) + window.geoBossNoteImport.count();
-      move.hidden = !waiting || moving;
-      move.textContent = 'Přenést z tohoto prohlížeče (' + waiting + ')';
-      bar.hidden = !trusted && !count && !waiting && !moving;
-    };
-    jump.onclick = () => {
-      const keys = new Set(trialFiles.map(file => file.trasa));
-      const found = routes.flatMap((route,index) => canView(route) && keys.has(routeKey(route)) ? [index] : []);
-      if (!found.length) return;
-      last = found.find(index => index > last) ?? found[0];
-      routeButton(last)?.click();
-    };
-    // Přenos dříve uložených fotek a poznámek. V prohlížeči zůstanou, jen se označí jako přenesené.
-    move.onclick = async () => {
-      if (moving) return;
-      moving = true;
-      move.hidden = true;
-      let failed = 0;
-      for (const index of localPhotos()) {
+    // Fotky a poznámky uložené dřív jen v prohlížeči připojeného počítače se přenesou samy.
+    // V prohlížeči zůstanou, jen se označí jako přenesené. Zámek brání dvojímu přenosu ze dvou karet.
+    const moveLocal = async () => {
+      for (const index of routes.keys()) {
         for (const item of storedAttachments(routes[index]).filter(file => !file.moved)) {
-          info.textContent = 'Přenáším…';
+          if (draft || savingRoute) return;
           try {
             const file = await readAttachmentFile(item.id);
-            if (!(file instanceof Blob)) throw Error('Příloha');
+            if (!(file instanceof Blob)) continue;
             await trial.add(routeKey(routes[index]),[new File([file],item.name,{type:file.type})],[item.point]);
             const next = [...routes];
             next[index] = {...next[index],attachments:storedAttachments(next[index]).map(other => other.id === item.id ? {...other,moved:true} : other)};
             storeRoutes(next,true);
-          } catch { failed++; }
+          } catch {}
         }
       }
-      failed += (await window.geoBossNoteImport.run()).failed;
-      moving = false;
-      refreshBar();
-      if (failed) info.textContent = 'Nepřeneseno: ' + failed + '. Zkuste to znovu.';
-      if (routes[selected]) renderSavedFiles(routes[selected]);
+      await window.geoBossNoteImport.run();
+      if (routes[selected] && !draft) renderSavedFiles(routes[selected]);
+    };
+    const moveOnce = () => {
+      if (!trusted) return;
+      if (navigator.locks) navigator.locks.request('geoboss-prenos',{ifAvailable:true},lock => lock && moveLocal()).catch(() => {});
+      else moveLocal().catch(() => {});
     };
     const lost = error => {
       if (!trial) return;
       trial = null;
       root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:null}));
-      jump.hidden = move.hidden = true;
       bar.hidden = false;
       info.textContent = error?.code === 'permission-denied' ? 'Společná databáze je vypnutá. Fotky zůstanou jen v tomto prohlížeči.' : 'Databáze teď neodpovídá. Obnovte stránku.';
     };
@@ -2359,14 +2336,14 @@
           trialCode = null;
         }
       }
+      select('.connected-note').hidden = !trusted;
       trial = window.geoBossTrial(trialCode);
       window.geoBossCloud = trial.notes;
       root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:{role:trusted ? 'geodet' : 'navstevnik',shared:true,projects:[]}}));
-      root.addEventListener('geoboss:notes-shown',refreshBar);
+      root.addEventListener('geoboss:notes-shown',moveOnce,{once:true});
       trial.watch(files => {
         const before = JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.name,file.lat,file.lon]));
         trialFiles = files;
-        refreshBar();
         if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.name,file.lat,file.lon])) !== before) renderSavedFiles(routes[selected]);
       },lost);
     };
