@@ -1,5 +1,9 @@
 # Změny
 
+## 0.1.110 · 29. 12. 2026
+
+- Uvedení zdroje map podle podmínek ČÚZK: „ČÚZK – on-line“ s odkazem na podmínky užití. Je vlevo dole, aby ho na počítači nezakrývalo okno trasy.
+
 ## 0.1.109 · 28. 12. 2026
 
 - Každá fotka i PDF u trasy a parcely má v rohu křížek pro smazání. Před smazáním se GeoBoss zeptá na potvrzení.

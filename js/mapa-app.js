@@ -62,6 +62,7 @@
   const initialZoom = 16;
   const map = L.map('live-map', {zoomControl:false,scrollWheelZoom:true,maxZoom:21}).setView(initialCenter,initialZoom);
   new ResizeObserver(() => map.invalidateSize({pan:false,debounceMoveend:true})).observe(map.getContainer());
+  map.attributionControl.setPosition('bottomleft'); // vpravo by zdroj zakrývalo okno trasy
   map.attributionControl.setPrefix(false); // jen zdroje map (ČÚZK), licence Leafletu zůstává v jeho souboru
   root.leafletMap = map; // pro ovládání z horní lišty (js/mapa-nav.js)
   // Sdílený odkaz ?mapa=šířka,délka,přiblížení otevře mapu na stejném výřezu.
@@ -73,7 +74,8 @@
   select('#map-gestures').hidden = true;
   L.control.zoom({position:'bottomright',zoomInTitle:'Přiblížit',zoomOutTitle:'Oddálit'}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);
-  const credits = '<a href="https://ags.cuzk.cz/opendata/">© ČÚZK</a>';
+  // Formát uvedení zdroje a odkaz na podmínky vyžaduje ČÚZK (Podmínky poskytování síťových služeb).
+  const credits = 'ČÚZK – on-line · <a href="https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-sitovych-sluzeb-CUZK.aspx" target="_blank" rel="noopener">podmínky užití</a>';
   const tiles = (service, maxNativeZoom) => L.tileLayer(
     'https://ags.cuzk.gov.cz/arcgis1/rest/services/' + service + '/MapServer/tile/{z}/{y}/{x}',
     {attribution:credits,maxNativeZoom,maxZoom:21,noWrap:true}
@@ -1174,7 +1176,7 @@
   const labelZoom = 19;
   const parcelCanvas = L.canvas({pane:'parcels',padding:0.2});
   const boundaryLayer = (data, parcels = false) => L.geoJSON(data,{
-    pane:parcels ? 'parcels' : 'boundaries', interactive:false, ...(parcels ? {renderer:parcelCanvas} : {}), attribution:'Hranice © ČÚZK / RÚIAN',
+    pane:parcels ? 'parcels' : 'boundaries', interactive:false, ...(parcels ? {renderer:parcelCanvas} : {}), attribution:credits,
     style:feature => parcels ? parcelStyle(feature) : ({color:'#ffdf44',weight:feature.properties?.nazev ? 3 : 2,
       dashArray:feature.properties?.nazev ? '10 7' : '5 5',fill:false}),
     onEachFeature:(feature,layer) => { if (map.getZoom() >= labelZoom) labelParcel(feature,layer,parcels); }
