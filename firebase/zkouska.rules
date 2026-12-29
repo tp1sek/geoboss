@@ -4,8 +4,9 @@ match /zkouska/{kod} {
   function trial() { return kod == 'TAJNY_KOD'; }
   match /fotky/{id} {
     allow read, delete: if trial();
-    allow update: if trial() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lat','lon'])
-      && request.resource.data.lat is number && request.resource.data.lon is number;
+    allow update: if trial() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lat','lon','name'])
+      && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lon is number))
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120;
     allow create: if trial()
       && request.resource.data.keys().hasOnly(['trasa','type','name','vlozeno','lat','lon'])
       && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lon is number))

@@ -21,6 +21,7 @@
     button('map').hidden = !placed;
     button('place').hidden = !dataset.where;
     button('place').textContent = placed ? 'Změnit místo' : 'Umístit na trase';
+    button('rename').hidden = !photos[index].closest('li').querySelector('button.photo-name');
     button('previous').hidden = button('next').hidden = photos.length < 2;
   };
   root.addEventListener('click', event => {
@@ -39,6 +40,11 @@
   };
   button('map').onclick = () => leave('photo-show');
   button('place').onclick = () => leave('photo-place');
+  button('rename').onclick = () => {
+    const name = thumbs()[index]?.closest('li').querySelector('button.photo-name');
+    viewer.close();
+    name?.click();
+  };
   button('close').onclick = () => viewer.close();
   button('previous').onclick = () => show(index - 1);
   button('next').onclick = () => show(index + 1);

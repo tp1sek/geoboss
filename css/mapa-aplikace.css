@@ -1,5 +1,5 @@
 /* Stránka Mapa aplikace */
-:root{color-scheme:light dark;--paper:light-dark(#fff,#1f2333);--bg:light-dark(#f2f4f8,#131624);--ink:light-dark(#191e30,#f1f3f8);--muted:light-dark(#5b6372,#a8afc0);--line:light-dark(#dce0e8,#3a4058);--red:#ff555c}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#1f2333);--bg:light-dark(#f2f4f8,#131624);--ink:light-dark(#191e30,#f1f3f8);--muted:light-dark(#5b6372,#a8afc0);--line:light-dark(#dce0e8,#3a4058);--red:#e52329}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 'Inter',system-ui,sans-serif}
 a{color:inherit}

@@ -38,7 +38,7 @@
 <body>
 <main id="mapa">
 <section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
-<header><a class="home-brand geoboss-logo" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#ff555c" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
+<header><a class="home-brand geoboss-logo" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#e52329" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
 <nav class="app-nav" aria-label="Nástroje mapy">
 <button type="button" data-panel-open="vrstvy" aria-controls="panel-vrstvy" aria-expanded="false" data-ui="NAV-10"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg><span>Vrstvy</span></button>
 <button type="button" data-panel-open="hledat" aria-controls="panel-hledat" aria-expanded="false" data-ui="NAV-11"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Hledat</span></button>
@@ -202,10 +202,17 @@
 
 <dialog id="photo-viewer" aria-label="Prohlížení fotek">
 <div class="viewer-stage"><img alt=""></div>
-<div class="viewer-foot"><p class="viewer-caption" aria-live="polite"></p><button type="button" class="viewer-text" data-viewer="map" data-ui="FOT-10" hidden>Ukázat v mapě</button><button type="button" class="viewer-text" data-viewer="place" data-ui="FOT-11" hidden></button></div>
+<div class="viewer-foot"><p class="viewer-caption" aria-live="polite"></p><button type="button" class="viewer-text" data-viewer="rename" data-ui="FOT-15">Přejmenovat</button><button type="button" class="viewer-text" data-viewer="map" data-ui="FOT-10" hidden>Ukázat v mapě</button><button type="button" class="viewer-text" data-viewer="place" data-ui="FOT-11" hidden></button></div>
 <button type="button" class="viewer-close" data-viewer="close" data-ui="FOT-01" aria-label="Zavřít fotku"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="viewer-previous" data-viewer="previous" data-ui="FOT-02" aria-label="Předchozí fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="viewer-next" data-viewer="next" data-ui="FOT-03" aria-label="Další fotka"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</dialog>
+<dialog id="photo-names" aria-labelledby="photo-names-title">
+<form class="account-panel">
+<strong class="names-title" id="photo-names-title"></strong>
+<div class="names-list"></div>
+<div class="row"><button type="submit" class="primary" data-names="save" data-ui="FOT-13"></button><button type="button" data-names="cancel" data-ui="FOT-14">Zrušit</button></div>
+</form>
 </dialog>
 <dialog id="parcel-popup" aria-labelledby="parcel-popup-title">
 <div class="account-panel parcel-details">
@@ -279,7 +286,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.110</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.111</strong></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/foto-poloha.js"></script>

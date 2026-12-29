@@ -33,6 +33,7 @@
     mark(false);
     const open = openTarget();
     if (!open) { say('Nejdřív klepněte na trasu nebo číslo parcely, pak fotku přetáhněte.'); return; }
+    if (root.querySelector('#photo-names').open) { say('Nejdřív potvrďte názvy vybraných fotek.'); return; }
     if (!event.dataTransfer.files.length) return;
     const files = new DataTransfer();
     for (const file of event.dataTransfer.files) files.items.add(file);

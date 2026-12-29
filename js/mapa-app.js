@@ -202,7 +202,7 @@
   };
   const showSearchMarker = (point,text,zoom) => {
     addressMarker?.remove();
-    addressMarker = L.circleMarker([point.y,point.x],{radius:7,color:'#fff',weight:2,fillColor:'#bf2026',fillOpacity:1}).addTo(map);
+    addressMarker = L.circleMarker([point.y,point.x],{radius:7,color:'#fff',weight:2,fillColor:'#e52329',fillOpacity:1}).addTo(map);
     const label = document.createElement('span');
     label.textContent = text;
     addressMarker.bindPopup(label);
@@ -689,12 +689,81 @@
         renderDraftFiles();
         (list.children[index]?.querySelector('button') ?? attachmentInput).focus();
       };
-      row.append(name,remove);
+      row.append(label(name),remove);
       list.append(row);
     });
   };
-  attachmentInput.onchange = () => {
-    const files = [...attachmentInput.files];
+  // ===== Názvy fotek a PDF =====
+  // Přípona zůstává uložená, ale uživateli se nezobrazuje.
+  const extension = name => (/\.(jpe?g|png|webp|gif|avif|pdf)$/i.exec(name) || [''])[0];
+  const label = name => name.slice(0,name.length - extension(name).length) || name;
+  const nameDialog = select('#photo-names');
+  let nameUrls = [], finishNames = null;
+  // Zobrazí názvy k úpravě. Vrátí nové názvy včetně přípon, při zrušení null.
+  const askNames = (items, title, action) => new Promise(resolve => {
+    if (finishNames) { resolve(null); return; }
+    finishNames = resolve;
+    nameDialog.querySelector('.names-title').textContent = title;
+    nameDialog.querySelector('[data-names="save"]').textContent = action;
+    nameDialog.querySelector('.names-list').replaceChildren(...items.map(({name,file,src}) => {
+      const row = document.createElement('label'), input = document.createElement('input');
+      if (file?.type.startsWith('image/')) { src = URL.createObjectURL(file); nameUrls.push(src); }
+      const picture = document.createElement(src ? 'img' : 'span');
+      picture.className = 'names-picture';
+      if (src) { picture.src = src; picture.alt = ''; } else picture.textContent = 'PDF';
+      input.type = 'text';
+      input.maxLength = 100;
+      input.value = label(name);
+      input.dataset.name = name;
+      input.dataset.ui = 'FOT-12';
+      input.setAttribute('aria-label','Název: ' + label(name));
+      input.autocomplete = 'off';
+      input.onfocus = () => input.select();
+      row.append(picture,input);
+      return row;
+    }));
+    nameDialog.showModal();
+    nameDialog.querySelector('input').focus();
+  });
+  const closeNames = names => {
+    const done = finishNames;
+    finishNames = null;
+    if (nameDialog.open) nameDialog.close();
+    nameUrls.splice(0).forEach(url => URL.revokeObjectURL(url));
+    done?.(names);
+  };
+  nameDialog.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    closeNames([...nameDialog.querySelectorAll('input')].map(({value,dataset}) => {
+      const text = value.replace(/\s+/g,' ').trim();
+      return text ? text + extension(dataset.name) : dataset.name;
+    }));
+  };
+  nameDialog.querySelector('[data-names="cancel"]').onclick = () => closeNames(null);
+  nameDialog.addEventListener('close',() => closeNames(null));
+  // Před nahráním nabídne pojmenování. Vrátí soubory s novými názvy, při zrušení null.
+  const nameFiles = async files => {
+    const items = files.map(file => ({name:file.name || 'fotka.jpg',file}));
+    const names = await askNames(items,files.length === 1 ? 'Jak soubor pojmenovat?' : 'Jak soubory pojmenovat?',files.length === 1 ? 'Přidat' : 'Přidat vše (' + files.length + ')');
+    return names && files.map((file,index) => new File([file],names[index],{type:file.type,lastModified:file.lastModified}));
+  };
+  // Název pod fotkou, klepnutím se upraví.
+  const nameButton = (name, code, source, action) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'photo-name';
+    button.dataset.ui = code;
+    button.textContent = label(name);
+    button.title = label(name) + ' (klepnutím přejmenujete)';
+    button.setAttribute('aria-label','Přejmenovat ' + label(name));
+    button.onclick = async () => {
+      const [next] = await askNames([{name,src:source()}],'Přejmenovat','Uložit název') || [];
+      if (next && next !== name) await action(next);
+    };
+    return button;
+  };
+  attachmentInput.onchange = async () => {
+    let files = [...attachmentInput.files];
     attachmentInput.value = '';
     if (!draft || !canEdit() || savingRoute || !files.length) return;
     if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
@@ -705,6 +774,9 @@
       attachmentStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
       return;
     }
+    const current = draft;
+    files = await nameFiles(files);
+    if (!files || draft !== current || savingRoute) return;
     draft.attachments.push(...files.map(file => ({id:crypto.randomUUID(),name:file.name,file})));
     attachmentStatus.textContent = '';
     renderDraftFiles();
@@ -763,7 +835,7 @@
       if (large && photoUrls.has(first.id)) icon.style.backgroundImage = 'url("' + photoUrls.get(first.id) + '")';
       if (count > 1) icon.append(Object.assign(document.createElement('b'),{textContent:count}));
       const marker = L.marker(first.point,{zIndexOffset:500,draggable:count === 1 && !placing && matchMedia('(pointer:fine)').matches,
-        title:(count > 1 ? 'Počet fotek: ' + count : first.name) + ', ' + metresText(first.metres),
+        title:(count > 1 ? 'Počet fotek: ' + count : label(first.name)) + ', ' + metresText(first.metres),
         icon:L.divIcon({className:'photo-marker',html:icon,iconSize:[0,0]})}).addTo(photoLayer);
       let dragged = false;
       marker.on('click',event => {
@@ -802,7 +874,7 @@
     placing.current = placing.queue[placing.done];
     const {id,name} = placing.current;
     placePanel.hidden = false;
-    placePanel.querySelector('.place-count').textContent = placing.queue.length > 1 ? 'Fotka ' + (placing.done + 1) + ' z ' + placing.queue.length : name;
+    placePanel.querySelector('.place-count').textContent = placing.queue.length > 1 ? 'Fotka ' + (placing.done + 1) + ' z ' + placing.queue.length : label(name);
     const image = placePanel.querySelector('img');
     image.hidden = !photoUrls.has(id);
     if (photoUrls.has(id)) image.src = photoUrls.get(id);
@@ -897,9 +969,9 @@
     remove.dataset.ui = code;
     remove.textContent = '×';
     remove.title = 'Smazat';
-    remove.setAttribute('aria-label','Smazat ' + name);
+    remove.setAttribute('aria-label','Smazat ' + label(name));
     remove.onclick = async () => {
-      if (!confirm('Opravdu smazat „' + name + '“?' + (shared ? ' Zmizí na všech počítačích.' : '') + ' Smazání nejde vrátit.')) return;
+      if (!confirm('Opravdu smazat „' + label(name) + '“?' + (shared ? ' Zmizí na všech počítačích.' : '') + ' Smazání nejde vrátit.')) return;
       remove.disabled = true;
       try { await action(); } finally { remove.disabled = false; }
     };
@@ -935,8 +1007,21 @@
             discardAttachmentFiles([{id}]);
             if (selected === target) renderSavedFiles(routes[target]);
           }
-          popupPhotoStatus.textContent = 'Smazáno: ' + name;
+          popupPhotoStatus.textContent = 'Smazáno: ' + label(name);
         } catch { popupPhotoStatus.textContent = 'Smazání se nepodařilo. Obnovte stránku a zkuste to znovu.'; }
+      });
+      const rename = nameButton(name,'TRA-38',() => photoUrls.get(id),async next => {
+        try {
+          if (shared) await trial.rename(id,next);
+          else {
+            const target = routes.indexOf(route), changed = [...routes];
+            if (target < 0) throw Error('Trasa');
+            changed[target] = {...route,attachments:storedAttachments(route).map(item => item.id === id ? {...item,name:next} : item)};
+            if (!storeRoutes(changed,true)) throw Error('Úložiště');
+            if (selected === target) renderSavedFiles(routes[target]);
+          }
+          popupPhotoStatus.textContent = 'Přejmenováno: ' + label(next);
+        } catch { popupPhotoStatus.textContent = 'Přejmenování se nepodařilo. Obnovte stránku a zkuste to znovu.'; }
       });
       (shared ? readTrialFile(id) : readAttachmentFile(id)).then(file => {
         if (!row.isConnected) return;
@@ -951,10 +1036,10 @@
           link.target = '_blank';
           link.rel = 'noopener';
           link.className = 'photo-thumb';
-          link.title = name;
+          link.title = label(name);
           const image = document.createElement('img');
           image.src = url;
-          image.alt = name;
+          image.alt = label(name);
           image.loading = 'lazy';
           link.append(image);
           link.dataset.photo = id;
@@ -962,9 +1047,9 @@
           photoUrls.set(id,url);
         } else {
           link.download = name;
-          link.textContent = name;
+          link.textContent = 'Otevřít PDF';
         }
-        row.replaceChildren(link);
+        row.replaceChildren(link,rename);
         if (isLine(route) && file.type.startsWith('image/')) {
           link.dataset.where = metres === null ? 'bez umístění' : metresText(metres);
           row.append(Object.assign(document.createElement('small'),{className:'photo-where',textContent:metres === null ? 'bez místa' : Math.round(metres) + ' m'}));
@@ -977,7 +1062,7 @@
         }
         row.append(remove);
       }).catch(() => {
-        if (row.isConnected) row.replaceChildren(name + ' · soubor je nedostupný',remove);
+        if (row.isConnected) row.replaceChildren(label(name) + ' · soubor je nedostupný',remove);
       });
     }
   };
@@ -986,7 +1071,7 @@
   const popupPhotoInput = select('#popup-photo-input');
   const popupPhotoStatus = select('.popup-photo-status');
   popupPhotoInput.onchange = async () => {
-    const files = [...popupPhotoInput.files];
+    let files = [...popupPhotoInput.files];
     popupPhotoInput.value = '';
     const target = selected;
     const route = routes[target];
@@ -1000,6 +1085,8 @@
         popupPhotoStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
         return;
       }
+      files = await nameFiles(files);
+      if (!files || routes[target] !== route) return;
       popupPhotoStatus.textContent = 'Nahrávám do databáze…';
       let text, ids;
       try {
@@ -1021,7 +1108,9 @@
       popupPhotoStatus.textContent = 'K jedné trase lze přidat nejvýše 10 příloh.';
       return;
     }
-    const added = files.map(file => ({id:crypto.randomUUID(),name:file.name || 'fotka.jpg',file}));
+    files = await nameFiles(files);
+    if (!files || routes[target] !== route || draft || savingRoute) return;
+    const added = files.map(file => ({id:crypto.randomUUID(),name:file.name,file}));
     popupPhotoStatus.textContent = 'Ukládám…';
     savingRoute = true;
     try {
@@ -1040,7 +1129,8 @@
       popupPhotoStatus.textContent = select('.save-status').textContent || 'Fotku se nepodařilo uložit.';
       return;
     }
-    popupPhotoStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
+    popupPhotoStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) +
+      ', ale jen v tomto prohlížeči. Ostatní to neuvidí, počítač není připojený ke společné databázi.';
     if (selected === target) renderSavedFiles(routes[target]);
     askForPlaces(target,new Set(added.filter(item => item.file.type !== 'application/pdf').map(item => item.id)));
   };
@@ -1365,13 +1455,22 @@
       const remove = mayDeleteNote(parcel) ? deleteButton(name,Boolean(cloudAccount),'PAR-07',async () => {
         const current = parcelNotes[parcel];
         if (!current || openParcelId !== parcel) return;
-        if (cloudAccount) { await cloudWrite(() => window.geoBossCloud.removePhoto(parcel,current,id),'Smazáno: ' + name); return; }
+        if (cloudAccount) { await cloudWrite(() => window.geoBossCloud.removePhoto(parcel,current,id),'Smazáno: ' + label(name)); return; }
         const attachments = current.attachments.filter(item => item.id !== id);
         if (!commitParcel(current.note || attachments.length ? {...current,attachments} : null)) return;
         discardAttachmentFiles([{id}]);
         renderParcelFiles(parcelNotes[parcel]);
-        parcelStatus.textContent = 'Smazáno: ' + name;
+        parcelStatus.textContent = 'Smazáno: ' + label(name);
       }) : '';
+      let source;
+      const rename = mayDeleteNote(parcel) ? nameButton(name,'PAR-08',() => source,async next => {
+        const current = parcelNotes[parcel];
+        if (!current || openParcelId !== parcel) return;
+        if (cloudAccount) { await cloudWrite(() => window.geoBossCloud.renamePhoto(parcel,id,next),'Přejmenováno: ' + label(next)); return; }
+        if (!commitParcel({...current,attachments:current.attachments.map(item => item.id === id ? {...item,name:next} : item)})) return;
+        renderParcelFiles(parcelNotes[parcel]);
+        parcelStatus.textContent = 'Přejmenováno: ' + label(next);
+      }) : Object.assign(document.createElement('span'),{className:'photo-name',textContent:label(name)});
       (cloudAccount ? window.geoBossCloud.readPhoto(parcel,id) : readAttachmentFile(id)).then(file => {
         if (!file) throw Error('Příloha');
         if (!row.isConnected || !(file instanceof Blob) || !attachmentTypes.has(file.type)) return;
@@ -1383,17 +1482,18 @@
           link.target = '_blank';
           link.rel = 'noopener';
           link.className = 'photo-thumb';
-          link.title = name;
+          link.title = label(name);
           const image = document.createElement('img');
           image.src = url;
-          image.alt = name;
+          image.alt = label(name);
           link.append(image);
           row.classList.add('photo-item');
+          source = url;
         } else {
           link.download = name;
-          link.textContent = name;
+          link.textContent = 'Otevřít PDF';
         }
-        row.replaceChildren(link,remove);
+        row.replaceChildren(link,rename,remove);
       }).catch(() => { row.replaceChildren(name + (cloudAccount ? ' (nepodařilo se načíst)' : ' (soubor není v tomto prohlížeči)'),remove); });
     }
   };
@@ -1496,19 +1596,22 @@
     }
   };
   parcelPhotoInput.onchange = async () => {
-    const files = [...parcelPhotoInput.files];
+    let files = [...parcelPhotoInput.files];
     parcelPhotoInput.value = '';
     if (!files.length || !openParcelId) return;
     if (files.some(file => !attachmentTypes.has(file.type) || !file.size || file.size > 15000000)) {
       parcelStatus.textContent = 'Vyberte fotky (JPG, PNG, WebP) nebo PDF do 15 MB.';
       return;
     }
-    const record = parcelRecord();
-    record.attachments = record.attachments || [];
-    if (record.attachments.length + files.length > 10) {
+    const parcel = openParcelId;
+    if ((parcelNotes[parcel]?.attachments?.length || 0) + files.length > 10) {
       parcelStatus.textContent = 'K jedné parcele lze přidat nejvýše 10 příloh.';
       return;
     }
+    files = await nameFiles(files);
+    if (!files || openParcelId !== parcel) return;
+    const record = parcelRecord();
+    record.attachments = record.attachments || [];
     if (cloudAccount) {
       const target = cloudRecord();
       if (!target) return;
@@ -1529,7 +1632,7 @@
     if (parcelNote.value.trim()) record.note = parcelNote.value.trim().slice(0,2000);
     if (!commitParcel(record)) { discardAttachmentFiles(added); return; }
     renderParcelFiles(parcelNotes[openParcelId]);
-    parcelStatus.textContent = added.length === 1 ? 'Fotka je přidaná.' : 'Přidáno souborů: ' + added.length + '.';
+    parcelStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) + ', ale jen v tomto prohlížeči. Ostatní to neuvidí.';
   };
   renderParcelPins();
   const showNotes = notes => {
@@ -2239,10 +2342,10 @@
       root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:{role:'geodet',shared:true,projects:[]}}));
       root.addEventListener('geoboss:notes-shown',refreshBar);
       trial.watch(files => {
-        const before = JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.lat,file.lon]));
+        const before = JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.name,file.lat,file.lon]));
         trialFiles = files;
         refreshBar();
-        if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.lat,file.lon])) !== before) renderSavedFiles(routes[selected]);
+        if (routes[selected] && JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.name,file.lat,file.lon])) !== before) renderSavedFiles(routes[selected]);
       },lost);
     };
     document.head.append(script);

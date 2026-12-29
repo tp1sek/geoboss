@@ -1,5 +1,11 @@
 # Změny
 
+## 0.1.111 · 29. 12. 2026
+
+- Fotky a PDF jde při vložení pojmenovat a název kdykoli později změnit, u tras i parcel.
+- Na počítači nepřipojeném ke společné databázi GeoBoss po přidání fotky upozorní, že ji ostatní neuvidí.
+- Červená na všech stránkách, v logu i ikonách je stejná jako v logu ELPE (#e52329).
+
 ## 0.1.110 · 29. 12. 2026
 
 - Uvedení zdroje map podle podmínek ČÚZK: „ČÚZK – on-line“ s odkazem na podmínky užití. Je vlevo dole, aby ho na počítači nezakrývalo okno trasy.

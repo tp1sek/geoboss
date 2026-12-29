@@ -5,7 +5,7 @@ main{max-width:1200px;margin-inline:auto}
   body{padding:0}
   main#mapa{max-width:none}
 }
-#geoboss-app{color-scheme:light dark;--paper:light-dark(#fff,#202434);--ink:light-dark(#191e30,#f5f6fa);--line:light-dark(#dce0e8,#454b60);--red:#bf2026;font:500 14px 'Inter',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#geoboss-app{color-scheme:light dark;--paper:light-dark(#fff,#202434);--ink:light-dark(#191e30,#f5f6fa);--line:light-dark(#dce0e8,#454b60);--red:#e52329;font:500 14px 'Inter',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 #geoboss-app *{box-sizing:border-box}
 #geoboss-app [hidden]{display:none!important}
 #geoboss-app header{background:#191e30;color:#fff;padding:15px 18px;display:flex;align-items:center;gap:14px}
@@ -93,7 +93,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #map-status{display:block;padding:8px 12px;border-top:1px solid var(--line)}
 #geoboss-app #map-status:empty{display:none}
 
-#geoboss-app .home-brand{display:inline-flex;align-items:center;min-height:44px;color:#ff555c;text-decoration:none;white-space:nowrap;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:-.04em}
+#geoboss-app .home-brand{display:inline-flex;align-items:center;min-height:44px;color:#e52329;text-decoration:none;white-space:nowrap;font-size:clamp(20px,5vw,25px);font-weight:900;letter-spacing:-.04em}
 #geoboss-app .home-brand:focus-visible{outline:2px solid #ff777d;outline-offset:4px;border-radius:3px}
 #geoboss-app .map-surface{position:relative}
 #geoboss-app #map-gestures{position:absolute;top:10px;right:10px;z-index:1;box-shadow:0 2px 8px #10152444}
@@ -118,7 +118,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .header-actions .account-button{margin-left:0;max-width:none}
 #geoboss-app .header-actions .evidence-button{background:#191e30;color:#fff;border-color:#566079;white-space:nowrap}
 #geoboss-app #route-evidence{width:min(620px,calc(100% - 24px))}
-#geoboss-app .evidence-home{display:inline-flex;align-items:center;min-height:44px;color:light-dark(#bf2026,#ff777d);font-size:20px;font-weight:900;text-decoration:none}
+#geoboss-app .evidence-home{display:inline-flex;align-items:center;min-height:44px;color:light-dark(#e52329,#ff777d);font-size:20px;font-weight:900;text-decoration:none}
 #geoboss-app .evidence-filter,#geoboss-app .route-metadata{display:grid;gap:6px}
 #geoboss-app .route-metadata label{display:grid;gap:4px}
 #geoboss-app .evidence-filter input,#geoboss-app .route-metadata input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
@@ -155,8 +155,8 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .map-basemaps input{position:absolute;opacity:0;pointer-events:none}
 #geoboss-app .basemap-thumb{width:58px;height:42px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #c9ced8;box-sizing:border-box;transition:box-shadow .15s}
 #geoboss-app .map-basemaps label:hover .basemap-thumb{box-shadow:0 0 0 1px #8a93a6}
-#geoboss-app .map-basemaps input:checked + .basemap-thumb{box-shadow:0 0 0 2px #d0242c}
-#geoboss-app .map-basemaps input:checked ~ span:last-child{font-weight:700;color:#d0242c}
+#geoboss-app .map-basemaps input:checked + .basemap-thumb{box-shadow:0 0 0 2px #e52329}
+#geoboss-app .map-basemaps input:checked ~ span:last-child{font-weight:700;color:#e52329}
 #geoboss-app .map-basemaps input:focus-visible + .basemap-thumb{outline:2px solid #1468c7;outline-offset:2px}
 @media (max-width:615px){#geoboss-app .map-basemaps{top:8px;right:8px;padding:4px;gap:4px}#geoboss-app .map-basemaps label{min-width:50px;font-size:11px}#geoboss-app .basemap-thumb{width:46px;height:34px}}
 @media print{#geoboss-app .map-basemaps{display:none}}
@@ -223,7 +223,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .header-search{flex:1 1 320px;max-width:520px;margin-inline:8px;display:flex;align-items:center}
 #geoboss-app header #address{width:100%;min-height:42px;border-radius:21px;border:1px solid #566079;background-color:#fff;color:#191e30;padding:8px 16px 8px 40px;font:inherit;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%236b7385' stroke-width='2.2'/%3E%3Cpath d='M15.5 15.5 21 21' stroke='%236b7385' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center;background-size:18px}
 #geoboss-app header #address::placeholder{color:#6b7385}
-#geoboss-app header #address:focus{outline:2px solid #ff555c;outline-offset:1px}
+#geoboss-app header #address:focus{outline:2px solid #e52329;outline-offset:1px}
 #geoboss-app .header-search #address-results{color:var(--ink);z-index:1003}
 #geoboss-app .search-toggle,#geoboss-app .search-close{display:none}
 @media(max-width:615px){
@@ -260,7 +260,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .app-nav button:hover{background:#2a3150;color:#fff}
 #geoboss-app .app-nav button:focus-visible{outline:2px solid #ff777d;outline-offset:-2px}
 #geoboss-app .app-nav button[aria-expanded=true],#geoboss-app .app-nav button[aria-pressed=true]{background:#2a3150;color:#fff}
-#geoboss-app .app-nav button[aria-expanded=true]::after,#geoboss-app .app-nav button[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:#ff555c}
+#geoboss-app .app-nav button[aria-expanded=true]::after,#geoboss-app .app-nav button[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:#e52329}
 #geoboss-app .header-actions{margin-left:6px;padding-left:14px;border-left:1px solid #39405a}
 #geoboss-app .layout{display:flex;position:relative;min-height:0}
 #geoboss-app .map-column{flex:1;min-width:0}
@@ -275,8 +275,8 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .side-panel #address-results{position:static;margin-top:6px;max-height:none;box-shadow:none}
 #geoboss-app .map-fabs{position:absolute;right:58px;bottom:18px;z-index:1000;display:flex;gap:8px}
 #geoboss-app .map-fab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#fffffff2;color:#191e30;font-weight:600;font-size:13px;box-shadow:0 2px 10px #10152440;cursor:pointer}
-#geoboss-app .map-fab svg{color:#bf2026;width:18px;height:18px}
-#geoboss-app .map-fab:hover{background:#fff;color:#bf2026}
+#geoboss-app .map-fab svg{color:#e52329;width:18px;height:18px}
+#geoboss-app .map-fab:hover{background:#fff;color:#e52329}
 #geoboss-app .share-toast{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:1002;padding:10px 16px;border-radius:8px;background:#191e30;color:#fff;font-size:13px;box-shadow:0 4px 18px #10152455}
 @media (min-width:616px){
   #geoboss-app[data-panel]:not([data-panel=""]) .map-basemaps,#geoboss-app[data-panel]:not([data-panel=""]) .map-fabs{right:404px}
@@ -321,12 +321,12 @@ main{max-width:1200px;margin-inline:auto}
 /* Mobil: tažení po mapě nesmí posouvat stránku ani spouštět obnovení stránky */
 @media (max-width:615px){html,body{overflow:hidden;overscroll-behavior:none;height:100%}#geoboss-app #live-map{touch-action:none}}
 /* Oznámení */
-#geoboss-app .nav-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff555c;color:#fff;font:700 11px/18px 'Inter',system-ui,sans-serif;text-align:center}
+#geoboss-app .nav-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e52329;color:#fff;font:700 11px/18px 'Inter',system-ui,sans-serif;text-align:center}
 #geoboss-app .notice-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted,#5b6372)}
 #geoboss-app .link-button{min-height:32px;padding:0 6px;border:0;background:none;color:inherit;text-decoration:underline;font-size:13px;cursor:pointer}
 #geoboss-app .notice-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #geoboss-app .notice{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:default}
-#geoboss-app .notice.unread{border-color:#ff555c66;background:color-mix(in srgb,#ff555c 7%,var(--paper))}
+#geoboss-app .notice.unread{border-color:#e5232966;background:color-mix(in srgb,#e52329 7%,var(--paper))}
 #geoboss-app .notice-icon{width:32px;height:32px;padding:6px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:#191e3012;box-sizing:border-box}
 #geoboss-app .notice-warning .notice-icon{color:#b45309;background:#f59e0b26}
 #geoboss-app .notice-survey .notice-icon{color:#1468c7;background:#1468c71f}
@@ -334,18 +334,18 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .notice-done .notice-icon{color:#15803d;background:#15803d1f}
 #geoboss-app .notice-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #geoboss-app .notice-head small{color:var(--muted,#5b6372);white-space:nowrap}
-#geoboss-app .notice.unread .notice-head strong::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ff555c;vertical-align:1px}
+#geoboss-app .notice.unread .notice-head strong::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#e52329;vertical-align:1px}
 #geoboss-app .notice-body p{margin:4px 0 0;font-size:13.5px;line-height:1.45}
 #geoboss-app .notice-action{display:inline-flex;align-items:center;margin-top:8px;min-height:34px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
 @media (max-width:615px){#geoboss-app .app-nav{grid-template-columns:repeat(8,1fr)}#geoboss-app .nav-badge{top:2px}}
 /* Poznámky k parcelám */
 #geoboss-app .parcel-note-pin{outline:none}
 #geoboss-app .parcel-note-pin[hidden]{display:none}
-#geoboss-app .parcel-note-pin span{position:absolute;left:0;top:0;width:var(--pin-size,5px);height:var(--pin-size,5px);transform:translate(-50%,-50%);border-radius:50%;background:#e5232f;box-shadow:0 0 0 1px #fff;cursor:pointer}
+#geoboss-app .parcel-note-pin span{position:absolute;left:0;top:0;width:var(--pin-size,5px);height:var(--pin-size,5px);transform:translate(-50%,-50%);border-radius:50%;background:#e52329;box-shadow:0 0 0 1px #fff;cursor:pointer}
 #geoboss-app .parcel-note-pin span::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%)}
 #geoboss-app .parcel-note-pin:focus-visible span{outline:2px solid #1468c7;outline-offset:3px}
 @media (pointer:coarse){#geoboss-app .parcel-note-pin span::after{width:28px;height:28px}}
-#geoboss-app .parcel-pin-sample{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:#e5232f;box-shadow:0 0 0 1px #fff,0 0 0 2px #cfd4df}
+#geoboss-app .parcel-pin-sample{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:#e52329;box-shadow:0 0 0 1px #fff,0 0 0 2px #cfd4df}
 #geoboss-app .layer-hint{color:var(--muted,#5b6372);font-size:12.5px;line-height:1.4}
 #geoboss-app #parcel-popup .account-panel{gap:12px}
 #geoboss-app #parcel-popup .parcel-title{font-size:1.1rem}
@@ -366,7 +366,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .parcel-number-link{pointer-events:auto;cursor:pointer;border-radius:4px;transition:background .15s,color .15s}
 #geoboss-app .parcel-number-link:hover,#geoboss-app .parcel-number-link:focus-visible{background:#191e30;color:#fff;outline:none}
 #geoboss-app .parcel-number-link.has-note{background:#ffd43b;color:#191e30;box-shadow:0 0 0 1px #f5b800}
-#geoboss-app #live-map:not(.pins-off) .parcel-number-link.has-note::before{content:"";position:static;display:inline-block;width:6px;height:6px;margin:0 4px 0 1px;border:0;border-radius:50%;background:#e5232f;vertical-align:1px}
+#geoboss-app #live-map:not(.pins-off) .parcel-number-link.has-note::before{content:"";position:static;display:inline-block;width:6px;height:6px;margin:0 4px 0 1px;border:0;border-radius:50%;background:#e52329;vertical-align:1px}
 #geoboss-app .cadastral-basemap .parcel-number-link:not(.has-note):not(:hover){background:transparent;color:transparent}
 #geoboss-app #live-map.measuring .parcel-number-link{pointer-events:none}
 /* Připojená databáze */
@@ -377,8 +377,8 @@ main{max-width:1200px;margin-inline:auto}
 @media print{#geoboss-app .trial-bar{display:none!important}}
 /* Přetažení fotky do okna */
 #geoboss-app .drop-hint{color:var(--muted,#5b6372);font-size:12.5px}
-#geoboss-app dialog.drop-ready{outline:3px dashed #ff555c;outline-offset:-8px}
-#geoboss-app dialog.drop-ready .photo-button{background:#bf2026;color:#fff}
+#geoboss-app dialog.drop-ready{outline:3px dashed #e52329;outline-offset:-8px}
+#geoboss-app dialog.drop-ready .photo-button{background:#e52329;color:#fff}
 @media(hover:none){#geoboss-app .drop-hint{display:none}}
 #geoboss-app .trial-bar{padding:6px 10px 6px 26px}
 #geoboss-app .trial-bar::before{content:"";position:absolute;left:11px;top:18px;width:8px;height:8px;border-radius:50%;background:#4ade80}
@@ -387,7 +387,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .photo-remove{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#191e30d9;color:#fff;font:700 17px/1 'Inter',sans-serif;cursor:pointer}
 #geoboss-app .photo-remove::after{content:"";position:absolute;inset:-6px}
 #geoboss-app .saved-files li:not(.photo-item) .photo-remove{position:relative;top:0;right:0;margin-left:8px;vertical-align:middle}
-#geoboss-app .photo-remove:hover,#geoboss-app .photo-remove:focus-visible{background:#bf2026}
+#geoboss-app .photo-remove:hover,#geoboss-app .photo-remove:focus-visible{background:#e52329}
 /* Prohlížeč fotek */
 #geoboss-app #photo-viewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0b0e18f2;color:#fff;overflow:hidden}
 #geoboss-app #photo-viewer::backdrop{background:#0b0e18}
@@ -397,7 +397,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .viewer-caption{max-width:100%;margin:0;text-align:center;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 #geoboss-app #photo-viewer button{position:absolute;display:grid;place-items:center;width:52px;height:52px;min-height:0;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#191e30e6;color:#fff;cursor:pointer}
 #geoboss-app #photo-viewer button[hidden]{display:none}
-#geoboss-app #photo-viewer button:hover{background:#bf2026;border-color:#bf2026}
+#geoboss-app #photo-viewer button:hover{background:#e52329;border-color:#e52329}
 #geoboss-app #photo-viewer button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #geoboss-app #photo-viewer .viewer-close{top:12px;right:12px;width:44px;height:44px}
 #geoboss-app .viewer-previous{left:12px;top:calc(50% - 26px)}#geoboss-app .viewer-next{right:12px;top:calc(50% - 26px)}
@@ -433,3 +433,19 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app .place-count{white-space:nowrap}
 #geoboss-app.placing-photo .trial-bar{visibility:hidden}
 @media(max-width:615px){#geoboss-app .place-panel{padding:12px}#geoboss-app .place-panel img{width:64px;height:64px}#geoboss-app .place-panel form{gap:6px}#geoboss-app .place-panel input{width:86px}}
+/* Názvy fotek */
+#geoboss-app .photo-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;box-sizing:border-box;width:88px;min-height:0;margin:3px 0 0;padding:2px 1px;border:0;border-radius:4px;background:none;color:inherit;font:600 12px/1.3 'Inter',sans-serif;text-align:center;overflow-wrap:anywhere}
+#geoboss-app button.photo-name{cursor:pointer}
+#geoboss-app button.photo-name:hover,#geoboss-app button.photo-name:focus-visible{text-decoration:underline;text-underline-offset:2px}
+#geoboss-app .photo-where{margin-top:0}
+#geoboss-app .saved-files li:not(.photo-item) .photo-name{display:inline-block;flex:1;width:auto;margin:0 0 0 10px;text-align:left;font-size:13px}
+#geoboss-app .saved-files li:not(.photo-item){display:flex;align-items:center;justify-content:flex-start}
+#geoboss-app #photo-names form{display:grid;gap:14px}
+#geoboss-app .names-title{font-size:18px}
+#geoboss-app .names-list{display:grid;gap:10px;max-height:min(420px,55dvh);overflow:auto;padding:3px;margin:-3px}
+#geoboss-app .names-list label{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;margin:0}
+#geoboss-app .names-picture{width:56px;height:56px;border-radius:8px;object-fit:cover;display:grid;place-items:center;background:#e9ebf0;color:#191e30;font-weight:700;font-size:13px}
+#geoboss-app .names-list input{width:100%;min-height:44px;box-sizing:border-box;font-size:16px}
+#geoboss-app #photo-names .primary{background:#191e30;border-color:#191e30;color:#fff}
+#geoboss-app .names-list input{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font-family:inherit}
+#geoboss-app .names-list input:focus{outline:2px solid #e52329;outline-offset:0;border-color:transparent}
