@@ -2,6 +2,7 @@
 (() => {
   const root = document.getElementById('geoboss-app');
   const select = selector => root.querySelector(selector);
+  const village = window.geoBossVillage; // ukázka se smyšlenou obcí (geobossov.html), bez ČÚZK a databáze
   // Informace o trase se ukazují ve vyskakovacím okně po kliknutí na trasu v mapě nebo v seznamu.
   const routePopup = root.querySelector('#route-popup');
   // Okno trasy je panel vpravo (na mobilu zespodu), mapa zůstává ovladatelná.
@@ -58,12 +59,17 @@
     return;
   }
   input.disabled = locate.disabled = toolsToggle.disabled = false;
-  const initialCenter = [49.431,15.223];
+  const initialCenter = village ? village.places[0].point : [49.431,15.223];
   const initialZoom = 16;
   const map = L.map('live-map', {zoomControl:false,scrollWheelZoom:true,maxZoom:21}).setView(initialCenter,initialZoom);
   new ResizeObserver(() => map.invalidateSize({pan:false,debounceMoveend:true})).observe(map.getContainer());
   map.attributionControl.setPosition('bottomleft'); // vpravo by zdroj zakrývalo okno trasy
   map.attributionControl.setPrefix(false); // jen zdroje map (ČÚZK), licence Leafletu zůstává v jeho souboru
+  if (village) {
+    const [[west,south],,[east,north]] = village.border.features[0].geometry.coordinates[0];
+    map.setMinZoom(15);
+    map.setMaxBounds(L.latLngBounds([south,west],[north,east]).pad(.15));
+  }
   root.leafletMap = map; // pro ovládání z horní lišty (js/mapa-nav.js)
   // Sdílený odkaz ?mapa=šířka,délka,přiblížení otevře mapu na stejném výřezu.
   let sharedView = (() => {
@@ -75,14 +81,14 @@
   L.control.zoom({position:'bottomright',zoomInTitle:'Přiblížit',zoomOutTitle:'Oddálit'}).addTo(map);
   L.control.scale({imperial:false}).addTo(map);
   // Formát uvedení zdroje a odkaz na podmínky vyžaduje ČÚZK (Podmínky poskytování síťových služeb).
-  const credits = 'ČÚZK – on-line · <a href="https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-sitovych-sluzeb-CUZK.aspx" target="_blank" rel="noopener">podmínky užití</a>';
+  const credits = village ? '' : 'ČÚZK – on-line · <a href="https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-sitovych-sluzeb-CUZK.aspx" target="_blank" rel="noopener">podmínky užití</a>';
   const tiles = (service, maxNativeZoom) => L.tileLayer(
     'https://ags.cuzk.gov.cz/arcgis1/rest/services/' + service + '/MapServer/tile/{z}/{y}/{x}',
     {attribution:credits,maxNativeZoom,maxZoom:21,noWrap:true}
   );
-  const topo = tiles('ZTM_WM',19);
-  const aerial = tiles('ORTOFOTO_WM',20);
-  const cadastral = L.tileLayer.wms('https://services.cuzk.gov.cz/wms/local-km-wms.asp',{
+  const topo = village ? window.geoBossVillageMap('topo') : tiles('ZTM_WM',19);
+  const aerial = village ? window.geoBossVillageMap('aerial') : tiles('ORTOFOTO_WM',20);
+  const cadastral = village ? window.geoBossVillageMap('cadastral') : L.tileLayer.wms('https://services.cuzk.gov.cz/wms/local-km-wms.asp',{
     layers:'hranice_parcel,obrazy_parcel,dalsi_p_mapy',version:'1.1.1',format:'image/png',transparent:false,attribution:credits,maxZoom:21
   });
   const baseMaps = {aerial,topo,cadastral};
@@ -93,7 +99,7 @@
   const refreshParcelNumbers = () => {
     const detailed = map.getZoom() >= 19;
     map.getContainer().classList.toggle('show-parcel-numbers',detailed);
-    if (detailed && base === cadastral) cadastralNumbers.addTo(map);
+    if (detailed && base === cadastral && !village) cadastralNumbers.addTo(map);
     else cadastralNumbers.remove();
   };
   map.on('zoomend',refreshParcelNumbers);
@@ -109,7 +115,7 @@
   const refreshSettlements = () => {
     clearTimeout(settlementTimer);
     settlementRequest?.abort();
-    if (base !== aerial) {
+    if (base !== aerial || village) {
       settlementLayer.clearLayers();
       return;
     }
@@ -178,6 +184,10 @@
   const endpoint = ruian + '/exts/GeocodeSOE';
   const aresEndpoint = 'https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty';
   const query = async (operation, parameters, signal) => {
+    if (village) { // hledá se jen v ulicích a domech smyšlené obce
+      const place = village.places[Number(parameters.magicKey?.split('_')[1])];
+      return {candidates:place ? [{location:{y:place.point[0],x:place.point[1]}}] : []};
+    }
     const url = endpoint + '/' + operation + '?' + new URLSearchParams({...parameters,f:'json'});
     const response = await fetch(url,{signal});
     if (!response.ok) throw Error('Request failed');
@@ -299,6 +309,7 @@
     city:row.sidlo?.nazevObce,address:row.sidlo?.textovaAdresa,addressCode:row.sidlo?.kodAdresnihoMista
   });
   const companyByIco = async (ico,signal) => {
+    if (village) return [];
     const response = await fetch(aresEndpoint + '/' + ico,{signal});
     if (response.status === 404) return [];
     if (!response.ok) throw Error('ARES');
@@ -306,6 +317,7 @@
     return row.obchodniJmeno && row.ico ? [toCompanySuggestion(row)] : [];
   };
   const registeredCompanySuggestions = async (text,signal) => {
+    if (village) return [];
     const response = await fetch(aresEndpoint + '/vyhledat',{
       method:'POST',headers:{'Content-Type':'application/json'},signal,
       body:JSON.stringify({obchodniJmeno:text,start:0,pocet:12})
@@ -317,6 +329,11 @@
       .map(toCompanySuggestion).sort((a,b) => Number(exactName(b.text) === exactName(text)) - Number(exactName(a.text) === exactName(text)));
   };
   const placeSuggestions = async (text,table,type,limit,signal) => {
+    if (village) {
+      const terms = searchable(text).split(/\s+/);
+      return village.places.map((place,index) => ({text:place.text,type:place.type,magicKey:'ukazka_' + index}))
+        .filter(place => place.type === type && terms.every(term => searchable(place.text).includes(term))).slice(0,limit);
+    }
     const data = await query('tables/' + table + '/suggest',{text,maxSuggestions:String(limit)},signal);
     return (data.suggestions || []).filter(item => item.text && item.magicKey).map(item => ({
       ...item,type,
@@ -485,15 +502,16 @@
   legendList.append(unassignedItem);
   const pilot = Boolean(window.geoBossPilot);
   const routes = [];
-  const storage = pilot ? 'geoboss-elpe-private-demo-grid-1710-v1' : 'geoboss-map-drafts-v1';
-  const projects = new Map([
+  const storage = village ? 'geoboss-ukazka-geobossov' : pilot ? 'geoboss-elpe-private-demo-grid-1710-v1' : 'geoboss-map-drafts-v1';
+  const projects = new Map(village?.projects ?? [
     ['firma','ELPE – Myslotínská 1978'],
     ['jihlava','ELPE – Jihlava, Na Bělidle'],
     ['bacovice','Bácovice – veřejné osvětlení']
   ]);
   window.geoBossProjects = projects;
+  if (village) select('#pilot-project').replaceChildren(...[...projects].map(([key,name]) => new Option(name,key)));
   let cloudAccount = null; // účet z databáze, viz geoboss:cloud-account
-  const isProjectRoute = route => cloudAccount?.role === 'zakaznik' ? cloudAccount.projects.includes(route.project) : projects.has(route.project) && (route.project === 'bacovice' || route.company === 'ELPE');
+  const isProjectRoute = route => cloudAccount?.role === 'zakaznik' ? cloudAccount.projects.includes(route.project) : projects.has(route.project) && (village || route.project === 'bacovice' || route.company === 'ELPE');
   const canView = route => Boolean(route) && (!pilot || root.dataset.role === 'surveyor' ||
     root.dataset.role === 'customer' && isProjectRoute(route));
   const visibleRoutes = () => routes.filter(canView);
@@ -608,7 +626,7 @@
     root.style.setProperty('--print-map-scale',String(Math.min(695 / width,800 / height)));
     const basemapName = basemapSelect.selectedOptions[0].textContent;
     printHeading.textContent = [basemapName,new Intl.DateTimeFormat('cs-CZ').format(new Date()),
-      ...(window.geoBossPilot ? ['ELPE · soukromé demo'] : [])].join(' · ');
+      ...(village ? ['Ukázka · smyšlená obec Geobossov'] : window.geoBossPilot ? ['ELPE · soukromé demo'] : [])].join(' · ');
     printLegend.replaceChildren();
     if (map.hasLayer(layer)) {
       for (const network of networks.filter(network => selectedTypes.has(network.type))) {
@@ -664,6 +682,7 @@
     writeAttachmentFiles([],files).catch(() => {});
   };
   const readAttachmentFile = async id => {
+    if (village && id.startsWith('ukazka-')) return (await fetch('/img/geobossov/' + id.slice(7) + '.webp')).blob();
     const db = await openAttachmentDatabase();
     return new Promise((resolve,reject) => {
       const request = db.transaction('files').objectStore('files').get(id);
@@ -1135,7 +1154,7 @@
       return;
     }
     popupPhotoStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) +
-      ', ale jen v tomto prohlížeči. Společná databáze teď není dostupná, ostatní to neuvidí.';
+      (village ? '. V ukázce to zůstane jen ve vašem prohlížeči.' : ', ale jen v tomto prohlížeči. Společná databáze teď není dostupná, ostatní to neuvidí.');
     if (selected === target) renderSavedFiles(routes[target]);
     askForPlaces(target,new Set(added.filter(item => item.file.type !== 'application/pdf').map(item => item.id)));
   };
@@ -1308,6 +1327,14 @@
   ];
   let boundaryTimer, boundaryRequest;
   const fetchBoundaries = async (id, fields, filters, signal) => {
+    if (village) {
+      if (id === 12) return village.border;
+      const [west,south,east,north] = filters.geometry.split(',').map(Number);
+      return {...village.parcels,features:village.parcels.features.filter(({geometry}) => {
+        const ring = geometry.coordinates[0], xs = ring.map(point => point[0]), ys = ring.map(point => point[1]);
+        return Math.min(...xs) < east && Math.max(...xs) > west && Math.min(...ys) < north && Math.max(...ys) > south;
+      })};
+    }
     const params = new URLSearchParams({where:'1=1',outFields:fields,outSR:'4326',
       f:'geojson',resultRecordCount:'1500',...filters});
     const response = await fetch(ruian + '/' + id + '/query?' + params,{signal});
@@ -1365,12 +1392,12 @@
   map.on('moveend',refreshBoundaries);
 
   // ===== Poznámky a fotky k parcelám (přihlášení v databázi, ukázka jen v prohlížeči) =====
-  const parcelNotesKey = 'geoboss-parcel-notes';
+  const parcelNotesKey = village ? 'geoboss-ukazka-poznamky' : 'geoboss-parcel-notes';
   let parcelNotes = (() => {
     try {
       const stored = JSON.parse(localStorage.getItem(parcelNotesKey));
-      return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
-    } catch { return {}; }
+      return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {...village?.notes};
+    } catch { return {...village?.notes}; }
   })();
   const saveParcelNotes = () => {
     try { localStorage.setItem(parcelNotesKey,JSON.stringify(parcelNotes)); return true; }
@@ -1644,7 +1671,7 @@
     if (parcelNote.value.trim()) record.note = parcelNote.value.trim().slice(0,2000);
     if (!commitParcel(record)) { discardAttachmentFiles(added); return; }
     renderParcelFiles(parcelNotes[openParcelId]);
-    parcelStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) + ', ale jen v tomto prohlížeči. Ostatní to neuvidí.';
+    parcelStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) + (village ? '. V ukázce to zůstane jen ve vašem prohlížeči.' : ', ale jen v tomto prohlížeči. Ostatní to neuvidí.');
   };
   renderParcelPins();
   const showNotes = notes => {
@@ -1921,7 +1948,7 @@
     if (route && route.type == null) networkType.prepend(new Option('Vyberte typ sítě',''));
     networkType.value = route ? route.type ?? '' : networks[0].type;
     select('.pilot-project').hidden = !pilot;
-    select('#pilot-project').value = route?.project || 'obec';
+    select('#pilot-project').value = route?.project || (village ? 'voda' : 'obec');
     streetField.value = route?.street || '';
     cityField.value = route?.city || '';
     noteField.value = route?.note || '';
@@ -2290,7 +2317,7 @@
     history.replaceState(null,'',address);
   }
   if (!/^[\w-]{10,60}$/.test(trialCode ?? '')) trialCode = null;
-  {
+  if (!village) {
     const bar = select('.trial-bar');
     const info = bar.querySelector('span');
     // Fotky a poznámky uložené dřív jen v prohlížeči připojeného počítače se přenesou samy.

@@ -1,6 +1,6 @@
 // Sestaví statický web do složky public/ pro Vercel. Leaflet a fonty bere z node_modules.
 import {buildSync} from 'esbuild';
-import {cpSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
+import {cpSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 const out = 'public';
 rmSync(out, {recursive: true, force: true});
 mkdirSync(out);
@@ -17,4 +17,13 @@ for (const [, name] of readFileSync('css/fonts.css', 'utf8').matchAll(/\/fonts\/
   cpSync(`node_modules/${pkg}/files/${name}`, `${out}/fonts/${name}`);
 }
 buildSync({entryPoints: ['src/trial.mjs'], bundle: true, minify: true, format: 'iife', target: 'es2022', outfile: `${out}/vendor/firebase/trial.js`, legalComments: 'linked'});
+// Ukázka se smyšlenou obcí Geobossov: stejná aplikace, jen s jinými daty a kreslenou mapou.
+const swap = (page, from, to) => { if (!page.includes(from)) throw Error('Ukázka: chybí ' + from); return page.replace(from, () => to); };
+let demo = readFileSync('mapa.html', 'utf8');
+demo = swap(demo, '<html', '<html data-ukazka="geobossov"');
+demo = demo.replace(/<title>[^<]*<\/title>/, '<title>Ukázka: Geobossov | GeoBoss</title>').replace(/<link rel="canonical"[^>]*>/, '');
+demo = swap(demo, '<script src="/data/elpe-routes.js"></script>', '<script src="/data/geobossov.js"></script>');
+demo = swap(demo, '<script src="/js/mapa-app.js"></script>', '<script src="/js/geobossov-mapa.js"></script>\n<script src="/js/mapa-app.js"></script>');
+demo = swap(demo, '<div class="trial-bar"', '<div class="demo-bar"><strong>Ukázka</strong><span>: smyšlená obec Geobossov</span></div>\n<div class="trial-bar"');
+writeFileSync(`${out}/geobossov.html`, demo);
 console.log('GeoBoss sestaven do public/');

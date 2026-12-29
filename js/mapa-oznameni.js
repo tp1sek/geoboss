@@ -5,10 +5,11 @@
   if (!root) return;
   const list = root.querySelector('.notice-list');
   const badge = root.querySelector('.nav-badge');
-  const storageKey = 'geoboss-notices-read';
+  const village = window.geoBossVillage;
+  const storageKey = village ? 'geoboss-ukazka-oznameni' : 'geoboss-notices-read';
   const historyUrl = 'https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit';
 
-  const notices = [
+  const notices = village?.notices ?? [
     {id: 'n-vykop-jihlava', kind: 'warning', time: 'dnes 7:12', title: 'Plánovaný výkop u vašich sítí',
       text: 'ELPE – Jihlava, Na Bělidle: stavební firma ohlásila výkop na 22.–23. 12. ve vzdálenosti do 2 m od vodovodu. Doporučujeme objednat vytyčení.',
       action: {label: 'Ukázat v mapě', project: 'jihlava'}},

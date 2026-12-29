@@ -1,4 +1,4 @@
-# GeoBoss 0.1.112
+# GeoBoss 0.1.113
 
 Statické demo mapové evidence inženýrských sítí: úvodní stránka, mapová aplikace, ukázková evidence a procesní mapa. Nepotřebuje build ani server, stačí statický hosting.
 
@@ -70,3 +70,8 @@ Projekt `geoboss-ab95c`, Firestore ve Frankfurtu. Kód je v `src/trial.mjs`, ses
 - **Odpojení:** `/mapa.html?zkouska=konec`.
 - **Pravidla:** `firebase/zkouska.rules`. Změnou kódu v pravidlech se odpojí všechny počítače.
 - Každý návštěvník fotky a poznámky vidí a může přidávat i bez odkazu. Fotku u trasy jde hodinu po nahrání opravit nebo smazat komukoli, potom jen na připojeném počítači.
+
+## Ukázka Geobossov
+
+- Stránku `geobossov.html` vytváří `build.mjs` z `mapa.html`, mění se jen data a mapové podklady.
+- Data generuje `nastroje/geobossov.py` do `data/geobossov.js`, mapu kreslí `js/geobossov-mapa.js`, obrázky jsou v `img/geobossov/`.

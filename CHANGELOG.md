@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.113 · 29. 12. 2026
+
+- Ukázka na úvodní stránce vede do smyšlené obce Geobossov (geobossov.html) s vlastní kreslenou mapou, parcelami, sítěmi, fotkami a poznámkami. Nepoužívá ostrá data ani společnou databázi.
+- Co návštěvník v ukázce přidá nebo změní, zůstane jen v jeho prohlížeči.
+
 ## 0.1.112 · 29. 12. 2026
 
 - Lišta o databázi v mapě se už nezobrazuje, objeví se jen při poruše. Starší fotky a poznámky z prohlížeče připojeného počítače se do společné databáze přenesou samy.
