@@ -1,5 +1,12 @@
 # Změny
 
+## 0.1.114 · 29. 12. 2026
+
+- Odebrané tlačítko Sdílet mapu. Dříve poslané odkazy na výřez mapy fungují dál.
+- Tmavý režim: šedé popisky v oknech, oznámeních a u fotek jsou čitelné.
+- Stará stránka Evidence tras se smyšlenými trasami v Humpolci a Pelhřimově vede rovnou do mapy.
+- Potvrzení před smazáním trasy uvádí její skutečný název. Opravené a zkrácené texty, evidence už nepíše „Datum nezapsáno“, popisky v dolní liště na mobilu se nepřekrývají.
+
 ## 0.1.113 · 29. 12. 2026
 
 - Ukázka na úvodní stránce vede do smyšlené obce Geobossov (geobossov.html) s vlastní kreslenou mapou, parcelami, sítěmi, fotkami a poznámkami. Nepoužívá ostrá data ani společnou databázi.

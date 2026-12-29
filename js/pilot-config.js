@@ -1,5 +1,4 @@
-// Demo účty pilotu. Načítá se v <head>, aby přesměrování proběhlo před vykreslením.
-if (new URLSearchParams(location.search).get('demo') === 'evidence') location.replace('/evidence.html');
+// Demo účty pilotu. Načítá se v <head>.
 window.geoBossPilot = {
   firma:{label:'ELPE · demo účet',role:'customer',project:'firma'},
   bacovice:{label:'Bácovice · veřejné osvětlení',role:'customer',project:'bacovice'},

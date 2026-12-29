@@ -626,7 +626,7 @@
     root.style.setProperty('--print-map-scale',String(Math.min(695 / width,800 / height)));
     const basemapName = basemapSelect.selectedOptions[0].textContent;
     printHeading.textContent = [basemapName,new Intl.DateTimeFormat('cs-CZ').format(new Date()),
-      ...(village ? ['Ukázka · smyšlená obec Geobossov'] : window.geoBossPilot ? ['ELPE · soukromé demo'] : [])].join(' · ');
+      ...(village ? ['Ukázka · smyšlená obec Geobossov'] : [])].join(' · ');
     printLegend.replaceChildren();
     if (map.hasLayer(layer)) {
       for (const network of networks.filter(network => selectedTypes.has(network.type))) {
@@ -1805,7 +1805,6 @@
   const renderRoutes = () => {
     queueMicrotask(renderPhotoMarkers);
     layer.clearLayers();
-    if (example && selectedTypes.has(example.type)) drawLine(layer,examplePoints,networkByType.get(example.type).color,6);
     const items = select('.items');
     const groups = new Map([...projects.keys()].map(key => [key,routeProject(items,key)]));
     items.replaceChildren();
@@ -1999,7 +1998,7 @@
   buttons['delete-route'].onclick = () => {
     if (!canEdit() || draft || savingRoute || !routes[selected]) return;
     const network = styleFor(routes[selected].type);
-    if (!window.confirm('Smazat trasu ' + (selected + 1) + ' (' + network.label + ')?')) return;
+    if (!window.confirm('Opravdu smazat „' + (routes[selected].label ?? 'Úsek ' + routeNumber(selected) + ' · ' + network.label) + '“? Smazání nejde vrátit.')) return;
     const files = storedAttachments(routes[selected]);
     if (!storeRoutes(routes.filter((_, index) => index !== selected))) return;
     discardAttachmentFiles(files);
@@ -2185,7 +2184,7 @@
     if (!selectedTypes.has(routes[target].type)) typeCheckboxes.get(routes[target].type)?.click();
     if (!map.hasLayer(layer)) buttons.networks.click();
     selected = target;
-    select('.save-status').textContent = 'Trasa uložena. Zobrazí se i po přepnutí podkladu.';
+    select('.save-status').textContent = 'Trasa je uložená v tomto prohlížeči.';
     finishDraft();
   };
   const evidenceDialog = select('#route-evidence');
@@ -2212,7 +2211,7 @@
       title.append(swatch(network),route.label ? route.label + ' · ' + routeNumber(index) : isProjectRoute(route) ? (route.type ? network.label + ' · úsek ' : 'Úsek ') + routeNumber(index) : [route.street,route.city].filter(Boolean).join(', ') || network.label + ' · trasa ' + (index + 1));
       const subtitle = document.createElement('small');
       subtitle.textContent = [route.street || route.city ? network.label : '',route.company,
-        Number.isFinite(route.createdAt) ? dateFormat.format(route.createdAt) : 'Datum nezapsáno'].filter(Boolean).join(' · ');
+        Number.isFinite(route.createdAt) ? dateFormat.format(route.createdAt) : ''].filter(Boolean).join(' · ');
       row.append(title,subtitle);
       const open = document.createElement('button');
       open.type = 'button';
@@ -2272,23 +2271,6 @@
     event.preventDefault();
     select('#route-evidence-title').focus();
   });
-  const evidenceExamples = new Map([
-    ['myslotinska',{address:'Myslotínská 1978, Pelhřimov',type:'Elektro',point:[49.413118980446605,15.220268790285234]}],
-    ['k-silu',{address:'K Silu 1154, Pelhřimov',type:'Optika',point:[49.409646780282394,15.220866023985097]}],
-    ['horni-namesti',{address:'Horní náměstí 300, Humpolec',type:'Vodovod',point:[49.540948346912124,15.360415408363618]}],
-    ['dolni-namesti',{address:'Dolní náměstí 253, Humpolec',type:'Plyn',point:[49.5420781017894,15.358970484593806]}],
-  ]);
-  const example = evidenceExamples.get(new URLSearchParams(location.search).get('ukazka'));
-  let examplePoints;
-  if (example) {
-    const [lat,lon] = example.point;
-    examplePoints = [[lat + .00018,lon - .0003],[lat + .00018,lon - .00012],[lat + .00005,lon - .00003],example.point];
-    showSearchMarker({y:lat,x:lon},example.address,18);
-    map.fitBounds(L.latLngBounds(examplePoints),{padding:[35,35],maxZoom:19});
-    const panel = select('.demo-address-panel');
-    panel.querySelector('strong').textContent = networkByType.get(example.type).label + ' · ' + example.address;
-    panel.hidden = false;
-  }
   root.addEventListener('geoboss:pilot-account',event => {
     if (!event.detail?.keepView) requestAnimationFrame(() => focusProject(root.dataset.project));
     stopSearch();

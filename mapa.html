@@ -55,11 +55,6 @@
 <p class="profile-status" role="status"></p>
 
 <div class="pilot-panel" hidden><span class="pilot-current" hidden></span></div>
-<div class="pilot-panel demo-address-panel" hidden>
-<strong data-ui="EVI-07"></strong>
-<small>Fiktivní zákres na skutečné adrese. Poloha vedení je ukázková.</small>
-<a href="/evidence.html" data-ui="EVI-08">Zpět do testovací evidence</a>
-</div>
 <div class="layout">
 <div class="map-tools" hidden>
 <button type="button" class="tools-toggle" disabled aria-controls="map-toolbar" aria-expanded="false" data-ui="MAP-02">Možnosti mapy <span aria-hidden="true">▾</span></button>
@@ -82,7 +77,6 @@
 <select data-action="basemap" hidden disabled tabindex="-1" aria-hidden="true"><option value="aerial" selected>Ortofoto</option><option value="topo">Topografická mapa</option><option value="cadastral">Katastrální mapa</option></select>
 </div>
 <div class="map-fabs">
-<button type="button" class="map-fab" data-nav-action="share" data-ui="MAP-27"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>Sdílet mapu</span></button>
 <button type="button" class="map-fab" data-nav-action="locate" data-ui="MAP-28"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Moje poloha</span></button>
 </div>
 <div class="trial-bar" role="status" hidden><span>Připojuji databázi…</span></div>
@@ -134,7 +128,7 @@
 </section>
 <section class="side-panel" id="panel-oznameni" aria-labelledby="panel-oznameni-title" hidden>
 <div class="panel-head"><h2 id="panel-oznameni-title">Oznámení</h2><button type="button" class="panel-close" data-panel-close aria-label="Zavřít panel Oznámení">✕</button></div>
-<div class="notice-tools"><small>Ukázková oznámení pilotu</small><button type="button" class="link-button" data-notices-read>Označit vše jako přečtené</button></div>
+<div class="notice-tools"><small>Ukázková oznámení</small><button type="button" class="link-button" data-notices-read>Označit vše jako přečtené</button></div>
 <ul class="notice-list" aria-label="Seznam oznámení"></ul>
 </section>
 <section class="side-panel" id="panel-trasy" aria-labelledby="panel-trasy-title" hidden>
@@ -164,7 +158,7 @@
 <small class="import-status status" role="status"></small>
 </form>
 </details>
-<label class="pilot-project" hidden>Zakázka v pilotu <select id="pilot-project" data-ui="PIL-05"><option value="obec">Obec · školní areál</option><option value="firma">Firma · výrobní areál</option></select></label>
+<label class="pilot-project" hidden>Zakázka <select id="pilot-project" data-ui="PIL-05"><option value="obec">Obec · školní areál</option><option value="firma">Firma · výrobní areál</option></select></label>
 <label>Typ sítě<select id="network-type" data-ui="TRA-05"></select></label>
 <div class="route-metadata">
 <label>Adresa nebo lokalita <input id="route-street" maxlength="120" placeholder="Např. Masarykova 125" data-ui="TRA-06"></label>
@@ -194,7 +188,7 @@
 </div>
 <div class="items" aria-label="Trasy v zakázce"></div>
 <small class="save-status status" role="status"></small>
-<small>Trasy se zobrazují nad oběma podklady a ukládají se v tomto prohlížeči.</small>
+<small>Nové trasy se zatím ukládají jen v tomto prohlížeči.</small>
 </aside>
 </section>
 </div>
@@ -257,7 +251,6 @@
 <label class="evidence-filter">Hledat podle adresy, obce nebo firmy
 <input type="search" id="evidence-query" maxlength="120" autocomplete="off" data-ui="EVI-02">
 </label>
-<small>Nejnovější trasy nahoře</small>
 <p class="evidence-results" role="status"></p>
 <ul class="evidence-list"></ul>
 </div>
@@ -266,7 +259,7 @@
 <dialog id="geoboss-account" aria-labelledby="geoboss-account-title" aria-describedby="geoboss-account-note">
 <div class="account-panel">
 <div class="account-head">
-<h2 id="geoboss-account-title" data-ui="UCT-01">Přihlášení do Geobossu</h2>
+<h2 id="geoboss-account-title" data-ui="UCT-01">Přihlášení do GeoBossu</h2>
 <button type="button" data-account="close" data-ui="UCT-02">Zavřít</button>
 </div>
 <p class="account-note" id="geoboss-account-note"></p>
@@ -287,7 +280,7 @@
 </div>
 </dialog>
 
-<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.113</strong><span class="connected-note" title="Na tomto počítači jde měnit a mazat i starší fotky a poznámky" hidden> · Připojený počítač</span></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
+<footer class="app-footer"><button type="button" class="ui-toggle" data-ui="NAV-04" aria-pressed="false" data-dev-only hidden>Výrobní čísla</button><span>Verze <strong data-app-version>0.1.114</strong><span class="connected-note" title="Na tomto počítači jde měnit a mazat i starší fotky a poznámky" hidden> · Připojený počítač</span></span><a href="https://docs.google.com/spreadsheets/d/1OvC06Stt6jRWMJNVA-OSkMXw_nPEF7MPQTVFLFlggy0/edit" target="_blank" rel="noopener noreferrer" data-ui="NAV-07">Historie verzí</a><a href="/mapa-aplikace.html" data-ui="NAV-08">Mapa aplikace</a><a href="/" data-ui="NAV-06">O GeoBossu</a><a href="/procesni-mapa.html" data-ui="NAV-05" data-dev-only hidden>Procesní mapa</a></footer>
 <script src="/data/elpe-routes.js"></script>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/foto-poloha.js"></script>

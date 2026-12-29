@@ -1,5 +1,5 @@
 // Horní lišta s ikonami: vysouvací panely (Vrstvy, Hledat, Trasy) a rychlé akce
-// (Legenda, Měření, Tisk, Evidence, Sdílet mapu, Moje poloha).
+// (Legenda, Měření, Tisk, Evidence, Moje poloha).
 (() => {
   const root = document.getElementById('geoboss-app');
   if (!root) return;
@@ -51,42 +51,10 @@
   const syncMeasure = () => measureNav.setAttribute('aria-pressed', measureButton.getAttribute('aria-pressed') || 'false');
   new MutationObserver(syncMeasure).observe(measureButton, {attributes: true, attributeFilter: ['aria-pressed']});
 
-  const toast = select('.share-toast');
-  let toastTimer;
-  const showToast = text => {
-    toast.textContent = text;
-    toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
-  };
-
-  const shareMap = async () => {
-    const map = root.leafletMap;
-    if (!map) return;
-    const {lat, lng} = map.getCenter();
-    const url = new URL(location.href);
-    url.hash = '';
-    for (const key of ['ucet', 'dev', 'demo']) url.searchParams.delete(key);
-    url.searchParams.delete('mapa');
-    const view = [lat.toFixed(6), lng.toFixed(6), map.getZoom()].join(',');
-    const link = url.toString() + (url.search ? '&' : '?') + 'mapa=' + view;
-    if (narrow.matches && navigator.share) {
-      try { await navigator.share({title: 'GeoBoss – výřez mapy', url: link}); return; }
-      catch (error) { if (error?.name === 'AbortError') return; }
-    }
-    try {
-      await navigator.clipboard.writeText(link);
-      showToast('Odkaz na tento výřez mapy je zkopírovaný.');
-    } catch {
-      window.prompt('Zkopírujte odkaz na výřez mapy:', link);
-    }
-  };
-
   const actions = {
     measure: () => { if (narrow.matches) setPanel(null, {focus: false}); clickAction('measure'); },
     print: () => { setPanel(null, {focus: false}); clickAction('print-map'); },
     evidence: () => select('[data-account="evidence"]')?.click(),
-    share: shareMap,
     locate: () => clickAction('locate'),
   };
   for (const button of root.querySelectorAll('[data-nav-action]')) {

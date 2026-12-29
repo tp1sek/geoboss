@@ -53,7 +53,7 @@
     opener.textContent = signedIn ? 'Můj profil' : 'Přihlásit se';
     signIn.hidden = signedIn;
     form.hidden = !signedIn;
-    root.querySelector('#geoboss-account-title').textContent = signedIn ? 'Můj profil' : 'Přihlášení do Geobossu';
+    root.querySelector('#geoboss-account-title').textContent = signedIn ? 'Můj profil' : 'Přihlášení do GeoBossu';
     note.textContent = signedIn
       ? 'Ukázkový profil. Změny se ukládají jen v tomto prohlížeči.'
       : 'Ukázka přihlášení. Použijte testovací e-mail. Aplikace neposílá ověřovací zprávu.';
