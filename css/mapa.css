@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;background:light-dark(#f2f4f8,#131624)}
+:root{color-scheme:light dark;background:light-dark(#f2f4f8,#191e30)}
 body{margin:0;padding:clamp(8px,3vw,40px)}
 main{max-width:1200px;margin-inline:auto}
 @media(min-width:616px){
@@ -99,7 +99,7 @@ main{max-width:1200px;margin-inline:auto}
 #geoboss-app #map-gestures{position:absolute;top:10px;right:10px;z-index:1;box-shadow:0 2px 8px #10152444}
 #geoboss-app #map-gestures[aria-pressed=true]{background:#191e30;color:#fff}
 #geoboss-app #live-map.map-page-scroll{touch-action:pan-y pinch-zoom}
-#geoboss-app .settlement-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;text-shadow:-1px -1px 2px #151b26,1px 1px 2px #151b26,0 0 4px #151b26;font:700 13px/1.1 'Inter',system-ui,sans-serif;pointer-events:none}
+#geoboss-app .settlement-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#fff;text-shadow:-1px -1px 2px #191e30,1px 1px 2px #191e30,0 0 4px #191e30;font:700 13px/1.1 'Inter',system-ui,sans-serif;pointer-events:none}
 #geoboss-app .settlement-label.city{font-size:15px}
 
 #geoboss-app .point-form{display:grid;gap:8px}

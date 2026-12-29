@@ -38,7 +38,7 @@
 <body>
 <main id="mapa">
 <section id="geoboss-app" aria-label="Interaktivní návrh aplikace Geoboss">
-<header><a class="home-brand geoboss-logo" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#e52329" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a>
+<header><a class="home-brand geoboss-logo" href="/" data-go-home aria-label="GeoBoss, úvodní stránka" data-ui="NAV-01"><svg class="logo-pin" viewBox="20 12 60 80" aria-hidden="true"><path fill="#e52329" fill-rule="evenodd" d="M50 87C42 79 24 60 24 43C24 29 35 16 50 16C65 16 76 29 76 43C76 60 58 79 50 87ZM50 31a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z"/></svg><span class="logo-word"><span class="logo-geo">Geo</span><span class="logo-boss">Boss</span></span></a><span class="with-elpe"><img src="/img/elpe-logo.svg" width="86" height="15" alt="ELPE"></span>
 <nav class="app-nav" aria-label="Nástroje mapy">
 <button type="button" data-panel-open="vrstvy" aria-controls="panel-vrstvy" aria-expanded="false" data-ui="NAV-10"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg><span>Vrstvy</span></button>
 <button type="button" data-panel-open="hledat" aria-controls="panel-hledat" aria-expanded="false" data-ui="NAV-11"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Hledat</span></button>
@@ -211,6 +211,7 @@
 <form class="account-panel">
 <strong class="names-title" id="photo-names-title"></strong>
 <div class="names-list"></div>
+<small class="names-shared" hidden>Uloží se do společné databáze a uvidí je každý, kdo GeoBoss otevře.</small>
 <div class="row"><button type="submit" class="primary" data-names="save" data-ui="FOT-13"></button><button type="button" data-names="cancel" data-ui="FOT-14">Zrušit</button></div>
 </form>
 </dialog>

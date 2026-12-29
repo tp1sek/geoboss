@@ -1,5 +1,5 @@
 /* Stránka Mapa aplikace */
-:root{color-scheme:light dark;--paper:light-dark(#fff,#1f2333);--bg:light-dark(#f2f4f8,#131624);--ink:light-dark(#191e30,#f1f3f8);--muted:light-dark(#5b6372,#a8afc0);--line:light-dark(#dce0e8,#3a4058);--red:#e52329}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#1f2333);--bg:light-dark(#f2f4f8,#191e30);--ink:light-dark(#191e30,#f1f3f8);--muted:light-dark(#5b6372,#a8afc0);--line:light-dark(#dce0e8,#3a4058);--red:#e52329}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 'Inter',system-ui,sans-serif}
 a{color:inherit}
@@ -51,3 +51,5 @@ dd b{color:var(--ink)}
 .flow li:not(:last-child)::after{content:"→";margin-left:8px;color:var(--muted)}
 .bottom{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media (max-width:520px){.grid,.grid.two{grid-template-columns:1fr}.branches{margin-left:6px}}
+
+.top .with-elpe{margin:0 auto 0 12px}

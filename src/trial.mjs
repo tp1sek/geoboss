@@ -1,7 +1,8 @@
-// Společná databáze pro připojené počítače, bez přihlášení. Počítač se připojí jednou odkazem
-// /mapa.html?zkouska=TAJNY_KOD. Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules).
+// Společná databáze bez přihlášení. Každý návštěvník fotky a poznámky vidí a může přidávat.
+// Mazat a měnit starší záznamy smí jen počítač připojený odkazem /mapa.html?zkouska=TAJNY_KOD.
+// Kód je jen v odkazu a v pravidlech databáze (viz firebase/zkouska.rules).
 import {initializeApp} from 'firebase/app';
-import {arrayRemove, arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch} from 'firebase/firestore';
+import {arrayRemove, arrayUnion, Bytes, collection, doc, getDoc, getFirestore, onSnapshot, runTransaction, serverTimestamp, writeBatch} from 'firebase/firestore';
 
 const db = getFirestore(initializeApp({
   apiKey: 'AIzaSyDAQL6zVZK4ytq5-vGW7L7AxmGk1QCkaIs', // veřejný identifikátor, data chrání pravidla
@@ -37,8 +38,12 @@ const shrink = async file => {
 const bytesOf = async blob => Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer()));
 
 window.geoBossTrial = code => {
-  const at = (...path) => doc(db, 'zkouska', code, ...path);
-  const all = name => collection(db, 'zkouska', code, name);
+  const at = (...path) => doc(db, 'sdilene', 'geoboss', ...path);
+  const all = name => collection(db, 'sdilene', 'geoboss', name);
+  // Připojený počítač prokáže kód zápisem povolení ve stejné dávce, pravidla ho zkontrolují.
+  const allow = (batch, ...ids) => {
+    if (code) for (const id of ids) batch.set(doc(db, 'zkouska', code, 'povoleni', id), {cas: serverTimestamp()});
+  };
   const read = async id => {
     const data = (await getDoc(at('soubory', id))).data();
     return data && new Blob([data.data.toUint8Array()], {type: data.type});
@@ -46,6 +51,8 @@ window.geoBossTrial = code => {
   const parcel = record => ({number: String(record.number), project: record.project,
     lat: record.center[0], lon: record.center[1], upraveno: serverTimestamp()});
   return {
+    // Ověří kód z připojovacího odkazu
+    check: () => getDoc(doc(db, 'zkouska', code, 'povoleni', 'overeni')).then(() => true),
     // Fotky k trasám
     watch(onChange, onError) {
       return onSnapshot(all('fotky'), snapshot => onChange(snapshot.docs
@@ -67,10 +74,17 @@ window.geoBossTrial = code => {
       }
       return ids;
     },
-    place: (id, [lat, lon]) => updateDoc(at('fotky', id), {lat, lon}),
-    rename: (id, name) => updateDoc(at('fotky', id), {name: name.slice(0, 120)}),
+    async change(id, values) {
+      const batch = writeBatch(db);
+      allow(batch, id);
+      batch.update(at('fotky', id), values);
+      await batch.commit();
+    },
+    place(id, [lat, lon]) { return this.change(id, {lat, lon}); },
+    rename(id, name) { return this.change(id, {name: name.slice(0, 120)}); },
     async remove(id) {
       const batch = writeBatch(db);
+      allow(batch, id);
       batch.delete(at('fotky', id));
       batch.delete(at('soubory', id));
       await batch.commit();
@@ -85,8 +99,12 @@ window.geoBossTrial = code => {
             attachments: data.fotky || [], updatedAt: data.upraveno?.toMillis() ?? Date.now()}];
         }))), onError);
       },
-      saveNote: (id, record, isNew) => setDoc(at('parcely', id),
-        {...parcel(record), note: record.note || '', ...(isNew ? {fotky: []} : {})}, {merge: true}),
+      async saveNote(id, record, isNew) {
+        const batch = writeBatch(db);
+        allow(batch, id);
+        batch.set(at('parcely', id), {...parcel(record), note: record.note || '', ...(isNew ? {fotky: []} : {})}, {merge: true});
+        await batch.commit();
+      },
       async addPhotos(id, record, files, isNew) {
         const ready = [];
         for (const file of files) ready.push({id: crypto.randomUUID(), name: (file.name || 'fotka.jpg').slice(0, 120), blob: await shrink(file)});
@@ -102,6 +120,7 @@ window.geoBossTrial = code => {
       readPhoto: (id, photo) => read(photo),
       renamePhoto: (id, photo, name) => runTransaction(db, async change => {
         const note = await change.get(at('parcely', id));
+        allow(change, id);
         change.update(at('parcely', id), {upraveno: serverTimestamp(),
           fotky: note.data().fotky.map(item => item.id === photo ? {...item, name: name.slice(0, 120)} : item)});
       }),
@@ -110,12 +129,14 @@ window.geoBossTrial = code => {
         const gone = (record.attachments || []).filter(item => item.id === photo);
         if (!record.note && record.attachments.length === gone.length) return this.removeNote(id, record);
         const batch = writeBatch(db);
+        allow(batch, id, photo);
         batch.delete(at('soubory', photo));
         batch.update(at('parcely', id), {fotky: arrayRemove(...gone), upraveno: serverTimestamp()});
         await batch.commit();
       },
       async removeNote(id, record) {
         const batch = writeBatch(db);
+        allow(batch, id, ...(record.attachments || []).map(photo => photo.id));
         for (const photo of record.attachments || []) batch.delete(at('soubory', photo.id));
         batch.delete(at('parcely', id));
         await batch.commit();

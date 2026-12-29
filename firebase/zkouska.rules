@@ -1,36 +1,55 @@
-// Společná databáze pro připojené počítače bez přihlášení. Vkládá se dovnitř match /databases/{database}/documents.
-// TAJNY_KOD se vyplňuje jen v konzoli Firebase, do repozitáře nepatří. Až začnou fungovat účty, blok smažte.
-match /zkouska/{kod} {
-  function trial() { return kod == 'TAJNY_KOD'; }
+// Společná databáze bez přihlášení. Vkládá se dovnitř match /databases/{database}/documents.
+// Kdokoli může číst a přidávat. Měnit a mazat smí hodinu po nahrání kdokoli, potom jen počítač s tajným kódem.
+// TAJNY_KOD se vyplňuje jen v konzoli Firebase, do repozitáře nepatří. Až začnou fungovat účty, bloky smažte.
+match /zkouska/{kod}/povoleni/{id} {
+  allow get: if kod == 'TAJNY_KOD';
+  allow create, update: if kod == 'TAJNY_KOD'
+    && request.resource.data.keys().hasOnly(['cas']) && request.resource.data.cas == request.time;
+}
+match /sdilene/geoboss {
+  // Připojený počítač zapíše ve stejné dávce povolení k danému záznamu.
+  function povoleno(id) {
+    return getAfter(/databases/$(database)/documents/zkouska/TAJNY_KOD/povoleni/$(id)).data.cas == request.time;
+  }
+  function cerstva(cas) { return request.time < cas + duration.value(1, 'h'); }
+  function misto(data) { return !('lat' in data) || (data.lat is number && data.lon is number); }
   match /fotky/{id} {
-    allow read, delete: if trial();
-    allow update: if trial() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lat','lon','name'])
-      && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lon is number))
-      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120;
-    allow create: if trial()
-      && request.resource.data.keys().hasOnly(['trasa','type','name','vlozeno','lat','lon'])
-      && (!('lat' in request.resource.data) || (request.resource.data.lat is number && request.resource.data.lon is number))
+    allow read: if true;
+    allow create: if request.resource.data.keys().hasOnly(['trasa','type','name','vlozeno','lat','lon'])
+      && misto(request.resource.data)
       && request.resource.data.trasa is string && request.resource.data.trasa.size() <= 40
       && request.resource.data.name is string && request.resource.data.name.size() <= 120
       && request.resource.data.type in ['image/jpeg','application/pdf']
       && request.resource.data.vlozeno == request.time;
+    allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lat','lon','name'])
+      && misto(request.resource.data)
+      && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+      && (cerstva(resource.data.vlozeno) || povoleno(id));
+    allow delete: if cerstva(resource.data.vlozeno) || povoleno(id);
   }
   match /soubory/{id} {
-    allow get, delete: if trial();
-    allow create: if trial()
-      && request.resource.data.keys().hasOnly(['type','data'])
+    allow get: if true;
+    allow create: if request.resource.data.keys().hasOnly(['type','data'])
       && request.resource.data.type in ['image/jpeg','application/pdf']
       && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000;
+    allow delete: if povoleno(id) || cerstva(get(/databases/$(database)/documents/sdilene/geoboss/fotky/$(id)).data.vlozeno);
   }
   match /parcely/{id} {
-    allow read, delete: if trial();
-    allow create, update: if trial() && id.matches('^[0-9]{1,15}$')
-      && request.resource.data.keys().hasOnly(['number','project','lat','lon','note','fotky','upraveno'])
-      && request.resource.data.number is string && request.resource.data.number.size() <= 20
-      && request.resource.data.project is string && request.resource.data.project.size() <= 40
-      && request.resource.data.lat is number && request.resource.data.lon is number
-      && request.resource.data.note is string && request.resource.data.note.size() <= 2000
-      && request.resource.data.fotky is list && request.resource.data.fotky.size() <= 10
-      && request.resource.data.upraveno == request.time;
+    function zaznam() {
+      return id.matches('^[0-9]{1,15}$')
+        && request.resource.data.keys().hasOnly(['number','project','lat','lon','note','fotky','upraveno'])
+        && request.resource.data.number is string && request.resource.data.number.size() <= 20
+        && request.resource.data.project is string && request.resource.data.project.size() <= 40
+        && request.resource.data.lat is number && request.resource.data.lon is number
+        && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+        && request.resource.data.fotky is list && request.resource.data.fotky.size() <= 10
+        && request.resource.data.upraveno == request.time;
+    }
+    allow read: if true;
+    allow create: if zaznam();
+    // Bez povolení jde jen přidat fotku nebo doplnit prázdnou poznámku.
+    allow update: if zaznam() && ((request.resource.data.fotky.hasAll(resource.data.fotky)
+      && (resource.data.note == '' || request.resource.data.note == resource.data.note)) || povoleno(id));
+    allow delete: if povoleno(id);
   }
 }

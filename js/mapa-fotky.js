@@ -19,7 +19,7 @@
     caption.textContent = (photos.length > 1 ? (index + 1) + ' / ' + photos.length + ' · ' : '') + title + (dataset.where ? ' · ' + dataset.where : '');
     const placed = dataset.where && dataset.where !== 'bez umístění';
     button('map').hidden = !placed;
-    button('place').hidden = !dataset.where;
+    button('place').hidden = !dataset.where || 'locked' in dataset;
     button('place').textContent = placed ? 'Změnit místo' : 'Umístit na trase';
     button('rename').hidden = !photos[index].closest('li').querySelector('button.photo-name');
     button('previous').hidden = button('next').hidden = photos.length < 2;

@@ -69,4 +69,4 @@ Projekt `geoboss-ab95c`, Firestore ve Frankfurtu. Kód je v `src/trial.mjs`, ses
 - **Připojení počítače:** jednou otevřít `/mapa.html?zkouska=TAJNY_KOD`. Kód se zapamatuje v prohlížeči. Do repozitáře nepatří, je jen v pravidlech v konzoli Firebase.
 - **Odpojení:** `/mapa.html?zkouska=konec`.
 - **Pravidla:** `firebase/zkouska.rules`. Změnou kódu v pravidlech se odpojí všechny počítače.
-- Nepřipojený návštěvník databázi nevidí a jeho fotky zůstávají v prohlížeči.
+- Každý návštěvník fotky a poznámky vidí a může přidávat i bez odkazu. Fotku u trasy jde hodinu po nahrání opravit nebo smazat komukoli, potom jen na připojeném počítači.

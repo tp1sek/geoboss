@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--ink:#f5f6fa;--muted:#c9cede;--paper:#191e30;--accent:#e52329;--red:#e52329;--line:#454b60;--dark:#131624;--surface:#202434}
+:root{color-scheme:dark;--ink:#f5f6fa;--muted:#c9cede;--paper:#191e30;--accent:#e52329;--red:#e52329;--line:#454b60;--dark:#191e30;--surface:#202434}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 'Inter',system-ui,sans-serif}
 a{color:inherit}a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .wrap{width:min(100% - 48px,1260px);margin-inline:auto}
@@ -21,7 +21,7 @@ h1 strong{color:var(--accent);font-weight:800}
 .lead{margin-top:24px;max-width:37ch;font-size:clamp(1.02rem,1.5vw,1.2rem);color:var(--muted)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}
 .section{padding-block:clamp(42px,6vw,82px)}.section h2{max-width:18ch;font-size:clamp(2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.04em;font-weight:700}
-.inquiry{padding-block:clamp(30px,4vw,58px);background-color:var(--dark);background-image:linear-gradient(90deg,rgba(19,22,36,.88),rgba(19,22,36,.26) 38%,rgba(19,22,36,.86) 67%,rgba(19,22,36,.94)),linear-gradient(180deg,rgba(19,22,36,.54),transparent 38%,rgba(19,22,36,.14)),url('/img/poptavka-geodet.webp');background-size:cover;background-position:43% center;border-bottom:1px solid var(--line)}
+.inquiry{padding-block:clamp(30px,4vw,58px);background-color:var(--dark);background-image:linear-gradient(90deg,rgba(25,30,48,.88),rgba(25,30,48,.26) 38%,rgba(25,30,48,.86) 67%,rgba(25,30,48,.94)),linear-gradient(180deg,rgba(25,30,48,.54),transparent 38%,rgba(25,30,48,.14)),url('/img/poptavka-geodet.webp');background-size:cover;background-position:43% center;border-bottom:1px solid var(--line)}
 .inquiry .wrap{display:grid;grid-template-columns:minmax(0, .8fr) minmax(0, 1fr);gap:clamp(22px,6vw,80px)}
 .inquiry p{margin-top:16px;color:var(--muted)}
 .inquiry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -35,7 +35,7 @@ h1 strong{color:var(--accent);font-weight:800}
 .inquiry-privacy input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--red)}
 .inquiry-form :is(input,textarea,button):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:720px){
-  .inquiry{background-position:45% top;background-image:linear-gradient(180deg,rgba(19,22,36,.74),rgba(19,22,36,.87) 40%,rgba(19,22,36,.96)),url('/img/poptavka-geodet.webp')}
+  .inquiry{background-position:45% top;background-image:linear-gradient(180deg,rgba(25,30,48,.74),rgba(25,30,48,.87) 40%,rgba(25,30,48,.96)),url('/img/poptavka-geodet.webp')}
   .inquiry .wrap,.inquiry-form{grid-template-columns:1fr}
 }
 footer .wrap{padding-block:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted)}
@@ -154,21 +154,21 @@ body{margin-top:0}.site-header{margin-bottom:-86px}
 .inquiry-form{gap:18px 14px;padding:clamp(20px,2.6vw,34px);border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#262b40,#20253a);box-shadow:0 24px 50px rgba(0,0,0,.4)}
 .inquiry-form label{gap:7px;font-size:.92rem}
 .inquiry-form em{font-style:normal;font-weight:400;color:var(--muted)}
-.inquiry-form input:not([type=checkbox]),.inquiry-form textarea{min-height:52px;padding:13px 16px;border-radius:14px;border-color:#4b5270;background:#171b2b;font-size:1rem;transition:border-color .2s,background .2s}
+.inquiry-form input:not([type=checkbox]),.inquiry-form textarea{min-height:52px;padding:13px 16px;border-radius:14px;border-color:#4b5270;background:#191e30;font-size:1rem;transition:border-color .2s,background .2s}
 .inquiry-form textarea{min-height:118px}
 .inquiry-form :is(input,textarea)::placeholder{color:#99a0b8;opacity:1}
 .inquiry-form input:not([type=checkbox]):hover,.inquiry-form textarea:hover{border-color:#6d7596}
-.inquiry-form input:not([type=checkbox]):focus,.inquiry-form textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent);background:#131624}
+.inquiry-form input:not([type=checkbox]):focus,.inquiry-form textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent);background:#191e30}
 .inquiry-form :is(input:not([type=checkbox]),textarea):user-invalid{border-color:#ff8a8f}
 .inquiry-nets{min-width:0;margin:0;padding:0;border:0}
 .inquiry-nets legend{padding:0;font-weight:600;font-size:.92rem}
 .inquiry-nets .net-chips{margin-top:10px}
-.inquiry-form .net-chip{display:inline-flex;gap:8px;min-height:44px;background:#171b2b;border-color:#4b5270}
+.inquiry-form .net-chip{display:inline-flex;gap:8px;min-height:44px;background:#191e30;border-color:#4b5270}
 .net-chip input{position:absolute;opacity:0;width:1px;height:1px}
-.inquiry-form .net-chip:has(:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,#171b2b)}
+.inquiry-form .net-chip:has(:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,#191e30)}
 .net-chip:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .inquiry-form .inquiry-privacy{grid-template-columns:22px minmax(0,1fr);gap:12px;cursor:pointer}
-.inquiry-privacy input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:1px solid #6d7596;border-radius:7px;background:#171b2b;cursor:pointer}
+.inquiry-privacy input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:1px solid #6d7596;border-radius:7px;background:#191e30;cursor:pointer}
 .inquiry-privacy input:checked{background:var(--red);border-color:var(--red)}
 .inquiry-privacy input:checked::after{content:"";width:6px;height:11px;margin-top:-2px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
 .inquiry-form button{justify-self:stretch;min-height:56px;font-size:1.05rem}

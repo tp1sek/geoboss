@@ -3,8 +3,10 @@
 ## 0.1.111 · 29. 12. 2026
 
 - Fotky a PDF jde při vložení pojmenovat a název kdykoli později změnit, u tras i parcel.
-- Na počítači nepřipojeném ke společné databázi GeoBoss po přidání fotky upozorní, že ji ostatní neuvidí.
-- Červená na všech stránkách, v logu i ikonách je stejná jako v logu ELPE (#e52329).
+- Fotky a poznámky se každému ukládají rovnou do společné databáze, bez připojovacího odkazu. Vidí je všichni návštěvníci.
+- Fotku u trasy jde hodinu po nahrání opravit nebo smazat komukoli, potom jen na počítači připojeném odkazem. Poznámky a fotky u parcel mění a maže jen připojený počítač.
+- Barvy podle značky ELPE: červená #E52329 a tmavě modrá #191E30 na všech stránkách, v logu i ikonách.
+- Společné logo GeoBoss | ELPE je i v aplikaci, evidenci a mapě aplikace.
 
 ## 0.1.110 · 29. 12. 2026
 

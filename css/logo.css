@@ -3,3 +3,12 @@
 .geoboss-logo .logo-pin{height:1.3em;width:auto;flex:none;margin-top:-.04em}
 .geoboss-logo .logo-geo{color:#fff}
 .geoboss-logo .logo-boss{color:#e52329}
+/* Společné logo GeoBoss | ELPE v aplikaci (na úvodní stránce viz .by-elpe) */
+.with-elpe{position:relative;display:inline-flex;align-items:center;flex:none;min-height:28px;padding-left:13px;margin-left:2px}
+.with-elpe::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:1px;background:#fff}
+.with-elpe img{display:block;width:86px;height:15px}
+@media(min-width:1101px){#geoboss-app .with-elpe{margin-left:-5px}}
+@media(min-width:616px) and (max-width:860px){#geoboss-app .with-elpe{padding-left:9px;margin-left:0}#geoboss-app .with-elpe img{width:63px;height:11px}#geoboss-app header{gap:6px}}
+@media(min-width:616px) and (max-width:750px){#geoboss-app .with-elpe{display:none}}
+@media(max-width:460px){.with-elpe{margin-left:0;padding-left:9px}.with-elpe img{width:63px;height:11px}}
+@media(max-width:359px){.with-elpe{display:none}}

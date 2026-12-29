@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--paper:light-dark(#fff,#202434);--ink:light-dark(#191e30,#f5f6fa);--line:light-dark(#dce0e8,#454b60);background:light-dark(#f2f4f8,#131624);color:var(--ink);font:500 15px 'Inter',system-ui,sans-serif}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#202434);--ink:light-dark(#191e30,#f5f6fa);--line:light-dark(#dce0e8,#454b60);background:light-dark(#f2f4f8,#191e30);color:var(--ink);font:500 15px 'Inter',system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;padding:clamp(10px,3vw,36px)}
 main{max-width:720px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#191e30;color:#fff;padding:12px 18px}
@@ -17,3 +17,5 @@ footer{padding:10px 18px;border-top:1px solid var(--line);display:flex;align-ite
 footer a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
 #geoboss-app .app-footer{flex-wrap:wrap}
 [data-demo-link]{color:inherit;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;width:fit-content}
+
+header .with-elpe{margin:0 auto 0 12px}

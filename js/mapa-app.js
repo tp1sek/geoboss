@@ -722,6 +722,7 @@
       row.append(picture,input);
       return row;
     }));
+    nameDialog.querySelector('.names-shared').hidden = !trial || !items[0].file;
     nameDialog.showModal();
     nameDialog.querySelector('input').focus();
   });
@@ -783,6 +784,8 @@
   };
   // ===== Společná databáze na připojeném počítači (jednorázový odkaz ?zkouska=kód) =====
   let trial = null, trialFiles = [];
+  let trusted = false; // počítač připojený odkazem smí měnit a mazat i starší záznamy
+  const mayChange = file => !file.shared || trusted || Date.now() - file.time < 3300000;
   const trialBlobs = new Map();
   const routeKey = route => {
     const text = JSON.stringify([route.project,route.type,route.shape ?? null,route.points]);
@@ -834,7 +837,7 @@
       if (group.files.some(file => file.id === highlighted)) icon.classList.add('highlighted');
       if (large && photoUrls.has(first.id)) icon.style.backgroundImage = 'url("' + photoUrls.get(first.id) + '")';
       if (count > 1) icon.append(Object.assign(document.createElement('b'),{textContent:count}));
-      const marker = L.marker(first.point,{zIndexOffset:500,draggable:count === 1 && !placing && matchMedia('(pointer:fine)').matches,
+      const marker = L.marker(first.point,{zIndexOffset:500,draggable:count === 1 && mayChange(first) && !placing && matchMedia('(pointer:fine)').matches,
         title:(count > 1 ? 'Počet fotek: ' + count : label(first.name)) + ', ' + metresText(first.metres),
         icon:L.divIcon({className:'photo-marker',html:icon,iconSize:[0,0]})}).addTo(photoLayer);
       let dragged = false;
@@ -986,17 +989,18 @@
     list.replaceChildren();
     const files = routeFiles(route);
     select('.route-attachments').hidden = !files.length;
-    const unplaced = isLine(route) ? files.filter(file => !file.point && !/\.pdf$/i.test(file.name)) : [];
+    const unplaced = isLine(route) ? files.filter(file => !file.point && mayChange(file) && !/\.pdf$/i.test(file.name)) : [];
     const placeButton = select('[data-place="missing"]');
     placeButton.hidden = !unplaced.length;
     placeButton.textContent = 'Umístit na trase (' + unplaced.length + ')';
     placeButton.onclick = () => startPlacing(unplaced);
     renderPhotoMarkers();
-    for (const {id,name,shared,metres} of files) {
+    for (const {id,name,shared,metres,time} of files) {
+      const editable = mayChange({shared,time});
       const row = document.createElement('li');
       row.textContent = name;
       list.append(row);
-      const remove = deleteButton(name,shared,'TRA-37',async () => {
+      const remove = !editable ? '' : deleteButton(name,shared,'TRA-37',async () => {
         try {
           if (shared) await trial.remove(id);
           else {
@@ -1010,7 +1014,7 @@
           popupPhotoStatus.textContent = 'Smazáno: ' + label(name);
         } catch { popupPhotoStatus.textContent = 'Smazání se nepodařilo. Obnovte stránku a zkuste to znovu.'; }
       });
-      const rename = nameButton(name,'TRA-38',() => photoUrls.get(id),async next => {
+      const rename = !editable ? Object.assign(document.createElement('span'),{className:'photo-name',textContent:label(name)}) : nameButton(name,'TRA-38',() => photoUrls.get(id),async next => {
         try {
           if (shared) await trial.rename(id,next);
           else {
@@ -1051,6 +1055,7 @@
         }
         row.replaceChildren(link,rename);
         if (isLine(route) && file.type.startsWith('image/')) {
+          if (!editable) link.dataset.locked = '';
           link.dataset.where = metres === null ? 'bez umístění' : metresText(metres);
           row.append(Object.assign(document.createElement('small'),{className:'photo-where',textContent:metres === null ? 'bez místa' : Math.round(metres) + ' m'}));
           clearTimeout(markerTimer);
@@ -1130,7 +1135,7 @@
       return;
     }
     popupPhotoStatus.textContent = (added.length === 1 ? 'Přidáno' : 'Přidáno souborů: ' + added.length) +
-      ', ale jen v tomto prohlížeči. Ostatní to neuvidí, počítač není připojený ke společné databázi.';
+      ', ale jen v tomto prohlížeči. Společná databáze teď není dostupná, ostatní to neuvidí.';
     if (selected === target) renderSavedFiles(routes[target]);
     askForPlaces(target,new Set(added.filter(item => item.file.type !== 'application/pdf').map(item => item.id)));
   };
@@ -1375,7 +1380,7 @@
   let stopNotes = null;
   // Poznámka patří k nejbližší zakázce. Podle ní pravidla databáze určují, kdo ji uvidí.
   const nearestProject = center => {
-    const allowed = cloudAccount.role === 'geodet' ? null : new Set(cloudAccount.projects);
+    const allowed = cloudAccount.role === 'geodet' || cloudAccount.shared ? null : new Set(cloudAccount.projects);
     let best = null, distance = Infinity;
     for (const route of routes) {
       if (!projects.has(route.project) || allowed && !allowed.has(route.project)) continue;
@@ -1498,7 +1503,13 @@
     }
   };
   const mayDeleteNote = id => hasParcelNote(id) &&
-    (!cloudAccount || cloudAccount.role === 'geodet' || parcelNotes[id].owner === cloudAccount.uid);
+    (!cloudAccount || cloudAccount.role === 'geodet' || !cloudAccount.shared && parcelNotes[id].owner === cloudAccount.uid);
+  // Uloženou poznámku může přepsat jen připojený počítač, prázdnou doplní kdokoli.
+  const lockNote = id => {
+    const locked = Boolean(cloudAccount?.shared && cloudAccount.role !== 'geodet' && parcelNotes[id]?.note);
+    parcelNote.readOnly = locked;
+    select('[data-parcel="save"]').hidden = locked;
+  };
   const renderParcelSubtitle = record => {
     select('.parcel-subtitle').textContent = !cloudAccount ? 'Ukázka: poznámka a fotky zůstanou jen v tomto prohlížeči.'
       : cloudAccount.shared ? (record ? 'Uloženo v databázi, naposledy ' + new Date(record.updatedAt).toLocaleString('cs-CZ',{dateStyle:'medium',timeStyle:'short'}) : 'Poznámka a fotky se uloží do společné databáze.')
@@ -1512,6 +1523,7 @@
     parcelNote.value = record?.note || '';
     parcelStatus.textContent = '';
     parcelDelete.hidden = !mayDeleteNote(id);
+    lockNote(id);
     parcelPopup.dataset.number = number;
     parcelPopup.dataset.center = JSON.stringify([+center.lat.toFixed(7),+center.lng.toFixed(7)]);
     renderParcelSubtitle(record);
@@ -1644,6 +1656,8 @@
     if (!parcelPopup.open || !openParcelId) return;
     const record = notes[openParcelId];
     parcelDelete.hidden = !mayDeleteNote(openParcelId);
+    lockNote(openParcelId);
+    if (parcelNote.readOnly) parcelNote.value = record?.note || '';
     renderParcelSubtitle(record);
     if (JSON.stringify(record?.attachments || []) !== before) renderParcelFiles(record);
   };
@@ -2262,7 +2276,8 @@
   });
   renderRoutes();
 
-  // Připojení počítače: kód z odkazu se zapamatuje a z adresy zmizí, aby se omylem nesdílel. ?zkouska=konec odpojí.
+  // Databáze se připojí každému. Kód z odkazu navíc dovolí měnit a mazat starší záznamy, zapamatuje se
+  // a z adresy zmizí, aby se omylem nesdílel. ?zkouska=konec ho zapomene.
   const connectKey = 'geoboss-databaze';
   let trialCode = null;
   try { trialCode = localStorage.getItem(connectKey); } catch {}
@@ -2274,22 +2289,23 @@
     address.searchParams.delete('zkouska');
     history.replaceState(null,'',address);
   }
-  if (/^[\w-]{10,60}$/.test(trialCode ?? '')) {
+  if (!/^[\w-]{10,60}$/.test(trialCode ?? '')) trialCode = null;
+  {
     const bar = select('.trial-bar');
     const info = bar.querySelector('span');
     const jump = bar.querySelector('[data-trial="jump"]');
     const move = bar.querySelector('[data-trial="move"]');
     let last = -1, moving = false;
-    bar.hidden = false;
     const localPhotos = () => routes.flatMap((route,index) => storedAttachments(route).some(file => !file.moved) ? [index] : []);
     const refreshBar = () => {
       const count = trialFiles.length;
-      if (!moving) info.textContent = 'Databáze připojena';
+      if (!moving) info.textContent = trusted ? 'Databáze připojena' : 'Sdílené fotky';
       jump.hidden = !count;
       jump.textContent = 'Fotky u tras (' + count + ')';
       const waiting = localPhotos().reduce((sum,index) => sum + storedAttachments(routes[index]).filter(file => !file.moved).length,0) + window.geoBossNoteImport.count();
       move.hidden = !waiting || moving;
       move.textContent = 'Přenést z tohoto prohlížeče (' + waiting + ')';
+      bar.hidden = !trusted && !count && !waiting && !moving;
     };
     jump.onclick = () => {
       const keys = new Set(trialFiles.map(file => file.trasa));
@@ -2328,18 +2344,24 @@
       trial = null;
       root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:null}));
       jump.hidden = move.hidden = true;
-      if (error?.code === 'permission-denied') {
-        try { localStorage.removeItem(connectKey); } catch {}
-        info.textContent = 'Připojovací odkaz neplatí. Fotky zůstanou jen v tomto prohlížeči.';
-      } else info.textContent = 'Databáze teď neodpovídá. Obnovte stránku.';
+      bar.hidden = false;
+      info.textContent = error?.code === 'permission-denied' ? 'Společná databáze je vypnutá. Fotky zůstanou jen v tomto prohlížeči.' : 'Databáze teď neodpovídá. Obnovte stránku.';
     };
     const script = document.createElement('script');
     script.src = '/vendor/firebase/trial.js';
-    script.onerror = () => { info.textContent = 'Databázi se nepodařilo načíst. Obnovte stránku.'; };
-    script.onload = () => {
+    script.onerror = () => {
+      bar.hidden = false; info.textContent = 'Databázi se nepodařilo načíst. Obnovte stránku.'; };
+    script.onload = async () => {
+      if (trialCode) {
+        try { trusted = await window.geoBossTrial(trialCode).check(); }
+        catch (error) {
+          if (error?.code === 'permission-denied') try { localStorage.removeItem(connectKey); } catch {}
+          trialCode = null;
+        }
+      }
       trial = window.geoBossTrial(trialCode);
       window.geoBossCloud = trial.notes;
-      root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:{role:'geodet',shared:true,projects:[]}}));
+      root.dispatchEvent(new CustomEvent('geoboss:cloud-account',{detail:{role:trusted ? 'geodet' : 'navstevnik',shared:true,projects:[]}}));
       root.addEventListener('geoboss:notes-shown',refreshBar);
       trial.watch(files => {
         const before = JSON.stringify(trialOf(routes[selected]).map(file => [file.id,file.name,file.lat,file.lon]));
